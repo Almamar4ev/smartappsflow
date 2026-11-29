@@ -450,6 +450,15 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .b-bank{background:var(--bg2);border-radius:16px;padding:0 16px}
 #bankpay-card{padding:10px 0}
 #bankcmp-card{padding:4px 0;border-top:1px solid var(--brd)}
+/* the donut alone (no income card): full card width, the legend as receipt lines under it */
+.donut-wrap.big{flex-direction:column;align-items:stretch;gap:20px;padding:12px 0 2px}
+.donut-wrap.big .donut-svg{align-self:center;width:min(250px,68vw);height:auto}
+.donut-wrap.big .donut-legend{gap:0}
+.donut-wrap.big .donut-legend-item{padding:12px 2px;font-size:15px;border-top:1px solid var(--brd)}
+.donut-wrap.big .donut-legend-item:first-child{border-top:0}
+.donut-wrap.big .donut-legend-item>div:last-child{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.donut-wrap.big .donut-legend-val{flex:none;white-space:nowrap;font-size:17px;font-weight:800}
+.donut-wrap.big .donut-legend-item:last-child>div:last-child>div:first-child{font-weight:800;color:var(--txt)}
 .sim-field{margin-bottom:18px}
 .sim-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sim-label-row .lbl{color:var(--txt);font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
@@ -658,6 +667,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
     <div id="home-profile-rows" class="b-tri"></div>
   </div>
   <button type="button" class="b-row" id="home-profile-invite" data-guide-id="profile" onclick="addProfile()" style="display:none"></button>
+  <button type="button" class="b-row" id="home-profile-hidden" data-guide-id="profile" onclick="showProfileAgain()" style="display:none"></button>
   <!-- Real loans the user took -->
   <div class="home-sec mine" id="home-loans-section">
     <div class="sec-head">
@@ -1962,6 +1972,11 @@ function startForm(){
   if(s3back) s3back.onclick=()=>goHome();
   showScreen('step3');
 }
+// إظهار الملف المخفي من صفه في الرئيسية: نفس زر الطي في التقرير
+function showProfileAgain(){
+  setLoanOnly(false);
+  renderHome();
+}
 // دعوة إضافة الملف من الرئيسية أو التقرير. الإضافة تعود إلى نفس الشاشة، والبطاقة مفتوحة
 function addProfile(){
   setLoanOnly(false);
@@ -2102,8 +2117,17 @@ function renderHome(){
     if(!hp) invite.innerHTML=inviteRowHtml(tc.profileTitle,
       lang==='ar'?'أضف دخلك لتعرف حد البنك':lang==='es'?'Añade tus ingresos para ver el límite del banco':'Add your income to see your bank limit');
   }
-  profileCard.style.display=hp?'':'none';
-  if(!hp){renderHomeSaved();return;}
+  // «القرض فقط» زر واحد للتطبيق كله: إذا أخفى المستخدم ملفه بقي صفا بلا أرقام، وضغطة واحدة تظهره
+  const shown=showProfile();
+  const hiddenRow=document.getElementById('home-profile-hidden');
+  if(hiddenRow){
+    hiddenRow.style.display=hp&&!shown?'':'none';
+    if(hp&&!shown) hiddenRow.innerHTML=inviteRowHtml(tc.profileTitle,
+      lang==='ar'?'اضغط لإظهار الدخل والمتبقي':lang==='es'?'Toca para mostrar tus ingresos y lo que te queda':'Tap to show your income and what is left',false)
+      .replace('</span><span class="b-row-s">',`<span class="pi-opt">${lang==='ar'?'مخفي':lang==='es'?'Oculto':'Hidden'}</span></span><span class="b-row-s">`);
+  }
+  profileCard.style.display=shown?'':'none';
+  if(!shown){renderHomeSaved();return;}
   const totalInc=(+profile.salary||0)+(+profile.income||0);
   const totalExp=(+profile.expenses||0)+(+profile.variable||0);
   const totalLoans=realPayments();
@@ -2262,8 +2286,8 @@ function planRow(s,i,mine){
   const within=!mine&&planWithinBankLimit(s.results.monthly);
   const after=remainderAfter(s.results.monthly);
   const thin=within&&thinRemainder(after.remaining,after.gross);
-  // بلا ملف لا يوجد دخل يقاس عليه، فكل خطة كانت ستظهر «يتجاوز الحد»
-  const flag=(mine||!hasProfile())?'':`<span class="plan-row-flag" style="color:${!within?'var(--risk)':thin?'var(--mod)':'var(--safe)'}">${!within
+  // بلا ملف لا يوجد دخل يقاس عليه، فكل خطة كانت ستظهر «يتجاوز الحد». والملف المخفي لا تظهر أحكامه
+  const flag=(mine||!showProfile())?'':`<span class="plan-row-flag" style="color:${!within?'var(--risk)':thin?'var(--mod)':'var(--safe)'}">${!within
     ?(isAr?'⚠ يتجاوز الحد':isEs?'⚠ Supera el límite':'⚠ Over limit')
     :thin?(isAr?'⚠ المتبقي قليل':isEs?'⚠ Te queda poco':'⚠ Little left')
     :(isAr?'ضمن الحد':isEs?'Dentro del límite':'Within limit')}</span>`;
@@ -2625,7 +2649,8 @@ function renderStep3Dynamic(){
   const isAr=lang==='ar', isEs=lang==='es';
   const s3title=document.getElementById('s3-title');
   if(s3title){
-    if(hasProfile()){
+    // السطر يكتب الدخل، فيظهر فقط والملف ظاهر
+    if(showProfile()){
       const totalInc=(+profile.salary||0)+(+profile.income||0);
       s3title.innerHTML=`${tc.s3}
         <div style="margin-top:10px;padding:10px 12px;background:color-mix(in srgb,var(--acc) 10%,transparent);border:1.5px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:12px;font-size:13px;font-weight:500;color:var(--txt2);display:flex;justify-content:space-between;align-items:center">
@@ -2993,8 +3018,11 @@ function applyProfileFold(){
   if(dbtn) dbtn.setAttribute('aria-expanded',open&&_calcDetailsOpen?'true':'false');
   const inc=document.getElementById('income-dist-card');
   if(inc) inc.style.display=open?'':'none';
+  // بلا بطاقة الدخل تبقى الدائرة وحدها في الرسوم، فتكبر لتملأ البطاقة
+  const dw=document.querySelector('#chart-pie-html .donut-wrap');
+  if(dw) dw.classList.toggle('big',!open);
 }
-function toggleProfileFold(){setLoanOnly(!loanOnly);applyProfileFold();}
+function toggleProfileFold(){setLoanOnly(!loanOnly);applyProfileFold();renderHome();}
 function toggleCalcDetails(){_calcDetailsOpen=!_calcDetailsOpen;applyProfileFold();}
 
 // ── CHARTS (Pure HTML/SVG — no external libs) ─────────────────────────────────
@@ -3014,7 +3042,7 @@ function drawCharts(){
   const R=54,cx=64,cy=64,circ=2*Math.PI*R;
   const dash1=circ*pct,dash2=circ*(1-pct);
   document.getElementById('chart-pie-html').innerHTML=`
-    <div class="donut-wrap">
+    <div class="donut-wrap${showProfile()?'':' big'}">
       <svg class="donut-svg" width="128" height="128" viewBox="0 0 128 128">
         <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${isLight?'#e2e8f0':'#1e3a5f'}" stroke-width="18"/>
         <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ec4899" stroke-width="18"
@@ -4102,8 +4130,8 @@ function renderCompare(){
     ]:[
       {label:isAr?'القسط لكل 1,000':isEs?'Cuota por cada 1,000':'Payment per 1,000',cell:s=>fmtPayNum(calcLoan(1000,planRate(s).rate/100,term(s)).monthly)},
     ]),
-    // صفا الدخل والمتبقي يحتاجان الملف المالي. بدونه تبقى أرقام الخطط وحدها
-    ...(hasProfile()?[
+    // صفا الدخل والمتبقي يحتاجان الملف المالي ظاهرا. بدونه تبقى أرقام الخطط وحدها
+    ...(showProfile()?[
       {label:tc.dtiRatio,cell:s=>fmtDti(dtiPct(planPay(s)+cmpExisting,cmpCurGross))},
       {label:remLbl,cell:s=>{const v=cmpCash-planPay(s)-cmpExisting;return(v<0?`<bdi dir="ltr">${fmtNum(v)}</bdi>`:fmtNum(v))+sub(planTermText(s.form?.period));}},
     ]:[]),
@@ -4123,7 +4151,7 @@ function renderCompare(){
   let html=`<div class="card" id="cmp-table" style="overflow-x:auto;padding:0">
     <div style="padding:14px 14px 10px;border-bottom:1px solid var(--brd)">
       <p class="card-label" style="margin:0">${isAr?'خططك كما حفظتها':isEs?'Tus planes guardados':'Your plans as saved'}${getCurrencySymbol()?' · '+getCurrencySymbol():''}</p>
-      <p class="cmp-hint" style="margin-top:2px">${hasProfile()
+      <p class="cmp-hint" style="margin-top:2px">${showProfile()
         ?(isAr?'أثر كل خطة على ميزانيتك. لا يوجد فائز هنا.':isEs?'Cómo afecta cada plan a tu presupuesto. Aquí no hay ganador.':'How each plan affects your budget. There is no winner here.')
         :(isAr?'أرقام كل خطة كما حفظتها. لا يوجد فائز هنا.':isEs?'Las cifras de cada plan tal como las guardaste. Aquí no hay ganador.':"Each plan's numbers as you saved them. There is no winner here.")}</p>
     </div>
@@ -4143,7 +4171,7 @@ function renderCompare(){
   });
   html+=`</tbody></table></div>`;
   if(saved.length>plans.length) html+=`<p class="cmp-note" style="margin:0;text-align:center">${isAr?`تعرض المقارنة أول ${plans.length} خطط من ${saved.length}.`:isEs?`La comparación muestra los primeros ${plans.length} de ${saved.length} planes.`:`Showing the first ${plans.length} of ${saved.length} plans.`}</p>`;
-  if(hasProfile()) html+=plans.filter(s=>!planWithinBankLimit(planPay(s))).map(s=>`<p class="cmp-warn" style="margin:0">⚠ <bdi>${escapeHtml(planTitle(s))}</bdi>: ${isAr?'يتجاوز حد البنك':isEs?'supera el límite del banco':'exceeds the bank limit'}</p>`).join('');
+  if(showProfile()) html+=plans.filter(s=>!planWithinBankLimit(planPay(s))).map(s=>`<p class="cmp-warn" style="margin:0">⚠ <bdi>${escapeHtml(planTitle(s))}</bdi>: ${isAr?'يتجاوز حد البنك':isEs?'supera el límite del banco':'exceeds the bank limit'}</p>`).join('');
   html+=mixed+compareQ1(facts)+compareQ2(facts);
   document.getElementById('compare-body').innerHTML=html;
   fitCompareTable();
