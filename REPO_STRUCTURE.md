@@ -83,7 +83,7 @@ to `main` as `51a3d72`; Play upload confirmed later):
    `build-smartloan.yml`.
 3. Optional Play Console polish: listing name / screenshots (local refs in
    `smartloan/store-graphics/` — not required for code).
-4. Privacy policy content updates, if needed, in repo `smart-apps-legal` (not here).
+4. Privacy policy: edit `smartloan/privacy-policy.html` here and copy it to `smart-apps-legal`.
 5. Optional: tests for deficit / chart distribution display helpers.
 6. Later: paid features (PDF, reschedule, multi-loan compare) + Play Billing.
 
@@ -296,17 +296,17 @@ See also the checkbox list in [`smartloan/PROJECT_LOG_AR.md`](smartloan/PROJECT_
 - Finish Play policy fix: ship `targetSdk` **36** / version **3.2 (32)** to Production.
 - Bump store `versionCode` / `versionName` before any *later* Play upload.
 - Optional Play Console polish: listing title + screenshots.
-- Privacy policy content updates in **`smart-apps-legal`** when needed.
+- Privacy policy: `smartloan/privacy-policy.html` here is the official copy; mirror changes to `smart-apps-legal`.
 - Optional display-helper tests (deficit, chart distribution).
 - Deferred product work: PDF, reschedule, multi-loan compare + Play Billing.
 
-Smart Loan's **published** privacy policy — the URL registered in Google Play
-Console — lives in a **separate repo** (`smart-apps-legal`), served from GitHub
-Pages at:
-`https://almamar4ev.github.io/smart-apps-legal/smart-loan-calculator/privacy-policy.html`
-That repo is the source of truth for the store; update it there (done manually,
-outside this repo). The `smartloan/privacy-policy.html` file kept here is a
-convenience copy of the same content — it is not the registered store URL.
+Smart Loan (emiGo) privacy policy: from 29 November 2026 the official URL is
+`https://smartappsflow.net/smartloan/privacy-policy.html`, served from
+`smartloan/privacy-policy.html` in this repo. The old URL in the separate repo
+`smart-apps-legal` (`almamar4ev.github.io/...`) showed the GitHub account name; it
+stays online, unchanged, for anything that still links to it. The two files are
+byte-identical. The owner switches the URL in Play Console; until then the old one
+is the registered one. Any later change: edit the file here and copy it there.
 
 ---
 

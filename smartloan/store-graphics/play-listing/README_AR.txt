@@ -9,7 +9,7 @@
 | `icon-512.png` | أيقونة المتجر (High-res icon) |
 | `icon-192.png` | اختياري / ويب |
 | `feature-graphic-1024x500.png` | Feature graphic في بطاقة المتجر |
-| `privacy-policy.html` | انسخه إلى مستودع السياسة المنشور ثم ثبّت الرابط في Play |
+| `privacy-policy.html` | نسخة مطابقة للسياسة المنشورة، للمراجعة فقط |
 
 ## نصوص المتجر (انسخها كما هي)
 
@@ -32,14 +32,20 @@ EMI, loan & mortgage calculator with bank comparison & payment schedule
 com.smartapps.smartloanadvisor
 ```
 
-## سياسة الخصوصية المنشورة
+## سياسة الخصوصية المنشورة (من 29 نوفمبر 2026)
 
-الرابط المسجّل حالياً في Play (إن لم تغيّره):
+الرابط الرسمي الجديد، بلا اسم حساب GitHub:
 ```
-https://almamar4ev.github.io/smart-apps-legal/smart-loan-calculator/privacy-policy.html
+https://smartappsflow.net/smartloan/privacy-policy.html
 ```
 
-حدّث محتوى الملف على نفس المسار في مستودع `smart-apps-legal` بنسخة `privacy-policy.html` من هنا
-(وأضف `icon-512.png` بجانبه إن استخدمت وسم `<img src="icon-512.png">`).
+- الملف هو `smartloan/privacy-policy.html` في هذا المستودع، ويُنشر مع الويب عند الدمج إلى main.
+- يطابق النسخة القديمة المسجلة في Play حرفا بحرف (تاريخ التحديث 4 أكتوبر 2026).
+- **على المالك:** تغيير الرابط في Play Console (App content > Privacy policy، وفي بطاقة المتجر).
+- الرابط القديم `almamar4ev.github.io/smart-apps-legal/...` يبقى يعمل ولا يحذف، لأن إصدارات قديمة وصفحات مراجعة قد تشير إليه.
+- أي تعديل لاحق على السياسة: عدّل الملف هنا، وانسخه إلى `smart-apps-legal` حتى لا تختلف النسختان.
+- `privacy-policy.html` في هذا المجلد نسخة مطابقة للمراجعة فقط.
 
-تاريخ التحديث في الملف: **4 أكتوبر 2026**.
+## نصوص المتجر الحالية
+
+`emiGo-4.3-store-listing.txt` (الإنجليزية والعربية وملاحظات الإصدار). `PLAY_LISTING_COPY.txt` قديم (4.0).

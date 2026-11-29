@@ -390,6 +390,66 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .basis-lbl{font-size:14px;color:var(--txt2);font-weight:600}
 .basis-val{font-size:14px;font-weight:700;color:var(--txt);text-align:end}
 .basis-hi{font-size:16px;font-weight:800}
+/* 4.3: compact home and loan details. Theme variables only; the two donut colours stay fixed */
+.b-card{margin:0 20px 10px;background:var(--bg2);border:1px solid var(--brd);border-radius:16px}
+.b-prof{padding:12px 14px}
+.b-prof-main{display:flex;align-items:center;gap:12px}
+.b-ring{--p:0;--rc:var(--safe);width:50px;height:50px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;background:conic-gradient(var(--rc) calc(var(--p)*1%),color-mix(in srgb,var(--rc) 18%,var(--bg3)) 0)}
+.b-ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--bg2)}
+.b-ring span{position:relative;font-weight:900;color:var(--txt);direction:ltr}
+.b-prof-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.b-prof-txt .home-gain{margin-top:2px;line-height:1.4}
+.b-lbl{font-size:12px;font-weight:700;color:var(--lbl);line-height:1.35}
+.b-big{font-size:22px;font-weight:900;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-edit{flex:none;min-height:44px;padding:0 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1.5px solid var(--acc);color:var(--acc);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.b-tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px;background:var(--bg3);border-radius:11px;padding:8px 10px}
+.b-tri span{display:block;font-size:12px;color:var(--txt2);font-weight:600;line-height:1.4}
+.b-tri b{display:block;font-size:13px;font-weight:800;color:var(--txt);line-height:1.4;overflow-wrap:break-word}
+.b-tri bdi{white-space:normal}
+.b-row{width:calc(100% - 40px);margin:0 20px 10px;min-height:58px;display:flex;align-items:center;gap:11px;padding:9px 12px;background:var(--bg2);border:1px solid var(--brd);border-radius:14px;font-family:inherit;text-align:start;color:var(--txt);cursor:pointer}
+.b-row:active{background:var(--bg3)}
+.b-row.b-row-in{width:100%;margin:0;border-radius:16px}
+.b-ico{width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.b-row-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.b-row-t{font-size:14px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1.35}
+.b-row-s{font-size:12px;color:var(--txt2);line-height:1.4}
+.pi-opt{font-size:12px;font-weight:800;color:var(--txt2);background:var(--bg3);border-radius:999px;padding:0 9px;line-height:1.6}
+.b-add{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 13px;border-radius:11px;border:1.5px dashed color-mix(in srgb,var(--safe) 60%,var(--brd));background:color-mix(in srgb,var(--safe) 6%,transparent);color:var(--safe);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.b-sum{background:var(--bg2);border-radius:16px;padding:14px 16px;border-top:3px solid var(--acc)}
+.b-sum-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.b-chip{display:inline-flex;align-items:center;gap:4px;min-height:30px;background:color-mix(in srgb,var(--mod) 14%,transparent);color:var(--mod);border:0;border-radius:999px;padding:0 10px 0 8px;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;flex:none}
+.b-chip-i{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;border:1.3px solid currentColor;font-size:12px;line-height:1}
+.b-pay{font-weight:900;line-height:1.2;margin:4px 0 12px;white-space:nowrap;color:var(--txt);text-align:start}
+.b-split{display:flex;height:8px;border-radius:99px;overflow:hidden;gap:2px}
+.b-split i{display:block;background:#6366f1;flex:none}
+.b-split i.int{flex:1;background:#ec4899}
+.b-lines{margin-top:10px}
+.b-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:14px;color:var(--txt2);font-weight:600}
+.b-line>span{min-width:0}
+.b-line b{flex:none;white-space:nowrap;font-weight:800;color:var(--txt)}
+.b-line.total{border-top:1px solid var(--brd);margin-top:4px;padding-top:9px;color:var(--txt);font-weight:800}
+.b-line.total b{font-size:16px;font-weight:900}
+.b-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-inline-end:7px;vertical-align:1px}
+.b-fold{background:var(--bg2);border-radius:16px;overflow:hidden}
+.b-fold-head{width:100%;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:none;border:0;color:var(--lbl);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:start}
+.b-fold-head svg,.b-more svg{flex:none;color:var(--txt2);transition:transform .2s}
+.b-fold-head[aria-expanded="true"] svg,.b-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.b-fold-body{padding:0 16px 6px}
+.b-verdict{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px}
+.b-check{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff}
+.b-verdict-t{font-size:14px;font-weight:800;line-height:1.35}
+.b-verdict-s{font-size:12px;color:var(--txt3);font-weight:600;line-height:1.5;margin-top:1px}
+.b-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:11px}
+.b-two span{display:block;font-size:12px;color:var(--txt2);font-weight:600;line-height:1.4}
+.b-two b{display:block;font-size:15px;font-weight:800;margin-top:1px;white-space:nowrap}
+.b-more{width:100%;min-height:44px;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;border-top:1px solid var(--brd);color:var(--acc);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+#basis-rows{padding-bottom:4px}
+#basis-rows .basis-row:last-of-type{border-bottom:1px solid var(--brd)}
+.b-q{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-inline-start:2px;border-radius:50%;border:1.3px solid var(--txt3);background:none;color:var(--txt3);font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;vertical-align:middle;padding:0}
+.b-link{display:block;width:100%;min-height:44px;background:none;border:0;color:var(--acc);font-family:inherit;font-size:13px;font-weight:800;text-align:end;cursor:pointer;padding:0 2px}
+.b-bank{background:var(--bg2);border-radius:16px;padding:0 16px}
+#bankpay-card{padding:10px 0}
+#bankcmp-card{padding:4px 0;border-top:1px solid var(--brd)}
 .sim-field{margin-bottom:18px}
 .sim-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sim-label-row .lbl{color:var(--txt);font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
@@ -592,17 +652,12 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
     <span class="hero-text"><span class="hero-title" id="hero-title"></span><span class="hero-sub" id="hero-sub"></span></span>
     <svg class="hero-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
   </button>
-  <!-- Profile summary card (shows only when profile is saved) -->
-  <div id="home-profile-card" data-guide-id="profile" style="display:none;margin:0 20px 12px">
-    <div style="background:var(--bg2);border:1px solid var(--brd);border-radius:16px;padding:14px 16px">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <span style="font-size:13px;font-weight:800;color:var(--txt)" id="home-profile-title">Financial Profile</span>
-        <button onclick="editProfile()" style="padding:5px 12px;border-radius:8px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1.5px solid var(--acc);color:var(--acc);font-size:12px;font-weight:700;cursor:pointer" id="home-edit-profile-btn">Edit</button>
-      </div>
-      <div id="home-remaining-card"></div>
-      <div id="home-profile-rows" class="prof-stats"></div>
-    </div>
+  <!-- Financial profile: a compact card when saved, otherwise one optional row -->
+  <div id="home-profile-card" class="b-card b-prof" data-guide-id="profile" style="display:none">
+    <div class="b-prof-main" id="home-remaining-card"></div>
+    <div id="home-profile-rows" class="b-tri"></div>
   </div>
+  <button type="button" class="b-row" id="home-profile-invite" data-guide-id="profile" onclick="addProfile()" style="display:none"></button>
   <!-- Real loans the user took -->
   <div class="home-sec mine" id="home-loans-section">
     <div class="sec-head">
@@ -610,9 +665,9 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
         <span class="sec-text"><span class="sec-title" id="home-loans-title"></span><span class="sec-sub" id="home-loans-sub"></span></span>
         <svg class="sec-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
       </button>
+      <button type="button" class="b-add" id="home-add-loan-mini" onclick="addMyLoan()" style="display:none"></button>
     </div>
     <div class="sec-body" id="home-loans-body" hidden>
-      <p class="sec-note" id="home-loans-note"></p>
       <button type="button" class="home-add-loan-btn" id="home-add-loan" onclick="addMyLoan()"></button>
       <div id="home-loans-list"></div>
     </div>
@@ -627,7 +682,6 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
       <button id="home-compare-btn" data-guide-id="compare" onclick="openCompare()" style="display:none;flex-shrink:0;min-height:40px;padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1.5px solid var(--acc);color:var(--acc);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">Compare</button>
     </div>
     <div class="sec-body" id="home-plans-body" hidden>
-      <p class="sec-note" id="home-saved-note"></p>
       <div id="home-saved-list" data-guide-id="saved-list"></div>
     </div>
   </div>
@@ -651,7 +705,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
     <span class="step-indicator" id="s1-ind">Step 1 of 3</span>
     <span></span>
   </div>
-  <div class="step-progress"><div class="step-progress-fill" style="width:33%"></div></div>
+  <div class="step-progress"><div class="step-progress-fill" style="width:50%"></div></div>
   <div class="step-body">
     <h2 class="step-title" id="s1-title">Income Details</h2>
     <div class="field-wrap" data-guide-id="salary">
@@ -673,7 +727,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
     <span class="step-indicator" id="s2-ind">Step 2 of 3</span>
     <span></span>
   </div>
-  <div class="step-progress"><div class="step-progress-fill" style="width:66%"></div></div>
+  <div class="step-progress"><div class="step-progress-fill" style="width:100%"></div></div>
   <div class="step-body">
     <h2 class="step-title" id="s2-title">Monthly Expenses</h2>
     <div class="field-wrap" data-guide-id="expenses">
@@ -706,10 +760,9 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 <div class="screen step-screen" id="step3">
   <div class="step-header">
     <button class="back-btn" onclick="goStep(2)" id="s3-back" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
-    <span class="step-indicator" id="s3-ind">Step 3 of 3</span>
+    <span class="step-indicator" id="s3-ind"></span>
     <span></span>
   </div>
-  <div class="step-progress"><div class="step-progress-fill" style="width:100%"></div></div>
   <div class="step-body">
     <h2 class="step-title" id="s3-title">Loan Details</h2>
     <div class="field-wrap">
@@ -778,11 +831,22 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
   </div>
   <!-- REPORT -->
   <div class="tab-content active" id="tc-report">
-    <div class="kpi-grid" id="kpi-grid"></div>
-    <div class="card" id="banklimit-card" style="padding-top:16px"></div>
-    <div class="basis-card"><p class="card-label" id="lbl-basis">HOW YOUR LOAN IS CALCULATED</p><div id="basis-rows"></div></div>
-    <div class="card" id="bankpay-card" style="padding:12px 14px"></div>
-    <div class="card" id="bankcmp-card" style="padding:6px 14px"></div>
+    <!-- The loan itself: the same card with or without a financial profile -->
+    <div class="b-sum" id="res-summary"></div>
+    <!-- Everything about the profile in one card. Folded = "loan only", and shows no numbers -->
+    <div class="b-fold" id="profile-fold">
+      <button type="button" class="b-fold-head" id="profile-fold-btn" aria-expanded="true" aria-controls="profile-fold-body" onclick="toggleProfileFold()"><span id="profile-fold-title"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <div class="b-fold-body" id="profile-fold-body">
+        <div id="banklimit-card"></div>
+        <button type="button" class="b-more" id="calc-details-btn" aria-expanded="false" aria-controls="basis-rows" onclick="toggleCalcDetails()"><span id="lbl-basis"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+        <div id="basis-rows" hidden></div>
+      </div>
+    </div>
+    <button type="button" class="b-row b-row-in" id="profile-invite" onclick="addProfile()" style="display:none"></button>
+    <div class="b-bank">
+      <div id="bankpay-card"></div>
+      <div id="bankcmp-card"></div>
+    </div>
     <div class="field-wrap" id="plan-label-box" style="margin-bottom:0">
       <label class="lbl" id="lbl-plan-label" for="inp-plan-label"></label>
       <input class="inp" id="inp-plan-label" type="text" maxlength="24" autocomplete="off">
@@ -997,6 +1061,11 @@ let lang='en',results=null,saved=[],myLoans=[],extraLoans=[],settingsPrev='home'
 let _viewingSavedLoan=false,_savedSnap=null,_viewingSavedIdx=-1,_viewingMyLoan=false;
 const HOME_OPEN_KEY='emigo_home_open';
 let _homeOpen=readHomeOpen();
+// طي بطاقة الملف المالي في التقرير = عرض «القرض فقط». تفضيل عرض للجهاز مثل الثيم:
+// مفتاح مستقل لا تلمسه النسخة الاحتياطية، ونفسه في وضع العرض
+const REPORT_FOLD_KEY='emigo_report_fold';
+let loanOnly=readLoanOnly();
+let _calcDetailsOpen=false;
 // تعديل الملف المالي من شاشة أخرى: {screen,profile,s3back,direct} — null في المسار العادي
 let _profileReturn=null;
 // قيم المحاكاة الدقيقة: الشريط يقرب لأقرب خطوة، فلو قرئت منه لاختلف القسط عن التقرير
@@ -1456,10 +1525,10 @@ function renderBankNoteCard(r){
   const tc=t(),isAr=lang==='ar';
   const range=fmtRangeDec(r.monthly*0.99,r.monthly*1.01);
   el.innerHTML=`
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div style="min-width:0">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 10px">
+      <div style="min-width:0;flex:1 1 auto">
         <div style="font-size:12px;color:var(--txt3);font-weight:600;line-height:1.4">${tc.bpRange}</div>
-        <div style="font-size:15px;font-weight:900;color:var(--acc);white-space:nowrap;margin-top:2px"><bdi dir="ltr">${range}</bdi></div>
+        <div style="font-size:15px;font-weight:900;color:var(--acc);margin-top:2px;overflow-wrap:break-word"><bdi dir="ltr" style="white-space:normal">${range}</bdi></div>
       </div>
       <a onclick="showBankPayInfo()" style="flex:none;padding:10px 0 10px 4px;font-size:12px;color:var(--acc);font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap">${tc.bpWhyShort} ${isAr?'←':'→'}</a>
     </div>`;
@@ -1559,22 +1628,11 @@ function renderBankLimitCard(r){
   const allPay=reqPay+existing;
   const within=mine?allPay<=maxPayTotal+payTolerance():reqPay<=maxPayAvail+payTolerance();
   const thin=thinRemainder(r.remaining,r.grossIncome);
+  const deficit=r.remaining<0;
   const maxLoan=maxPrincipal(maxPayAvail,rate,period);
-
-  const title=isAr?'الحد الأقصى للقسط حسب بنكك':isEs?'Límite máximo de cuota (banco)':'Maximum Installment Limit (Bank)';
-  const desc=(isAr?'النسبة القصوى التي يسمح بها بنكك من دخلك الشهري'
-    :isEs?'El porcentaje máximo que tu banco permite de tu ingreso mensual'
-    :'The maximum share of your monthly income your bank allows')
-    + ' · ' + (basis==='net'
-      ? (isAr?'محسوب من صافي دخلك':isEs?'calculado del ingreso neto':'based on net income')
-      : (isAr?'محسوب من دخلك الإجمالي':isEs?'calculado del ingreso bruto':'based on gross income'));
-  const changeLink=isAr?'تغيير الحد ←':isEs?'Cambiar el límite →':'Change limit →';
 
   let hero,key,sugg='';
   if(within){
-    const badge=isAr?'✓ ضمن الحد':isEs?'✓ Dentro del límite':'✓ Within limit';
-    const deficit=r.remaining<0;
-    const left=fmtAmt(Math.abs(r.remaining));
     const h1=thin
       ?(deficit
         ?(isAr?'ضمن حد البنك، لكن عندك عجز شهري':isEs?'Dentro del límite, pero con déficit mensual':'Within the bank limit, but with a monthly deficit')
@@ -1588,21 +1646,12 @@ function renderBankLimitCard(r){
       :(isAr?`قسطك ${fmtPay(reqPay)} من أصل ${fmtAmt(maxPayAvail)} مسموح شهريا`
         :isEs?`Cuota ${fmtPay(reqPay)} de ${fmtAmt(maxPayAvail)} permitido/mes`
         :`Installment ${fmtPay(reqPay)} of ${fmtAmt(maxPayAvail)} allowed/mo`);
-    const leftLine=!thin?''
-      :deficit?(isAr?`. وعجزك الشهري ${left} بعد المصروفات`:isEs?`. Tu déficit mensual es ${left} tras los gastos`:`. Your monthly deficit is ${left} after expenses`)
-      :(isAr?`. ويتبقى لك ${left} فقط بعد المصروفات`:isEs?`. Te quedan solo ${left} tras los gastos`:`. Only ${left} is left after expenses`);
-    const h2=payLine+leftLine;
+    // المتبقي له رقمه الخاص تحت الحكم، فلا نكرره في جملة الحكم
+    const h2=payLine;
     const tone=thin?'var(--mod)':'var(--safe)';
-    hero=`<div style="display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;margin-top:11px;background:color-mix(in srgb,${tone} 12%,transparent)">
-        <div style="width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;background:${tone}">${thin?'!':'✓'}</div>
-        <div style="flex:1"><div style="font-size:14px;font-weight:800;line-height:1.35;color:${tone}">${h1}</div>
-        <div style="font-size:12px;color:var(--txt3);margin-top:2px;font-weight:600">${h2}</div></div></div>`;
-    const kl=isAr?'يمكنك الاقتراض حتى':isEs?'Puedes pedir hasta':'You can borrow up to';
-    key=mine?'':`<div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:14px;padding:0 2px">
-        <span style="font-size:12px;color:var(--txt3);font-weight:600">${kl}</span>
-        <span style="font-size:17px;font-weight:900;color:var(--acc)">${fmtAmt(maxLoan)}</span></div>`;
+    hero=bankVerdict(tone,thin?'!':'✓',h1,h2);
+    key=mine?'':bankStat(isAr?'يمكنك الاقتراض حتى':isEs?'Puedes pedir hasta':'You can borrow up to',fmtAmt(maxLoan),'var(--acc)');
   } else {
-    const badge=isAr?'⚠ يتجاوز الحد':isEs?'⚠ Excede el límite':'⚠ Over limit';
     const h1=mine?(isAr?'أقساطك تتجاوز الحد المسموح':isEs?'Tus cuotas exceden el límite':'Your payments exceed the limit')
       :(isAr?'قسطك يتجاوز الحد المسموح':isEs?'Tu cuota excede el límite':'Your installment exceeds the limit');
     const h2=mine?(isAr?`كل أقساطك ${fmtAmt(allPay)} والحد الأقصى ${fmtAmt(maxPayTotal)} شهريا`
@@ -1611,14 +1660,8 @@ function renderBankLimitCard(r){
       :(isAr?`قسطك ${fmtPay(reqPay)} والحد الأقصى ${fmtAmt(maxPayAvail)} شهريا`
         :isEs?`Cuota ${fmtPay(reqPay)}, máximo ${fmtAmt(maxPayAvail)}/mes`
         :`Installment ${fmtPay(reqPay)}, max ${fmtAmt(maxPayAvail)}/mo`);
-    hero=`<div style="display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:14px;margin-top:11px;background:color-mix(in srgb,var(--risk) 12%,transparent)">
-        <div style="width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;background:var(--risk)">!</div>
-        <div style="flex:1"><div style="font-size:14px;font-weight:800;line-height:1.35;color:var(--risk)">${h1}</div>
-        <div style="font-size:12px;color:var(--txt3);margin-top:2px;font-weight:600">${h2}</div></div></div>`;
-    const kl=isAr?'أقصى مبلغ يمكنك اقتراضه':isEs?'Monto máximo que puedes pedir':'Maximum amount you can borrow';
-    key=mine?'':`<div style="display:flex;align-items:baseline;justify-content:space-between;margin-top:14px;padding:0 2px">
-        <span style="font-size:12px;color:var(--txt3);font-weight:600">${kl}</span>
-        <span style="font-size:17px;font-weight:900;color:var(--acc)">${fmtAmt(maxLoan)}</span></div>`;
+    hero=bankVerdict('var(--risk)','!',h1,h2);
+    key=mine?'':bankStat(isAr?'أقصى مبلغ يمكنك اقتراضه':isEs?'Monto máximo que puedes pedir':'Maximum amount you can borrow',fmtAmt(maxLoan),'var(--acc)');
 
     const nNeeded=mine?undefined:termForPayment(reqAmt,maxPayAvail,rate);
     // لا نقترح مدة تتجاوز سقف التطبيق (360 شهرا) — نعرض بدلها نصيحة تقليل المبلغ
@@ -1643,12 +1686,17 @@ function renderBankLimitCard(r){
     }
   }
 
-  el.innerHTML=`
-    <p class="card-label" style="margin:0;line-height:1.3">${title}</p>
-    <p style="font-size:12px;color:var(--txt3);margin:2px 0 0;line-height:1.45">${desc}</p>
-    ${hero}${key}${sugg}
-    <a onclick="editProfileBankLimit()" style="display:block;text-align:${isAr?'left':'right'};margin-top:13px;font-size:12px;color:var(--acc);font-weight:700;text-decoration:none;cursor:pointer">${changeLink}</a>`;
+  // المتبقي بجانب أقصى مبلغ. لونه يتبع الحكم: أحمر للعجز، وكهرماني للقليل، وأخضر غير ذلك
+  const remTone=deficit?'var(--risk)':(thin||!within)?'var(--mod)':'var(--safe)';
+  const rem=bankStat(deficit?(isAr?'عجز شهري':isEs?'Déficit mensual':'Monthly Deficit'):(isAr?'يتبقى لك شهريا':isEs?'Te queda al mes':'Monthly Remainder'),fmtAmt(Math.abs(r.remaining)),remTone);
+  el.innerHTML=`${hero}<div class="b-two">${rem}${key}</div>${sugg}`;
 }
+function bankVerdict(tone,mark,h1,h2){
+  return `<div class="b-verdict" style="background:color-mix(in srgb,${tone} 12%,transparent)">
+      <span class="b-check" style="background:${tone}" aria-hidden="true">${mark}</span>
+      <div style="flex:1;min-width:0"><div class="b-verdict-t" style="color:${tone}">${h1}</div><div class="b-verdict-s">${h2}</div></div></div>`;
+}
+function bankStat(label,value,color){return `<div><span>${label}</span><b style="color:${color}"><bdi dir="ltr">${value}</bdi></b></div>`;}
 // الأقساط الحقيقية = ما يكتبه المستخدم في ملفه + أقساط قسم قروضي. الخطط لا تدخل هنا أبدا
 // ما يبقى فعلا بعد المصروفات، وقد يكون سالبا. صافي الدخل المصفر يبقى لنسب الدين وحدها،
 // لأن تصفيره قبل طرح الأقساط كان يخفي جزءا من العجز. مصدر واحد للرئيسية والتقرير والتفاصيل والمقارنة
@@ -1684,6 +1732,19 @@ function nextLoanEnding(now){
   return soon[0]||null;
 }
 function realPayments(){return (+profile.existing||0)+myLoansTotal();}
+// الملف المالي اختياري. يوجد ملف عندما يحفظ المستخدم دخلا أو مصروفات، ولا يكفي ضغط «التالي» بحقول فارغة.
+// المصروفات وحدها ملف أيضا: دخل صفر مع مصروفات عجز حقيقي يجب أن يظهر كما في 4.1
+function hasProfile(){
+  if(!profileSaved) return false;
+  return ((+profile.salary||0)+(+profile.income||0)+(+profile.expenses||0)+(+profile.variable||0))>0;
+}
+// ما يقرر ظهور أرقام الملف في التقرير والرسوم وحدهما. الرئيسية والمقارنة تتبعان hasProfile
+function showProfile(){return hasProfile()&&!loanOnly;}
+function readLoanOnly(){try{return localStorage.getItem(REPORT_FOLD_KEY)==='1';}catch(e){return false;}}
+function setLoanOnly(v){
+  loanOnly=!!v;
+  try{localStorage.setItem(REPORT_FOLD_KEY,loanOnly?'1':'0');}catch(e){}
+}
 function analyse(){
   const salary=+profile.salary||0,income=+profile.income||0,expenses=+profile.expenses||0;
   const variable=+profile.variable||0,existing=realPayments();
@@ -1895,19 +1956,16 @@ function startForm(){
   if(perUnit){perUnit.value='years';updatePeriodUnit();}
   renderStepLabels();
   renderStep3Dynamic();
-  if(profileSaved){
-    // Profile already filled — skip directly to loan details (step 3)
-    // Update back button of step 3 to return home
-    const s3back=document.getElementById('s3-back');
-    if(s3back) s3back.onclick=()=>goHome();
-    showScreen('step3');
-  } else {
-    syncProfileToInputs();
-    // step 3 back goes to step 2 as normal
-    const s3back=document.getElementById('s3-back');
-    if(s3back) s3back.onclick=()=>goStep(2);
-    showScreen('step1');
-  }
+  // حساب القرض لا يحتاج الملف المالي: الجميع يبدأ من بيانات القرض، والرجوع إلى الرئيسية.
+  // لا نمر عبر goStep(3) لأنها تحفظ الملف (profileSaved=true) لمن لم يكتبه
+  const s3back=document.getElementById('s3-back');
+  if(s3back) s3back.onclick=()=>goHome();
+  showScreen('step3');
+}
+// دعوة إضافة الملف من الرئيسية أو التقرير. الإضافة تعود إلى نفس الشاشة، والبطاقة مفتوحة
+function addProfile(){
+  setLoanOnly(false);
+  editProfile();
 }
 // يبدأ تعديل الملف المالي من الشاشة الحالية ويحفظ ما يلزم للعودة إليها كما كانت.
 // direct=true عندما يفتح التعديل على الخطوة 2 مباشرة فيعود زر الرجوع لشاشة المنشأ فورا
@@ -2010,6 +2068,14 @@ function goStep(n){
 }
 
 // ── HOME ──────────────────────────────────────────────────────────────────────
+const WALLET_ICON='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><path d="M16.5 14h.01"/></svg>';
+// صف دعوة اختياري: أيقونة، عنوان مع شارة «اختياري»، سطر قصير، وسهم. نفس الشكل في الرئيسية والتقرير
+function inviteRowHtml(title,sub,pill=true){
+  const opt=lang==='ar'?'اختياري':lang==='es'?'Opcional':'Optional';
+  return `<span class="b-ico">${WALLET_ICON}</span>
+    <span class="b-row-txt"><span class="b-row-t">${title}${pill?`<span class="pi-opt">${opt}</span>`:''}</span><span class="b-row-s">${sub}</span></span>
+    <svg class="plan-row-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>`;
+}
 function renderHome(){
   const tc=t();
   document.getElementById('home-tagline').textContent=tc.appTagline;
@@ -2021,75 +2087,49 @@ function renderHome(){
   cmpBtn.textContent=tc.compareBtnHome;
   cmpBtn.style.display=saved.length>=2?'block':'none';
 
-  // Hero card — change text if profile already saved
-  document.getElementById('hero-title').textContent=profileSaved?
-    (lang==='ar'?'احسب قرضا':lang==='es'?'Calcula un préstamo':'Calculate a loan'):tc.heroTitle;
-  document.getElementById('hero-sub').textContent=profileSaved?
-    (lang==='ar'?'واحفظه كخطة لتقارن بين العروض':lang==='es'?'Guárdalo como plan para comparar ofertas':'Save it as a plan to compare offers'):tc.heroSub;
+  // Hero: the loan math never needs the profile, so the card always says "Calculate a loan"
+  const hp=hasProfile();
+  document.getElementById('hero-title').textContent=lang==='ar'?'احسب قرضا':lang==='es'?'Calcula un préstamo':'Calculate a loan';
+  document.getElementById('hero-sub').textContent=hp
+    ?(lang==='ar'?'واحفظه كخطة لتقارن بين العروض':lang==='es'?'Guárdalo como plan para comparar ofertas':'Save it as a plan to compare offers')
+    :(lang==='ar'?'اعرف القسط والفوائد في ثوان':lang==='es'?'Mira la cuota y los intereses en segundos':'See the payment and interest in seconds');
 
-  // Profile card
+  // Profile: one compact card, or one optional row that invites to add it
   const profileCard=document.getElementById('home-profile-card');
-  const profileTitle=document.getElementById('home-profile-title');
-  const editBtn=document.getElementById('home-edit-profile-btn');
-  const profileRows=document.getElementById('home-profile-rows');
-  if(profileSaved&&profile.salary){
-    profileCard.style.display='block';
-    if(profileTitle) profileTitle.textContent=tc.profileTitle;
-    if(editBtn) editBtn.textContent=tc.editProfile;
-    if(profileRows){
-      const totalInc=(+profile.salary||0)+(+profile.income||0);
-      const totalExp=(+profile.expenses||0)+(+profile.variable||0);
-      const netInc=Math.max(0,totalInc-totalExp);
-      const existingPmt=realPayments();
-      const netLbl=lang==='ar'?'صافي الدخل':lang==='es'?'Ingreso neto':'Net Income';
-      const existLbl=lang==='ar'?'أقساط قائمة':lang==='es'?'Cuotas actuales':'Loan Payments';
-      profileRows.innerHTML=[
-        {lbl:tc.profileIncome,  val:fmtAmt(totalInc),  c:'var(--txt)'},
-        {lbl:tc.profileExpenses,val:fmtAmt(totalExp),  c:'var(--risk)'},
-        {lbl:netLbl,            val:fmtAmt(netInc),    c:'var(--safe)'},
-        {lbl:existLbl,          val:fmtAmt(existingPmt),c:'var(--txt)'},
-      ].map(r=>`<div class="prof-stat"><span>${r.lbl}</span><b style="color:${r.c}">${r.val}</b></div>`).join('');
-    }
-  } else {
-    profileCard.style.display='none';
+  const invite=document.getElementById('home-profile-invite');
+  if(invite){
+    invite.style.display=hp?'none':'';
+    if(!hp) invite.innerHTML=inviteRowHtml(tc.profileTitle,
+      lang==='ar'?'أضف دخلك لتعرف حد البنك':lang==='es'?'Añade tus ingresos para ver el límite del banco':'Add your income to see your bank limit');
   }
-
-  // بطاقة "يتبقى لك شهريا"
-  const remainingCard=document.getElementById('home-remaining-card');
-  if(profileSaved&&profile.salary){
-    const totalInc=(+profile.salary||0)+(+profile.income||0);
-    const totalExp=(+profile.expenses||0)+(+profile.variable||0);
-    const totalLoans=realPayments();
-    const rem=cashAfterExpenses()-totalLoans; // قد يكون سالبا = عجز شهري (لا نقصه إلى صفر)
-    const remPct=totalInc>0?parseFloat(((rem/totalInc)*100).toFixed(2)):0;
-    const remIsDeficit=rem<0;
-    const remColor=remIsDeficit?'var(--risk)':remPct>30?'var(--safe)':remPct>15?'var(--mod)':'var(--risk)';
-    const remLabel=remIsDeficit
-      ? (lang==='ar'?'عجز شهري':lang==='es'?'Déficit mensual':'Monthly Deficit')
-      : (lang==='ar'?'يتبقى لك شهريا':lang==='es'?'Te queda al mes':'Monthly Remainder');
-    const remDesc=remIsDeficit
-      ? (lang==='ar'?'دخلك لا يكفي الأقساط والمصروفات — لديك عجز شهري':
-         lang==='es'?'Tus ingresos no cubren cuotas y gastos — tienes déficit':
-         'Your income does not cover payments and expenses — you have a deficit')
-      : (lang==='ar'?`${remPct}% من دخلك متاح بعد كل الأقساط والمصروفات`:
-         lang==='es'?`${remPct}% de tus ingresos disponibles`:
-         `${remPct}% of your income available after all payments`);
-    remainingCard.style.display='block';
-    remainingCard.innerHTML=`
-      <div class="prof-remain">
-        <div style="min-width:0">
-          <div style="font-size:12px;font-weight:700;color:var(--lbl);margin-bottom:2px">${remLabel}</div>
-          <div style="font-size:24px;font-weight:900;line-height:1.2;color:${remIsDeficit?'var(--risk)':'var(--txt)'}">${fmtAmt(Math.abs(rem))}</div>
-          <div style="font-size:12px;color:var(--txt3);margin-top:3px">${remDesc}</div>
-          ${(()=>{const n=nextLoanEnding();if(!n) return '';const nm=escapeHtml(planTitle(n.s)),when=loanLastPayment(n.s),amt=fmtAmt(+n.s.loanMonthly||0);return `<div class="home-gain">${lang==='ar'?`+${amt} بعد انتهاء قرض ${nm} في ${when}`:lang==='es'?`+${amt} cuando termine tu préstamo ${nm} en ${when}`:`+${amt} after your ${nm}${/\bloan$/i.test(nm)?'':' loan'} ends in ${when}`}</div>`;})()}
-        </div>
-        <div style="width:52px;height:52px;border-radius:50%;border:3px solid color-mix(in srgb,${remColor} 25%,transparent);display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,${remColor} 15%,transparent);flex-shrink:0">
-          <span style="font-size:${String(Math.round(remPct)).length>3?13:16}px;font-weight:900;color:var(--txt)">${Math.round(remPct)}%</span>
-        </div>
-      </div>`;
-  } else {
-    remainingCard.style.display='none';
-  }
+  profileCard.style.display=hp?'':'none';
+  if(!hp){renderHomeSaved();return;}
+  const totalInc=(+profile.salary||0)+(+profile.income||0);
+  const totalExp=(+profile.expenses||0)+(+profile.variable||0);
+  const totalLoans=realPayments();
+  const rem=cashAfterExpenses()-totalLoans; // قد يكون سالبا = عجز شهري (لا نقصه إلى صفر)
+  const remPct=totalInc>0?parseFloat(((rem/totalInc)*100).toFixed(2)):0;
+  const remIsDeficit=rem<0;
+  const remColor=remIsDeficit?'var(--risk)':remPct>30?'var(--safe)':remPct>15?'var(--mod)':'var(--risk)';
+  const remLabel=remIsDeficit
+    ? (lang==='ar'?'عجز شهري':lang==='es'?'Déficit mensual':'Monthly Deficit')
+    : (lang==='ar'?'يتبقى لك شهريا':lang==='es'?'Te queda al mes':'Monthly Remainder');
+  const arc=Math.max(0,Math.min(100,remPct));
+  const gain=(()=>{const n=nextLoanEnding();if(!n) return '';const nm=escapeHtml(planTitle(n.s)),when=loanLastPayment(n.s),amt=fmtAmt(+n.s.loanMonthly||0);return `<span class="home-gain">${lang==='ar'?`+${amt} بعد انتهاء قرض <bdi>${nm}</bdi> في ${when}`:lang==='es'?`+${amt} cuando termine tu préstamo ${nm} en ${when}`:`+${amt} after your ${nm}${/\bloan$/i.test(nm)?'':' loan'} ends in ${when}`}</span>`;})();
+  document.getElementById('home-remaining-card').innerHTML=`
+    <div class="b-ring" style="--p:${arc};--rc:${remColor}" aria-hidden="true"><span style="font-size:${String(Math.round(remPct)).length>3?12:14}px">${Math.round(remPct)}%</span></div>
+    <div class="b-prof-txt">
+      <span class="b-lbl">${remLabel}</span>
+      <span class="b-big" style="color:${remIsDeficit?'var(--risk)':'var(--txt)'}"><bdi dir="ltr">${fmtAmt(Math.abs(rem))}</bdi></span>
+      ${gain}
+    </div>
+    <button type="button" class="b-edit" id="home-edit-profile-btn" onclick="editProfile()">${tc.editProfile}</button>`;
+  const payLbl=lang==='ar'?'الأقساط':lang==='es'?'Cuotas':'Payments';
+  document.getElementById('home-profile-rows').innerHTML=[
+    {lbl:tc.profileIncome,  val:fmtAmt(totalInc),   c:'var(--txt)'},
+    {lbl:tc.profileExpenses,val:fmtAmt(totalExp),   c:'var(--risk)'},
+    {lbl:payLbl,            val:fmtAmt(totalLoans), c:'var(--txt)'},
+  ].map(r=>`<div><span>${r.lbl}</span><b style="color:${r.c}"><bdi dir="ltr">${r.val}</bdi></b></div>`).join('');
 
   renderHomeSaved();
 }
@@ -2170,9 +2210,9 @@ function readHomeOpen(){
     return {loans:v.loans===true,plans:v.plans===true};
   }catch(e){return {loans:false,plans:false};}
 }
-// قائمة الخطط الفارغة تبقى مفتوحة لأنها تشرح ما يجب فعله
+// القسم الفارغ يبقى صفا واحدا مغلقا: سطره يشرح ما يفعله المستخدم، وزر «أضف» في رأس قروضي
 function applyHomeOpen(){
-  [['loans',_homeOpen.loans||!myLoans.length],['plans',_homeOpen.plans||!saved.length]].forEach(([key,on])=>{
+  [['loans',_homeOpen.loans&&myLoans.length>0],['plans',_homeOpen.plans&&saved.length>0]].forEach(([key,on])=>{
     const body=document.getElementById(`home-${key}-body`);
     const toggle=document.getElementById(`home-${key}-toggle`);
     if(!body||!toggle) return;
@@ -2196,15 +2236,23 @@ function renderHomeLoans(){
   const isAr=lang==='ar', isEs=lang==='es';
   const active=myLoans.filter(x=>!isLoanEnded(x));
   document.getElementById('home-loans-title').textContent=`${isAr?'قروضي':isEs?'MIS PRÉSTAMOS':'MY LOANS'}${myLoans.length?` (${myLoans.length})`:''}`;
-  const other=+profile.existing||0;
-  document.getElementById('home-loans-sub').textContent=!myLoans.length
-    ?(isAr?'لا توجد قروض بعد':isEs?'Aún no hay préstamos':'No loans yet')
-    :`${fmtAmt(myLoansTotal())} ${isAr?'شهريا':isEs?'al mes':'a month'}`+(active.length<myLoans.length?` · ${myLoans.length-active.length} ${isAr?'انتهى':isEs?'terminados':'ended'}`:'');
-  document.getElementById('home-loans-note').textContent=
-    (isAr?'قروض حقيقية تدفعها، وأقساطها تحسب من ملفك المالي':isEs?'Préstamos reales que pagas; sus cuotas cuentan en tu perfil':'Real loans you pay; their payments count in your profile')
-    +(other>0?` · ${isAr?'أقساط أخرى':isEs?'Otras cuotas':'Other payments'}: ${fmtAmt(other)}`:'');
+  // الأقساط اليدوية من الملف تظهر في السطر نفسه، لأن الملاحظة الطويلة تحت العنوان حذفت
+  const other=hasProfile()?(+profile.existing||0):0;
+  const otherTxt=other>0?` · ${isAr?'أقساط أخرى':isEs?'Otras cuotas':'Other payments'}: ${fmtAmt(other)}`:'';
+  document.getElementById('home-loans-sub').textContent=(!myLoans.length
+    ?(isAr?'قروض حقيقية تدفعها. لا توجد بعد':isEs?'Préstamos reales que pagas. Aún no hay':'Real loans you pay. None yet')
+    :`${fmtAmt(myLoansTotal())} ${isAr?'شهريا':isEs?'al mes':'a month'}`+(active.length<myLoans.length?` · ${myLoans.length-active.length} ${isAr?'انتهى':isEs?'terminados':'ended'}`:''))+otherTxt;
+  const addLong=isAr?'أضف قرضا تدفعه حاليا':isEs?'Añade un préstamo que ya pagas':'Add a loan you already pay';
+  const plus=w=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
   const add=document.getElementById('home-add-loan');
-  if(add) add.innerHTML=`<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${isAr?'أضف قرضا تدفعه حاليا':isEs?'Añade un préstamo que ya pagas':'Add a loan you already pay'}`;
+  if(add) add.innerHTML=`${plus(17)}${addLong}`;
+  // بلا قروض: القسم صف واحد وفي نهايته زر «أضف» صغير، بدل بطاقة مفتوحة بزر عريض
+  const mini=document.getElementById('home-add-loan-mini');
+  if(mini){
+    mini.style.display=myLoans.length?'none':'';
+    mini.innerHTML=`${plus(15)}${isAr?'أضف':isEs?'Añadir':'Add'}`;
+    mini.setAttribute('aria-label',addLong);
+  }
   document.getElementById('home-loans-list').innerHTML=myLoans.map((s,i)=>planRow(s,i,true)).join('');
 }
 // صف مختصر: التفاصيل والأزرار داخل شاشة الخطة حتى تبقى الرئيسية قصيرة
@@ -2214,7 +2262,8 @@ function planRow(s,i,mine){
   const within=!mine&&planWithinBankLimit(s.results.monthly);
   const after=remainderAfter(s.results.monthly);
   const thin=within&&thinRemainder(after.remaining,after.gross);
-  const flag=mine?'':`<span class="plan-row-flag" style="color:${!within?'var(--risk)':thin?'var(--mod)':'var(--safe)'}">${!within
+  // بلا ملف لا يوجد دخل يقاس عليه، فكل خطة كانت ستظهر «يتجاوز الحد»
+  const flag=(mine||!hasProfile())?'':`<span class="plan-row-flag" style="color:${!within?'var(--risk)':thin?'var(--mod)':'var(--safe)'}">${!within
     ?(isAr?'⚠ يتجاوز الحد':isEs?'⚠ Supera el límite':'⚠ Over limit')
     :thin?(isAr?'⚠ المتبقي قليل':isEs?'⚠ Te queda poco':'⚠ Little left')
     :(isAr?'ضمن الحد':isEs?'Dentro del límite':'Within limit')}</span>`;
@@ -2462,14 +2511,13 @@ function renderHomeSaved(){
   if(planSub) planSub.textContent=lang==='ar'?'للمقارنة فقط، ليست قروضا حقيقية'
     :lang==='es'?'Solo para comparar; no son préstamos reales'
     :'For comparing only; these are not real loans';
-  const planNote=document.getElementById('home-saved-note');
-  if(planNote) planNote.textContent=lang==='ar'?'احفظ عروض البنوك لنفس القرض وقارن بينها. ولا تخصم من ملفك المالي.'
-    :lang==='es'?'Guarda ofertas de bancos para el mismo préstamo y compáralas. No se descuentan de tu perfil.'
-    :'Save bank offers for the same loan and compare them. They are not deducted from your profile.';
+  // بلا خطط: سطر واحد يقول ما يفعله المستخدم، والقسم مغلق
+  if(planSub&&!saved.length) planSub.textContent=lang==='ar'?'احسب قرضا واحفظه كخطة لتقارن بين العروض'
+    :lang==='es'?'Calcula un préstamo y guárdalo para comparar ofertas'
+    :'Calculate a loan and save it to compare offers';
   applyHomeOpen();
-  if(planNote) planNote.style.display=saved.length?'':'none';
   if(!saved.length){
-    listEl.innerHTML=`<div class="no-saved-home">${tc.noSavedHome.replace('\n','<br>')}</div>`;
+    listEl.innerHTML='';
     return;
   }
   listEl.innerHTML=saved.map((s,i)=>planRow(s,i,false)).join('');
@@ -2524,8 +2572,9 @@ function renderBasisToggle(){
 }
 function renderStepLabels(){
   const tc=t();
-  for(let i=1;i<=3;i++){
-    const si=document.getElementById('s'+i+'-ind');if(si)si.textContent=tc.step+' '+i+' '+tc.of+' 3';
+  // الملف المالي خطوتان. بيانات القرض شاشة مستقلة بلا رقم خطوة لأنها لا تحتاج الملف
+  for(let i=1;i<=2;i++){
+    const si=document.getElementById('s'+i+'-ind');if(si)si.textContent=tc.step+' '+i+' '+tc.of+' 2';
   }
   document.getElementById('s1-title').textContent=tc.s1;
   document.getElementById('s2-title').textContent=tc.s2;
@@ -2558,7 +2607,8 @@ function renderStepLabels(){
   document.getElementById('lbl-rate').textContent=lang==='ar'?'معدل الفائدة السنوي':lang==='es'?'TASA DE INTERÉS ANUAL':'ANNUAL INTEREST RATE';
   ['pfx1','pfx2','pfx3','pfx4','pfx5','pfx6'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=getCurrencySymbol();});
   document.getElementById('s1-next').textContent=tc.next;
-  document.getElementById('s2-next').textContent=tc.next;
+  // آخر خطوة في الملف تحفظه وتعود، فزرها «حفظ» وليس «التالي»
+  document.getElementById('s2-next').textContent=lang==='ar'?'حفظ':lang==='es'?'Guardar':'Save';
   document.getElementById('s3-next').textContent=tc.calculate;
   // period unit options
   document.getElementById('form-opt-months').textContent=lang==='ar'?'شهر':lang==='es'?'Meses':'Months';
@@ -2575,7 +2625,7 @@ function renderStep3Dynamic(){
   const isAr=lang==='ar', isEs=lang==='es';
   const s3title=document.getElementById('s3-title');
   if(s3title){
-    if(profileSaved&&profile.salary){
+    if(hasProfile()){
       const totalInc=(+profile.salary||0)+(+profile.income||0);
       s3title.innerHTML=`${tc.s3}
         <div style="margin-top:10px;padding:10px 12px;background:color-mix(in srgb,var(--acc) 10%,transparent);border:1.5px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:12px;font-size:13px;font-weight:500;color:var(--txt2);display:flex;justify-content:space-between;align-items:center">
@@ -2835,47 +2885,50 @@ function renderResults(){
     if(tb==='schedule') el.innerHTML=CAL_ICON+'<span>'+lbl+'</span>';
     else el.textContent=lbl;
   });
-  const monthlyColor='var(--txt)';
-  // remaining: إذا محسوب مسبقا نستخدمه، وإلا نحسبه (قد يكون سالبا = عجز شهري)
-  const remaining=r.remaining!==undefined
-    ? r.remaining
-    : (r.grossIncome-r.expenses-r.variable-r.monthly-r.existing);
-  // نسبة المتبقي موحدة: remaining/grossIncome بفاصلتين
-  const remainingPct=r.grossIncome>0?Math.round((remaining/r.grossIncome)*10000)/100:0;
-  const isDeficit=remaining<0;
-  // عند العجز: عنوان "عجز شهري" وقيمة موجبة بالأحمر بدل صفر مضلل
-  const remainingLabel=isDeficit
-    ? (lang==='ar'?'عجز شهري':lang==='es'?'Déficit mensual':'Monthly Deficit')
-    : (lang==='ar'?'يتبقى لك شهريا':lang==='es'?'Te queda al mes':'Monthly Remainder');
-  const remainingColor=remaining>0?'var(--safe)':'var(--risk)';
-  const remainingVal=fmtAmt(Math.abs(remaining));
-  // القيم بيضاء (احترافية)؛ الحافة العلوية الملونة تكفي للتمييز. الدلالة (أحمر للفائدة، أخضر/أحمر للمتبقي) تبقى على القيمة
-  // شارة «تقديري» على بطاقة القسط وحدها — تفتح شرح فرق قسط البنك
-  const estChip=`<button onclick="showBankPayInfo()" style="margin-top:7px;display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--mod) 14%,transparent);color:var(--mod);border:0;border-radius:999px;padding:3px 9px 3px 7px;font:inherit;font-size:12px;font-weight:800;cursor:pointer">
-      <span style="display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;border:1.3px solid currentColor;font-size:12px;flex:none">i</span>${tc.bpChip}</button>`;
-  document.getElementById('kpi-grid').innerHTML=[
-    {label:tc.monthlyInstallment, val:fmtPay(r.monthly),  edge:'var(--acc)',  vc:'var(--txt)', extra:estChip},
-    {label:tc.totalCost,          val:fmtAmt(r.total),    edge:'var(--acc2)', vc:'var(--txt)'},
-    {label:tc.totalInterest,      val:fmtAmt(r.interest), edge:'var(--risk)', vc:'var(--txt)'},
-    {label:remainingLabel,        val:remainingVal,       edge:remainingColor, vc:isDeficit?'var(--risk)':'var(--txt)'},
-  ].map(k=>`<div class="kpi-card" style="border-top-color:${k.edge}"><p class="kpi-label">${k.label}</p><p class="kpi-val" style="color:${k.vc}">${k.val}</p>${k.extra||''}</div>`).join('');
-  document.getElementById('lbl-basis').textContent=tc.basisTitle;
-  // القسط الأول في شهر البداية، فالأخير بعده بـ N−1 شهرا ويطابق آخر سطر في الجدول
+  // شارة «تقديري» على القسط وحده، وتفتح شرح فرق قسط البنك
+  const estChip=`<button type="button" class="b-chip" onclick="showBankPayInfo()">
+      <span class="b-chip-i" aria-hidden="true">i</span>${tc.bpChip}</button>`;
+  // القرض نفسه في بطاقة واحدة: القسط، ثم المبلغ + الفوائد = التكلفة مثل الإيصال، ثم الفائدة والمدة وآخر قسط
   const months=+form.period||36;
   const endDate=getStartDate();
+  // القسط الأول في شهر البداية، فالأخير بعده بـ N−1 شهرا ويطابق آخر سطر في الجدول
   endDate.setMonth(endDate.getMonth()+months-1);
   const endStr=endDate.toLocaleDateString(lang==='ar'?'ar-u-ca-gregory':lang==='es'?'es-ES':'en-US',{year:'numeric',month:'long'});
+  const principal=+form.amount||0;
+  const share=r.total>0?Math.max(0,Math.min(100,(principal/r.total)*100)):100;
+  const payTxt=fmtPay(r.monthly);
+  // الأرقام الطويلة (عملات بلا كسور، أو مبالغ كبيرة) تصغر بدل أن تنكسر أو تقص
+  const payLen=payTxt.replace(/\s/g,'').length;
+  const paySize=payLen>16?22:payLen>13?26:32;
+  const W=(ar,es,en)=>lang==='ar'?ar:lang==='es'?es:en;
+  document.getElementById('res-summary').innerHTML=`
+    <div class="b-sum-top"><span class="b-lbl">${tc.monthlyInstallment}</span>${estChip}</div>
+    <div class="b-pay" style="font-size:${paySize}px"><bdi dir="ltr">${payTxt}</bdi></div>
+    <div class="b-split" role="img" aria-label="${W('الأصل','Principal','Principal')} ${fmtPct(share)}"><i style="width:${Math.round(share*100)/100}%"></i><i class="int"></i></div>
+    <div class="b-lines">
+      <div class="b-line"><span><i class="b-dot" style="background:#6366f1"></i>${W('مبلغ القرض','Monto del préstamo','Loan amount')}</span><b><bdi dir="ltr">${fmtAmt(principal)}</bdi></b></div>
+      <div class="b-line"><span><i class="b-dot" style="background:#ec4899"></i>${tc.totalInterest}</span><b><bdi dir="ltr">${fmtAmt(r.interest)}</bdi></b></div>
+      <div class="b-line total"><span>${tc.totalCost}</span><b><bdi dir="ltr">${fmtAmt(r.total)}</bdi></b></div>
+    </div>
+    <div class="b-tri">
+      <div><span>${W('الفائدة','Tasa','Rate')}</span><b><bdi dir="ltr">${safeRate(form.rate)}%</bdi></b></div>
+      <div><span>${W('المدة','Plazo','Term')}</span><b>${planTermText(months)}</b></div>
+      <div><span>${W('آخر قسط','Última cuota','Last payment')}</span><b>${endStr}</b></div>
+    </div>`;
+  // تفاصيل الحساب: الدخل والمصروفات والنسب. مغلقة في كل فتح للتقرير، فلا تظهر لمن ينظر إلى الشاشة
+  const mineView=_viewingSavedLoan&&_viewingMyLoan;
+  _calcDetailsOpen=false;
+  document.getElementById('lbl-basis').textContent=W('تفاصيل الحساب','Detalles del cálculo','Calculation details');
+  document.getElementById('profile-fold-title').textContent=W('أثر القرض على ملفك المالي','Efecto en tu perfil financiero','Effect on your financial profile');
   document.getElementById('basis-rows').innerHTML=`
-    <div class="basis-row"><span class="basis-lbl">${tc.grossIncome}</span><span class="basis-val">${fmtAmt(r.grossIncome)}</span></div>
-    <div class="basis-row"><span class="basis-lbl">${lang==='ar'?'المصروفات':lang==='es'?'Gastos':'Expenses'}</span><span class="basis-val" style="color:var(--risk)">${fmtAmt(r.expenses+r.variable)}</span></div>
-    <div class="basis-row"><span class="basis-lbl">${tc.netIncome}</span><span class="basis-val" style="color:var(--safe);font-weight:800">${fmtAmt(r.netIncome)}</span></div>
-    <div class="basis-row"><span class="basis-lbl">${_viewingSavedLoan&&_viewingMyLoan?(lang==='ar'?'قسط هذا القرض':lang==='es'?'Cuota de este préstamo':'This loan payment'):tc.newInstall}</span><span class="basis-val">${fmtPay(r.monthly)}</span></div>
-    <div class="basis-row"><span class="basis-lbl">${_viewingSavedLoan&&_viewingMyLoan?(lang==='ar'?'أقساطك الأخرى':lang==='es'?'Tus otras cuotas':'Your other payments'):tc.existingLoans}</span><span class="basis-val">${fmtAmt(r.existing)}</span></div>
-    <div class="basis-row"><span class="basis-lbl">${lang==='ar'?'معدل الفائدة السنوي':lang==='es'?'Tasa de interés anual':'Annual Interest Rate'}</span><span class="basis-val" style="color:var(--acc);font-weight:800">${safeRate(form.rate)}%</span></div>
-    <div class="basis-row"><span class="basis-lbl">${CAL_ICON}${lang==='ar'?'مدة السداد':lang==='es'?'Período de pago':'Repayment Period'}</span><span class="basis-val">${months} ${tc.months}</span></div>
-    <div class="basis-row"><span class="basis-lbl">${lang==='ar'?'آخر قسط':lang==='es'?'Última cuota':'Last payment'}</span><span class="basis-val" style="color:var(--txt);font-weight:800">${endStr}</span></div>
-    <div class="basis-row"><span class="basis-lbl">${tc.dtiGrossLbl} <span onclick="showRiskInfo()" style="display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;border:1.3px solid var(--txt3);color:var(--txt3);font-size:12px;font-weight:800;cursor:pointer;vertical-align:middle">${lang==='ar'?'؟':'?'}</span></span><span class="basis-hi" style="color:var(--txt)">${fmtDti(r.dtiGross)}</span></div>
-    <div class="basis-row"><span class="basis-lbl">${tc.dtiNetLbl}</span><span class="basis-hi" style="color:var(--txt)">${fmtDti(r.dtiNet)}</span></div>`;
+    <div class="basis-row"><span class="basis-lbl">${tc.grossIncome}</span><span class="basis-val"><bdi dir="ltr">${fmtAmt(r.grossIncome)}</bdi></span></div>
+    <div class="basis-row"><span class="basis-lbl">${W('المصروفات','Gastos','Expenses')}</span><span class="basis-val" style="color:var(--risk)"><bdi dir="ltr">${fmtAmt(r.expenses+r.variable)}</bdi></span></div>
+    <div class="basis-row"><span class="basis-lbl">${tc.netIncome}</span><span class="basis-val" style="color:var(--safe);font-weight:800"><bdi dir="ltr">${fmtAmt(r.netIncome)}</bdi></span></div>
+    <div class="basis-row"><span class="basis-lbl">${mineView?W('أقساطك الأخرى','Tus otras cuotas','Your other payments'):tc.existingLoans}</span><span class="basis-val"><bdi dir="ltr">${fmtAmt(r.existing)}</bdi></span></div>
+    <div class="basis-row"><span class="basis-lbl">${tc.dtiGrossLbl} <button type="button" class="b-q" onclick="showRiskInfo()" aria-label="${W('ما معنى هذه النسبة؟','¿Qué significa?','What does this mean?')}">${lang==='ar'?'؟':'?'}</button></span><span class="basis-hi" style="color:var(--txt)"><bdi dir="ltr">${fmtDti(r.dtiGross)}</bdi></span></div>
+    <div class="basis-row"><span class="basis-lbl">${tc.dtiNetLbl}</span><span class="basis-hi" style="color:var(--txt)"><bdi dir="ltr">${fmtDti(r.dtiNet)}</bdi></span></div>
+    <button type="button" class="b-link" onclick="editProfileBankLimit()">${W('تغيير حد البنك ←','Cambiar el límite del banco →','Change the bank limit →')}</button>`;
+  applyProfileFold();
   try{ renderBankLimitCard(r); }catch(e){ const _b=document.getElementById('banklimit-card'); if(_b)_b.style.display='none'; }
   try{ renderBankNoteCard(r); renderBankCompareCard(r); }catch(e){
     ['bankpay-card','bankcmp-card'].forEach(id=>{const _c=document.getElementById(id); if(_c)_c.style.display='none';});
@@ -2916,6 +2969,33 @@ function renderResults(){
   setTimeout(drawCharts,80);
   switchTab('report',document.getElementById('tab-report'));
 }
+
+// بطاقة الملف في التقرير: مخفية بلا ملف (ومكانها صف الدعوة)، ومطوية أو مفتوحة حسب اختيار المستخدم.
+// الطي يخفي كل أرقام الدخل، وبطاقة توزيع الدخل في الرسوم أيضا
+function applyProfileFold(){
+  const hp=hasProfile(),open=showProfile();
+  const fold=document.getElementById('profile-fold');
+  const invite=document.getElementById('profile-invite');
+  if(fold) fold.style.display=hp?'':'none';
+  if(invite){
+    invite.style.display=hp?'none':'';
+    if(!hp) invite.innerHTML=inviteRowHtml(
+      lang==='ar'?'هل القسط ضمن حد البنك؟':lang==='es'?'¿Esta cuota está dentro del límite del banco?':'Is this payment within the bank limit?',
+      lang==='ar'?'أضف دخلك لتعرف · اختياري':lang==='es'?'Añade tus ingresos para saberlo · Opcional':'Add your income to find out · Optional',false);
+  }
+  const btn=document.getElementById('profile-fold-btn');
+  if(btn) btn.setAttribute('aria-expanded',open?'true':'false');
+  const body=document.getElementById('profile-fold-body');
+  if(body) body.hidden=!open;
+  const det=document.getElementById('basis-rows');
+  if(det) det.hidden=!(open&&_calcDetailsOpen);
+  const dbtn=document.getElementById('calc-details-btn');
+  if(dbtn) dbtn.setAttribute('aria-expanded',open&&_calcDetailsOpen?'true':'false');
+  const inc=document.getElementById('income-dist-card');
+  if(inc) inc.style.display=open?'':'none';
+}
+function toggleProfileFold(){setLoanOnly(!loanOnly);applyProfileFold();}
+function toggleCalcDetails(){_calcDetailsOpen=!_calcDetailsOpen;applyProfileFold();}
 
 // ── CHARTS (Pure HTML/SVG — no external libs) ─────────────────────────────────
 function drawCharts(){
@@ -4022,8 +4102,11 @@ function renderCompare(){
     ]:[
       {label:isAr?'القسط لكل 1,000':isEs?'Cuota por cada 1,000':'Payment per 1,000',cell:s=>fmtPayNum(calcLoan(1000,planRate(s).rate/100,term(s)).monthly)},
     ]),
-    {label:tc.dtiRatio,cell:s=>fmtDti(dtiPct(planPay(s)+cmpExisting,cmpCurGross))},
-    {label:remLbl,cell:s=>{const v=cmpCash-planPay(s)-cmpExisting;return(v<0?`<bdi dir="ltr">${fmtNum(v)}</bdi>`:fmtNum(v))+sub(planTermText(s.form?.period));}},
+    // صفا الدخل والمتبقي يحتاجان الملف المالي. بدونه تبقى أرقام الخطط وحدها
+    ...(hasProfile()?[
+      {label:tc.dtiRatio,cell:s=>fmtDti(dtiPct(planPay(s)+cmpExisting,cmpCurGross))},
+      {label:remLbl,cell:s=>{const v=cmpCash-planPay(s)-cmpExisting;return(v<0?`<bdi dir="ltr">${fmtNum(v)}</bdi>`:fmtNum(v))+sub(planTermText(s.form?.period));}},
+    ]:[]),
   ];
 
   const headerCells=plans.map(s=>`<th style="text-align:center;color:var(--acc);padding:10px 5px;font-size:13px;font-weight:800;border-bottom:2px solid var(--brd);overflow-wrap:break-word">
@@ -4040,7 +4123,9 @@ function renderCompare(){
   let html=`<div class="card" id="cmp-table" style="overflow-x:auto;padding:0">
     <div style="padding:14px 14px 10px;border-bottom:1px solid var(--brd)">
       <p class="card-label" style="margin:0">${isAr?'خططك كما حفظتها':isEs?'Tus planes guardados':'Your plans as saved'}${getCurrencySymbol()?' · '+getCurrencySymbol():''}</p>
-      <p class="cmp-hint" style="margin-top:2px">${isAr?'أثر كل خطة على ميزانيتك. لا يوجد فائز هنا.':isEs?'Cómo afecta cada plan a tu presupuesto. Aquí no hay ganador.':'How each plan affects your budget. There is no winner here.'}</p>
+      <p class="cmp-hint" style="margin-top:2px">${hasProfile()
+        ?(isAr?'أثر كل خطة على ميزانيتك. لا يوجد فائز هنا.':isEs?'Cómo afecta cada plan a tu presupuesto. Aquí no hay ganador.':'How each plan affects your budget. There is no winner here.')
+        :(isAr?'أرقام كل خطة كما حفظتها. لا يوجد فائز هنا.':isEs?'Las cifras de cada plan tal como las guardaste. Aquí no hay ganador.':"Each plan's numbers as you saved them. There is no winner here.")}</p>
     </div>
     <table style="width:100%;border-collapse:collapse;--cols:${plans.length}">
       <thead>
@@ -4058,7 +4143,7 @@ function renderCompare(){
   });
   html+=`</tbody></table></div>`;
   if(saved.length>plans.length) html+=`<p class="cmp-note" style="margin:0;text-align:center">${isAr?`تعرض المقارنة أول ${plans.length} خطط من ${saved.length}.`:isEs?`La comparación muestra los primeros ${plans.length} de ${saved.length} planes.`:`Showing the first ${plans.length} of ${saved.length} plans.`}</p>`;
-  html+=plans.filter(s=>!planWithinBankLimit(planPay(s))).map(s=>`<p class="cmp-warn" style="margin:0">⚠ <bdi>${escapeHtml(planTitle(s))}</bdi>: ${isAr?'يتجاوز حد البنك':isEs?'supera el límite del banco':'exceeds the bank limit'}</p>`).join('');
+  if(hasProfile()) html+=plans.filter(s=>!planWithinBankLimit(planPay(s))).map(s=>`<p class="cmp-warn" style="margin:0">⚠ <bdi>${escapeHtml(planTitle(s))}</bdi>: ${isAr?'يتجاوز حد البنك':isEs?'supera el límite del banco':'exceeds the bank limit'}</p>`).join('');
   html+=mixed+compareQ1(facts)+compareQ2(facts);
   document.getElementById('compare-body').innerHTML=html;
   fitCompareTable();
@@ -5180,9 +5265,9 @@ const GUIDE_HELP={
 };
 
 const GUIDE_TOUR_STEPS=[
-  {id:'profile',target:'profile',fallback:'salary',
-    title:{en:'Your financial profile',ar:'ملفك المالي',es:'Tu perfil financiero'},
-    body:{en:'Start with salary, expenses, the payments you make today, and your bank limit. emiGo keeps this file so every plan uses realistic limits.',ar:'ابدأ بالراتب والمصروفات وأقساطك الحالية وحد القسط البنكي. يحفظ تطبيق emiGo هذا الملف ليحسب كل خطة بحدود واقعية.',es:'Empieza con salario, gastos, las cuotas que pagas hoy y el límite bancario. emiGo guarda este archivo para límites reales.'}},
+  {id:'profile',target:'profile',fallback:'hero',
+    title:{en:'Your financial profile (optional)',ar:'ملفك المالي (اختياري)',es:'Tu perfil financiero (opcional)'},
+    body:{en:'You can calculate a loan without it. Add your salary, expenses, the payments you make today, and your bank limit when you want to see if a loan fits your bank limit and what is left each month.',ar:'يمكنك حساب القرض بدونه. أضف الراتب والمصروفات وأقساطك الحالية وحد القسط البنكي عندما تريد أن تعرف هل القرض ضمن حد البنك وكم يتبقى لك شهريا.',es:'Puedes calcular un préstamo sin él. Añade salario, gastos, las cuotas que pagas hoy y el límite bancario cuando quieras ver si un préstamo cabe en el límite del banco y cuánto te queda al mes.'}},
   {id:'loan',target:'amount',fallback:'hero',
     title:{en:'Calculate a loan',ar:'حساب قرض',es:'Calcular un préstamo'},
     body:{en:'This is the loan form. You always reach it from Calculate a loan on Home. Start here by entering the loan amount.',ar:'هذا نموذج حساب القرض، وتصل إليه دائما من زر احسب قرضا في الرئيسية. ابدأ هنا بكتابة مبلغ القرض.',es:'Este es el formulario del préstamo. Siempre llegas a él desde Calcula un préstamo en Inicio. Empieza aquí con el monto.'}},
@@ -5377,8 +5462,8 @@ function prepareGuideStep(step){
   let want=null;
   let needHomeRender=false;
   if(step.id==='profile'){
-    if(profileSaved){ want='home'; needHomeRender=true; }
-    else want='step1';
+    // الملف اختياري: الجولة تشير إلى بطاقته أو صف دعوته في الرئيسية، ولا تفتح الخطوة 1
+    want='home'; needHomeRender=true;
   } else if(step.id==='loan'||step.id==='rate_period'||step.id==='results'){
     want='step3'; // step 4 stays on the form; overview of Calculate only
   } else if(step.id==='extras'){
@@ -5397,9 +5482,9 @@ function prepareGuideStep(step){
 }
 function resolveGuideTarget(step){
   let el=guideTarget(step.target);
-  if(el && el.offsetParent===null && step.target==='profile'){
-    // profile card hidden when no saved profile
-    el=null;
+  if(step.target==='profile'){
+    // بطاقة الملف وصف دعوته يحملان نفس المعرف، والظاهر منهما هو الهدف
+    el=[...document.querySelectorAll('[data-guide-id="profile"]')].find(x=>x.offsetParent!==null)||null;
   }
   if(el && step.target==='compare' && el.style.display==='none') el=null;
   if(!el && step.fallback) el=guideTarget(step.fallback);

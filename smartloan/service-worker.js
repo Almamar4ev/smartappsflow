@@ -6,30 +6,27 @@
    On a real release: set VERSION to the app version (4.1, 4.2…) and rewrite CHANGELOG.
    VERSION is shown to users, so it is a product release, not a running fix counter.
    Quiet polish can keep VERSION and bump CACHE only so PWA clients refresh. */
-const VERSION = '4.2';
+const VERSION = '4.3';
 
 // Each sentence is its own line. U+2028 breaks the line even in the current
 // banner, and the RTL mark keeps every Arabic period with its sentence.
 function updateNote(lines){ return lines.join('\u2028'); }
 const CHANGELOG = {
   ar: updateNote([
-    'مقارنة عادلة: أي عرض أرخص، وأي مدة تناسبك.\u200F',
-    'أضف قروضك الحالية وعدلها، ويتوقف حسابها عند انتهائها.\u200F',
-    'أرقام أوضح وإصلاحات عامة.\u200F'
+    'شكل أبسط للرئيسية وتفاصيل القرض.\u200F',
+    'والملف المالي صار اختياريا.\u200F'
   ]),
   en: updateNote([
-    'A fair comparison: which offer is cheaper, and which term suits you.',
-    'Add and edit the loans you already pay; they stop counting when they end.',
-    'Clearer numbers and general fixes.'
+    'A simpler home and loan details.',
+    'The financial profile is now optional.'
   ]),
   es: updateNote([
-    'Una comparación justa: qué oferta es más barata y qué plazo te conviene.',
-    'Añade y edita los préstamos que ya pagas; dejan de contar al terminar.',
-    'Números más claros y mejoras generales.'
+    'Inicio y detalles del préstamo más simples.',
+    'El perfil financiero ahora es opcional.'
   ])
 };
 
-const CACHE = 'smartloan-4.2i';
+const CACHE = 'smartloan-4.3a';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 // Install: pre-cache core, then WAIT. No skipWaiting() here on purpose — the new

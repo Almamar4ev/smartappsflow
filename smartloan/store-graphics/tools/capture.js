@@ -33,8 +33,8 @@ async function prep(page) {
   await page.evaluate(() => openSavedDetail(0));
   await page.waitForTimeout(800);
   await full('report');
-  await el('#banklimit-card > div', 'f-bankstatus');
-  await el('#kpi-grid', 'f-kpi');
+  await el('#banklimit-card .b-verdict', 'f-bankstatus');
+  await el('#res-summary', 'f-kpi');
   for (const t of ['charts', 'schedule', 'simulate']) {
     await page.evaluate(t => switchTab(t, document.getElementById('tab-' + t)), t);
     await page.waitForTimeout(1000);

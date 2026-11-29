@@ -1,6 +1,7 @@
 emiGo — Play Console listing copy
 =================================
 Paste into Google Play Console. Keep this file in sync when the listing changes.
+OUTDATED (4.0 text). The current listing is emiGo-4.3-store-listing.txt in this folder.
 Current store version: 4.0. Same visible number; Play needs a higher versionCode from CI. No new version name for this polish.
 
 App name (max 30)
@@ -55,7 +56,7 @@ emiGo is a calculation and estimation tool. It does not approve loans or replace
 
 Developer: SmartAppsFlow
 Support: smartappsflow@gmail.com
-Privacy: https://almamar4ev.github.io/smart-apps-legal/smart-loan-calculator/privacy-policy.html
+Privacy: https://smartappsflow.net/smartloan/privacy-policy.html
 
 Full description — Arabic
 -------------------------
@@ -79,7 +80,7 @@ emiGo أداة حساب وتقدير. لا يوافق على القروض ولا
 
 المطور: SmartAppsFlow
 الدعم: smartappsflow@gmail.com
-الخصوصية: https://almamar4ev.github.io/smart-apps-legal/smart-loan-calculator/privacy-policy.html
+الخصوصية: https://smartappsflow.net/smartloan/privacy-policy.html
 
 Full description — Spanish
 --------------------------
@@ -103,11 +104,11 @@ emiGo es una herramienta de cálculo. No aprueba préstamos ni sustituye la ofer
 
 Developer: SmartAppsFlow
 Support: smartappsflow@gmail.com
-Privacy: https://almamar4ev.github.io/smart-apps-legal/smart-loan-calculator/privacy-policy.html
+Privacy: https://smartappsflow.net/smartloan/privacy-policy.html
 
 Privacy policy URL
 ------------------
-https://almamar4ev.github.io/smart-apps-legal/smart-loan-calculator/privacy-policy.html
+https://smartappsflow.net/smartloan/privacy-policy.html
 
 Website
 -------
