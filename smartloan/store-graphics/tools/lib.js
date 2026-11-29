@@ -9,7 +9,7 @@ async function seed(page, lang) {
     const now = new Date();
     currency = 'USD';
     window.lang = lang;
-    profile = { ...blankProfile(), salary: '2200', income: '0', expenses: '700', variable: '300', existing: '0', employment: 'full', risk: 'medium', bankLimit: '40', limitBasis: 'gross' };
+    profile = { ...blankProfile(), salary: '1500', income: '0', expenses: '300', variable: '0', existing: '0', employment: 'full', risk: 'medium', bankLimit: '40', limitBasis: 'gross' };
     profileSaved = true;
     const mk = (type, amount, months, rate, label, extra = {}) => {
       const sm = extra.startMonth != null ? extra.startMonth : now.getMonth();
