@@ -2317,6 +2317,7 @@ check('both settings switches are real switches', html.includes('id="settings-sh
 console.log('\nSchedule (4.4)');
 check('no fixed 60vh height is left on the schedule', !/max-height:60vh/.test(html));
 check('the rows box is sized to end above the screen bottom', extractFunction('fitScheduleRows').includes('window.innerHeight-rows.getBoundingClientRect().top-gap') && extractFunction('renderSchedule').includes('fitScheduleRows()'));
+check('the measured height is what the rows box gets', extractFunction('fitScheduleRows').includes("rows.style.maxHeight=Math.max(240,h)+'px';") && !/maxHeight='60vh'|maxHeight=.60vh/.test(html));
 check('the schedule re-fits on resize and rotation', html.includes("window.addEventListener('resize',function(){try{fitScheduleRows();}catch(e){}});") && html.includes("window.addEventListener('orientationchange'"));
 check('the gap under the card is 14px plus the safe area', html.includes('#tc-schedule{padding-bottom:calc(14px + var(--safe-bottom))}'));
 check('numbers are in the text colour; colour sits in header dots', !/\.sched-cell\.principal\{[^}]*color:#6366f1/.test(html) && !/\.sched-cell\.interest\{[^}]*color:#ec4899/.test(html) && html.includes('<i class="sc-dot" style="background:#ec4899"></i>'));
