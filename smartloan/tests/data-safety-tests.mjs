@@ -90,7 +90,7 @@ const REAL = [
   'syncProfileToInputs', 'goStep', 'calculate', 'openSavedDetail', 'goHome',
   'hasProfile', 'showProfile', 'readLoanOnly', 'setLoanOnly', 'addProfile', 'applyProfileFold',
   'toggleCalcDetails', 'bankVerdict', 'bankStat', 'inviteRowHtml', 'setProfileShown',
-  'toggleProfileShown', 'renderProfileSwitches', 'hsSvg', 'retireHideOnOpen', 'yearInterest', 'loanRows', 'chartBuckets', 'halfMonth', 'durWords',
+  'toggleProfileShown', 'renderProfileSwitches', 'hsSvg', 'retireHideOnOpen', 'yearInterest', 'loanRows', 'halfMonth', 'durWords',
 ];
 
 const STATE = `
@@ -2321,15 +2321,11 @@ check('the year band is sticky and plain', /\.sched-year\{position:sticky;top:0/
 console.log('\nCharts (4.4)');
 {
   const p = newPage();
-  for (const [n, want] of [[12, 12], [18, 18], [36, 12], [72, 24], [84, 7], [360, 30]]) {
-    const k = p.run(`chartBuckets(loanRows(10000,0.05,${n})).out.length`);
-    check(`bucket rule: ${n} months give ${want} columns`, k === want);
-  }
   for (const [a, r, n] of [[7000, 0.05, 36], [100000, 0.045, 192], [12000, 0.065, 48], [5000, 0, 24], [250000, 0.045, 300]]) {
-    const pr = p.run(`chartBuckets(loanRows(${a},${r},${n})).out.reduce((x,b)=>x+b.pr,0)`);
-    const it = p.run(`chartBuckets(loanRows(${a},${r},${n})).out.reduce((x,b)=>x+b.it,0)`);
+    const pr = p.run(`loanRows(${a},${r},${n}).rows.reduce((x,q)=>x+q.pr,0)`);
+    const it = p.run(`loanRows(${a},${r},${n}).rows.reduce((x,q)=>x+q.it,0)`);
     const want = p.run(`calcLoan(${a},${r},${n}).interest`);
-    check(`columns add up to the principal and the interest: ${a} at ${r * 100}% for ${n}`, Math.abs(pr - a) < 0.01 && Math.abs(it - want) < 0.01);
+    check(`the chart rows add up to the principal and the interest: ${a} at ${r * 100}% for ${n}`, Math.abs(pr - a) < 0.01 && Math.abs(it - want) < 0.01);
   }
   // the same balance as the schedule, month by month
   const same = p.run(`(()=>{const d=loanRows(7000,0.05,36),r=0.05/12,{monthly}=calcLoan(7000,0.05,36);let b=7000;for(let i=1;i<=36;i++){const ip=b*r;b=Math.max(0,b-(monthly-ip));if(Math.abs(d.rows[i-1].b-b)>1e-9)return false;}return true;})()`);
@@ -2341,8 +2337,9 @@ console.log('\nCharts (4.4)');
   p.run(`lang='en'`);
   check('English durations read naturally', p.run('durWords(19)') === '1 year and 7 months' && p.run('durWords(24)') === '2 years');
 }
-check('charts are left to right in every language', (html.match(/class="ch" data-chart="(bal|stack)" dir="ltr"/g) || []).length === 2);
-check('each chart is an image with a text label', (extractFunction('balanceSvg') + extractFunction('stackSvg')).split('role="img" aria-label=').length === 3);
+check('the chart is left to right in every language', (html.match(/class="ch" data-chart="bal" dir="ltr"/g) || []).length === 1);
+check('"Where your payment goes" is removed (owner, after a preview)', !html.includes('chart-stack') && !html.includes('أين يذهب قسطك'));
+check('the chart is an image with a text label', extractFunction('balanceSvg').split('role="img" aria-label=').length === 2);
 check('touch shows a value without blocking the page scroll', /\.ch\{position:relative;margin-top:10px;touch-action:pan-y\}/.test(html) && extractFunction('wireCharts').includes("addEventListener('pointerdown',move)"));
 check('the two series colours are fixed on every theme', html.includes("const CH_P='#6366f1',CH_I='#ec4899'"));
 check('the income split appears only with the profile shown', extractFunction('applyProfileFold').includes("if(inc) inc.style.display=open?'':'none';"));

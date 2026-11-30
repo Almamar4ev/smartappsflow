@@ -529,8 +529,6 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .ch svg{display:block;width:100%;height:auto;overflow:visible}
 .ch text{font-size:12px;fill:var(--txt3);font-family:inherit}
 .ch-tip{position:absolute;top:-8px;pointer-events:none;background:var(--txt);color:var(--bg2);font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:2}
-.ch-key{display:flex;gap:16px;font-size:12px;color:var(--txt2);font-weight:600;margin-top:8px}
-.ch-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
 .ch-note{font-size:13px;color:var(--txt2);line-height:1.6;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--brd)}
 .ch-note b{color:var(--txt)}
 .ch-warn{margin-top:10px;padding:8px 11px;border-radius:10px;background:color-mix(in srgb,var(--risk) 12%,transparent);font-size:12px;font-weight:700;color:var(--risk);text-align:center}
@@ -957,7 +955,6 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
   <div class="tab-content" id="tc-charts">
     <div class="card"><p class="card-label" id="lbl-breakdown">LOAN COST</p><div id="chart-pie-html"></div></div>
     <div class="card"><p class="card-label" id="lbl-balance">REMAINING BALANCE</p><p class="ch-sub" id="sub-balance"></p><div id="chart-balance"></div></div>
-    <div class="card"><p class="card-label" id="lbl-stack">WHERE YOUR PAYMENT GOES</p><p class="ch-sub" id="sub-stack"></p><div id="chart-stack"></div></div>
     <div class="card" id="income-dist-card"><p class="card-label" id="lbl-income-dist">MONTHLY INCOME SPLIT</p><div id="chart-income-dist"></div></div>
   </div>
   <!-- SCHEDULE -->
@@ -3132,12 +3129,6 @@ function loanRows(amount,annualRate,months){
   for(let i=1;i<=months;i++){const it=b*r,pr=monthly-it;b=Math.max(0,b-pr);rows.push({i,pay:monthly,pr,it,b});}
   return {P:amount,n:months,pay:monthly,rows};
 }
-// عمود لكل شهر حتى 18 شهرا، ولكل 3 أشهر حتى 72، ولكل سنة بعدها
-function chartBuckets(d){
-  const k=d.n<=18?1:d.n<=72?3:12,out=[];
-  for(let i=0;i<d.n;i+=k){const sl=d.rows.slice(i,i+k);out.push({pr:sl.reduce((a,r)=>a+r.pr,0),it:sl.reduce((a,r)=>a+r.it,0),from:i+1,to:Math.min(d.n,i+k)});}
-  return {k,out};
-}
 function halfMonth(d){const h=d.rows.find(r=>r.b<=d.P/2);return h?h.i:d.n;}
 // مدة بالسنوات والأشهر بصيغة صحيحة في كل لغة
 function durWords(mo){
@@ -3171,21 +3162,6 @@ function balanceSvg(d){
     <line class="xh" y1="${YT}" y2="${YB}" stroke="var(--txt3)" stroke-width="1" style="display:none"/><circle class="xd" r="5" fill="${CH_P}" stroke="var(--bg2)" stroke-width="2" style="display:none"/>
     <rect x="${XL}" y="0" width="${XR-XL}" height="${CHH}" fill="transparent"/></svg><div class="ch-tip" dir="${lang==='ar'?'rtl':'ltr'}"></div></div>`;
 }
-function stackSvg(d){
-  const B=chartBuckets(d),g=B.out.length,slot=(XR-XL)/g,bw=Math.min(18,Math.max(3,slot*0.6));
-  const top=niceMax(Math.max(...B.out.map(b=>b.pr+b.it))),Hh=v=>(v/top)*(YB-YT);
-  const grid=[[top,chNum(top)],[top/2,chNum(top/2)],[0,'0']].map(([v,l])=>`<line x1="${XL}" x2="${XR}" y1="${(YB-Hh(v)).toFixed(1)}" y2="${(YB-Hh(v)).toFixed(1)}" stroke="var(--brd)" stroke-width="1"/><text x="${XL-6}" y="${(YB-Hh(v)+4).toFixed(1)}" text-anchor="end">${l}</text>`).join('');
-  let cols='';
-  B.out.forEach((b,i)=>{
-    const cx=XL+(i+0.5)*slot,x=cx-bw/2,hp=Hh(b.pr),hi=Math.max(0,Hh(b.it)),r=Math.min(4,bw/2);
-    cols+=`<rect x="${x.toFixed(1)}" y="${(YB-hp).toFixed(1)}" width="${bw.toFixed(1)}" height="${hp.toFixed(1)}" fill="${CH_P}"${hi>3?'':` rx="${r.toFixed(1)}"`}/>`;
-    if(hi>3){const yb=YB-hp-2,yt=yb-hi;cols+=`<path d="M${x.toFixed(1)} ${yb.toFixed(1)}V${(yt+r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${-r}h${(bw-2*r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${r}V${yb.toFixed(1)}Z" fill="${CH_I}"/>`;}
-    cols+=`<rect class="hit" x="${(cx-slot/2).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${YB}" fill="transparent"/>`;
-  });
-  const X=mo=>XL+(mo/d.n)*(XR-XL);
-  const aria=lang==='ar'?'الأصل والفائدة مع الوقت':lang==='es'?'Capital e intereses con el tiempo':'Principal and interest over time';
-  return {B,html:`<div class="ch" data-chart="stack" dir="ltr"><svg viewBox="0 0 ${CW} ${CHH}" role="img" aria-label="${aria}">${grid}${cols}${yearTicks(d,X)}</svg><div class="ch-tip" dir="${lang==='ar'?'rtl':'ltr'}"></div></div>`};
-}
 function segBar(parts,aria){
   // كل جزء: [نسبة العرض, لون, النص داخله إن اتسع]
   return `<div class="seg" role="img" aria-label="${aria}">${parts.filter(q=>q[0]>0).map(([w,c,t],k,a)=>`<i style="${k===a.length-1?'flex:1':`width:${Math.round(w*100)/100}%`};background:${c}">${w>=14&&t?`<bdi dir="ltr">${t}</bdi>`:''}</i>`).join('')}</div>`;
@@ -3212,22 +3188,7 @@ function drawCharts(){
   document.getElementById('chart-balance').innerHTML=(amount>0?balanceSvg(d):'')+
     `<p class="ch-note">${W(`تسدد نصف المبلغ بعد <b>${durWords(hm)}</b> من أصل ${durWords(months)}.`,`Pagas la mitad del monto tras <b>${durWords(hm)}</b> de ${durWords(months)}.`,`You repay half the amount after <b>${durWords(hm)}</b> of ${durWords(months)}.`)}</p>`;
 
-  // 3) أين يذهب قسطك: الأصل والفائدة في كل فترة
-  const st=stackSvg(d), B=st.B, first=B.out[0], last=B.out[B.out.length-1];
-  const unit=B.k===1?W('شهر','1 mes','1 month'):B.k===3?W('3 أشهر','3 meses','3 months'):W('سنة','1 año','1 year');
-  document.getElementById('lbl-stack').textContent=W('أين يذهب قسطك؟','A dónde va tu cuota','Where your payment goes');
-  document.getElementById('sub-stack').textContent=W(`كل عمود = ${unit} من الأقساط`,`Cada columna = ${unit} de cuotas`,`Each column = ${unit} of payments`);
-  const fN=B.k===12?W('السنة الأولى','el primer año','the first year'):B.k===3?W('أول 3 أشهر','los primeros 3 meses','the first 3 months'):W('الشهر الأول','el primer mes','the first month');
-  const lN=B.k===12?W('الأخيرة','el último','the last'):B.k===3?W('آخر 3 أشهر','los últimos 3 meses','the last 3 months'):W('الشهر الأخير','el último mes','the last month');
-  const note=interest>0.005
-    ?W(`الفائدة تنقص مع الوقت: <b><bdi dir="ltr">${fmtAmt(first.it)}</bdi></b> في ${fN}، و<b><bdi dir="ltr">${fmtAmt(last.it)}</bdi></b> في ${lN}.`,
-       `Los intereses bajan con el tiempo: <b><bdi dir="ltr">${fmtAmt(first.it)}</bdi></b> en ${fN}, <b><bdi dir="ltr">${fmtAmt(last.it)}</bdi></b> en ${lN}.`,
-       `Interest falls over time: <b><bdi dir="ltr">${fmtAmt(first.it)}</bdi></b> in ${fN}, <b><bdi dir="ltr">${fmtAmt(last.it)}</bdi></b> in ${lN}.`)
-    :W('لا فوائد على هذا القرض: كل القسط يذهب إلى الأصل.','Este préstamo no tiene intereses: toda la cuota va al capital.','This loan has no interest: every payment goes to the principal.');
-  document.getElementById('chart-stack').innerHTML=(amount>0?st.html:'')+
-    `<div class="ch-key"><span><i style="background:${CH_P}"></i>${W('أصل','Capital','Principal')}</span><span><i style="background:${CH_I}"></i>${W('فائدة','Intereses','Interest')}</span></div><p class="ch-note">${note}</p>`;
-
-  // 4) توزيع دخلك الشهري (مع الملف الظاهر فقط): نفس الشريط والسطور
+  // 3) توزيع دخلك الشهري (مع الملف الظاهر فقط): نفس الشريط والسطور
   const gross=(+profile.salary||0)+(+profile.income||0);
   const expAmt=(r.expenses||0)+(r.variable||0), loanAmt=r.monthly||0, otherAmt=r.existing||0;
   const remAmt=gross-expAmt-loanAmt-otherAmt, deficit=remAmt<0;
@@ -3246,7 +3207,7 @@ function drawCharts(){
     ${deficit?`<div class="ch-warn">${W('التزاماتك تتجاوز دخلك بـ','Tus obligaciones superan tu ingreso en','Your commitments exceed your income by')} <bdi dir="ltr">${fmtPct(spend-100)}</bdi></div>`:''}`;
   wireCharts(d);
 }
-// لمس الرسم: خط وقيمة على الرصيد، وعمود مضاء مع قيمته على الأعمدة. كل قيمة موجودة أيضا في الجدول
+// لمس الرسم: خط وقيمة على الرصيد. كل قيمة موجودة أيضا في الجدول
 function wireCharts(d){
   document.querySelectorAll('#tc-charts .ch').forEach(box=>{
     const svg=box.querySelector('svg'),tip=box.querySelector('.ch-tip'),kind=box.dataset.chart;
@@ -3260,11 +3221,6 @@ function wireCharts(d){
         const xh=box.querySelector('.xh'),xd=box.querySelector('.xd');
         xh.setAttribute('x1',X);xh.setAttribute('x2',X);xh.style.display='';xd.setAttribute('cx',X);xd.setAttribute('cy',Y);xd.style.display='';
         show(`<bdi dir="ltr">${fmtAmt(b)}</bdi> · ${mo?(lang==='ar'?'بعد ':lang==='es'?'tras ':'after ')+durWords(mo):(lang==='ar'?'البداية':lang==='es'?'inicio':'start')}`,X);
-      }else{
-        const B=chartBuckets(d),g=B.out.length,slot=(XR-XL)/g,i=Math.max(0,Math.min(g-1,Math.floor((xs-XL)/slot))),b=B.out[i];
-        box.querySelectorAll('.hit').forEach((e,j)=>e.setAttribute('fill',j===i?'color-mix(in srgb,var(--txt) 7%,transparent)':'transparent'));
-        const per=lang==='ar'?(B.k===12?'السنة '+(i+1):B.k===1?'الشهر '+b.from:'الأشهر '+b.from+' إلى '+b.to):lang==='es'?(B.k===12?'Año '+(i+1):B.k===1?'Mes '+b.from:'Meses '+b.from+' a '+b.to):(B.k===12?'Year '+(i+1):B.k===1?'Month '+b.from:'Months '+b.from+' to '+b.to);
-        show(`${per}: ${lang==='ar'?'أصل':lang==='es'?'capital':'principal'} <bdi dir="ltr">${fmtAmt(b.pr)}</bdi> · ${lang==='ar'?'فائدة':lang==='es'?'intereses':'interest'} <bdi dir="ltr">${fmtAmt(b.it)}</bdi>`,XL+(i+0.5)*slot);
       }
     };
     svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',hide);svg.addEventListener('pointercancel',hide);

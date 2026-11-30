@@ -14,7 +14,7 @@
 | المتجر | `.github/workflows/build-smartloan.yml`، والـ artifact اسمه `SmartLoanCalculator-release-aab` |
 | بصمة التوقيع | `E0:12:B5:C5:D9:85:F6:07:72:65:8B:DE:42:1F:76:64:E2:CD:FB:42:7F:BE:B7:1D:77:CB:F2:D4:9F:6B:B4:C8` |
 | الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4a`** |
-| الاختبارات | `npm test`: 986 اختبارا، كلها ناجحة (data-safety 900) |
+| الاختبارات | `npm test`: 975 اختبارا، كلها ناجحة (data-safety 889) |
 | المالك والملكية | Smart Apps Flow، والبريد `smartappsflow@gmail.com`. انظر `LICENSE.txt` |
 | سياسة الخصوصية | الرسمية: `https://smartappsflow.net/smartloan/privacy-policy.html` (`smartloan/privacy-policy.html`). القديمة في `smart-apps-legal` تبقى تعمل. **المالك يغير الرابط في Play Console** |
 
@@ -26,13 +26,13 @@
   2. **الرئيسية (التصميم ب):** بطاقة ملف مضغوطة بحلقة، وقروضي والخطط الفارغة صف واحد.
   3. **التقرير (التصميم ب):** بطاقة القرض (المبلغ + الفوائد = التكلفة)، وبطاقة «أثر القرض على ملفك المالي» تطوى ويحفظ طيها في `emigo_report_fold`، و«تفاصيل الحساب» مغلقة.
   4. **4.3.1:** إخفاء الملف زر واحد للتطبيق كله: المخفي في الرئيسية صف «ملفك المالي · مخفي» بلا أرقام، ولا شارات حد على الخطط، ولا صفوف دخل في المقارنة. ودائرة السداد تكبر حين تبقى وحدها في الرسوم.
-  5. **الخصوصية (4.3.2 ثم 4.3.3):** الإظهار والإخفاء من الإعدادات فقط: مفتاح «إظهار الملف المالي»، وتحته «إخفاء الملف المالي عند الفتح» (`emigo_hide_on_open`، ويخفي الملف أيضا عند مغادرة التطبيق). المخفي في الرئيسية صف «مخفي» يفتح الإعدادات. لا زر عين في البطاقة (قرار المالك). وضع العرض بدخل 1,500 ومصروفات 300، وأيقونته شاشة عرض.
+  5. **الخصوصية (حتى 4.4):** الإظهار والإخفاء من مفتاح واحد في الإعدادات. المخفي غير موجود في الرئيسية ولا في التقرير ولا في الرسوم. لا زر عين في البطاقة (قرار المالك). وضع العرض بدخل 1,500 ومصروفات 300، وأيقونته التصفح الخفي.
   6. **رسالة التحديث:** «شكل أبسط للرئيسية وتفاصيل القرض. والملف المالي صار اختياريا.»
 - **وصف المتجر 4.3:** `store-graphics/play-listing/emiGo-4.3-store-listing.txt`. بلا وعد إعادة التمويل، والميزانية «اختياري».
 - **صور المتجر 4.3:** `Downloads\emiGo-store-screenshots-4.3\{en,ar}`، 7 صور لكل لغة، بدخل 1,500 ومصروفات 300 (قرار المالك 29 نوفمبر). تنتظر موافقته قبل الرفع.
 - **المصدر:** `emiGo-4.3-design-B-brief.md` و`emiGo-4.3-preview.html` في Downloads. التفاصيل في `PROJECT_LOG_AR.md` §2-يي.
 
-- **4.4 (30 نوفمبر):** إعادة تصميم الرئيسية والرسوم والجدول والمقارنة حسب `emiGo-4.4-design-brief.md`، في PR #49. التفاصيل في `PROJECT_LOG_AR.md` §2-نن. أيقونة وضع العرض تنتظر اختيار المالك من `Downloads/emiGo-demo-icon-in-app.png`. الثابت `svg.demo-ic` في الرئيسية والإعدادات.
+- **4.4 (30 نوفمبر):** إعادة تصميم الرئيسية والرسوم والجدول والمقارنة حسب `emiGo-4.4-design-brief.md`، في PR #49. التفاصيل في `PROJECT_LOG_AR.md` §2-نن. أيقونة وضع العرض: التصفح الخفي (اختيار المالك)، الثابت `svg.demo-ic`. مفتاح واحد في الإعدادات «إظهار الملف المالي»: إيقافه يحذف الملف من الرئيسية، وحد البنك من التقرير، والدخل من الرسوم. لا «إخفاء عند الفتح» ولا طي في التقرير. حذف رسم «أين يذهب قسطك؟». زرا الأسفل بعد المحتوى.
 
 ## 3) ما تبقى
 
@@ -95,7 +95,7 @@
 - **الحساب:** `calcLoan`، و`analyse()`، و`impliedRate`، و`cashAfterExpenses` (قد تكون سالبة)، و`dtiPct`.
 - **الملف الاختياري:** `hasProfile()` (ملف محفوظ فيه دخل أو مصروفات) و`showProfile()` (والملف غير مخفي). كل رقم أو حكم من الدخل يتبع `showProfile()` في كل الشاشات. لا تضف فحوص `profileSaved` متفرقة.
 - **الرئيسية (4.4):**
-  - `renderHome()`: أقسام `.hs` (عنوان وإجراء نصي `.hs-act` وبطاقة `.hs-card`). بطاقة الملف `#home-profile-card.pf` (مخفية = `.masked` بنقاط) أو صف `#home-profile-invite`.
+  - `renderHome()`: أقسام `.hs` (عنوان وإجراء نصي `.hs-act` وبطاقة `.hs-card`). بطاقة الملف `#home-profile-card.pf`، أو صف `#home-profile-invite`، أو لا قسم إذا كان مخفيا.
   - `planRow()` صف `.hr` للقروض والخطط. `renderHomeLoans()` تعرض أول 3 ثم «عرض الكل» (`emigo_home_open.loans`).
   - الأسفل `.hm-bottom`: تنبيه النسخ ثم `#home-demo-btn` و`#home-share-btn`.
   - `inviteRowHtml()` صف الدعوة نفسه في الرئيسية والتقرير.
@@ -103,7 +103,7 @@
 - **التقرير:** `#res-summary` (بطاقة القرض)، و`#profile-fold` (`applyProfileFold` و`toggleProfileFold` و`toggleCalcDetails`)، و`renderBankLimitCard` داخلها، و`#profile-invite`.
 - **الخطط وقروضي:** `saved`، و`myLoans`، و`realPayments()`، و`openSavedDetail(i,fromMyLoans)`، و`planTitle`، و`MAX_SAVED_PLANS=4`.
 - **المقارنة:** `openCompare`، و`compareQ1` و`fairGrid` (أي خطة أرخص)، و`compareQ2` (أي مدة). كلمة واحدة: «خطة».
-- **الرسوم والجدول (4.4):** `drawCharts()` من `loanRows()` (نفس حساب الجدول) و`chartBuckets()` و`halfMonth()`. `renderSchedule()` ثم `fitScheduleRows()`.
+- **الرسوم والجدول (4.4):** `drawCharts()` من `loanRows()` (نفس حساب الجدول) و`halfMonth()`: تكلفة القرض، والرصيد المتبقي، وتوزيع الدخل. `renderSchedule()` ثم `fitScheduleRows()`.
 - **التخزين:** `sla_v1` (لا تغيّر المفتاح)، والعرض التجريبي `sla_demo_v1`، و`emigo_home_open`، و`emigo_report_fold`، و`emigo_hide_on_open`، و`emigo_guide_v1`.
 - **أخرى:**
   - المشاركة `shareApp()` برابط `PLAY_URL` فقط.
