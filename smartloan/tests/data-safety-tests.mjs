@@ -89,8 +89,8 @@ const REAL = [
   'editProfileBankLimit', 's1Back', 's2Back', 's2Next', 'saveStep2Inputs',
   'syncProfileToInputs', 'goStep', 'calculate', 'openSavedDetail', 'goHome',
   'hasProfile', 'showProfile', 'readLoanOnly', 'setLoanOnly', 'addProfile', 'applyProfileFold',
-  'toggleProfileFold', 'toggleCalcDetails', 'bankVerdict', 'bankStat', 'inviteRowHtml', 'showProfileAgain',
-  'hideProfileNow', 'readHideOnOpen', 'setHideOnOpen', 'toggleHideOnOpen', 'hideProfileOnLeave', 'renderHideOnOpenRow',
+  'toggleProfileFold', 'toggleCalcDetails', 'bankVerdict', 'bankStat', 'inviteRowHtml', 'setProfileShown',
+  'toggleProfileShown', 'openProfileSettings', 'renderProfileSwitches', 'readHideOnOpen', 'setHideOnOpen', 'toggleHideOnOpen', 'hideProfileOnLeave', 'renderHideOnOpenRow',
 ];
 
 const STATE = `
@@ -773,7 +773,7 @@ const response = (ok, type) => ({ ok, type, clone() { return this; } });
   check('an offline image does not get the app as its content',
     (await w.request('https://emigo.test/a.png', 'no-cors')).isNetworkError === true);
 }
-check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.3c'"));
+check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.3d'"));
 check('the first visit does not reload the page', /var hadController = !!navigator\.serviceWorker\.controller/.test(html)
   && /if \(!hadController\) \{ hadController = true; return; \}/.test(html));
 
@@ -1584,15 +1584,15 @@ console.log('\nShared origin');
   const listeners = {};
   const sandbox = {
     self: { addEventListener: (n, f) => { listeners[n] = f; }, clients: { claim: async () => {} }, location: { origin: 'https://emigo.test' } },
-    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
+    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
     URL, console,
   };
   vm.runInNewContext(sw, sandbox);
   let done; listeners.activate({ waitUntil: (w) => { done = w; } });
   await done;
   check('old emiGo caches are cleared', removed.includes('smartloan-1.3e') && removed.includes('smartloan-v40'));
-  check('the current cache stays', !removed.includes('smartloan-4.3c') && removed.includes('smartloan-4.3b'));
-  check('no other app loses its cache', removed.length === 17 && removed.every((k) => k.startsWith('smartloan-')));
+  check('the current cache stays', !removed.includes('smartloan-4.3d') && removed.includes('smartloan-4.3c'));
+  check('no other app loses its cache', removed.length === 18 && removed.every((k) => k.startsWith('smartloan-')));
 }
 
 // ── Honest backup and take messages ────────────────────────────────────────
@@ -2205,7 +2205,7 @@ console.log('\nOne hide switch (4.3.1)');
   p.run('renderHomeReal()');
   const row = p.el('home-profile-hidden');
   check('hidden: the home card is gone', p.el('home-profile-card').style.display === 'none');
-  check('hidden: one row says the profile is hidden', row.style.display === '' && row.innerHTML.includes('Hidden') && row.innerHTML.includes('Tap the eye to show them'));
+  check('hidden: one row says the profile is hidden', row.style.display === '' && row.innerHTML.includes('Hidden') && row.innerHTML.includes('Show them in Settings'));
   check('hidden: the row shows no money', !/\$\s?\d/.test(row.innerHTML));
   check('hidden: no invitation row either', p.el('home-profile-invite').style.display === 'none');
   check('hidden: plan rows have no limit flag', !p.run('planRow(saved[0],0,false)').includes('plan-row-flag'));
@@ -2213,8 +2213,8 @@ console.log('\nOne hide switch (4.3.1)');
   const cmp = p.el('compare-body').innerHTML;
   check('hidden: compare has no income rows and no limit warning', !cmp.includes('>DTI<') && !cmp.includes('Monthly Remainder') && !cmp.includes('exceeds the bank limit'));
   check('hidden: the profile still counts as saved', p.run('hasProfile()') === true);
-  p.run('showProfileAgain()');
-  check('one tap shows it again and remembers it', p.run('loanOnly') === false && store.emigo_report_fold === '0');
+  p.run('setProfileShown(true)');
+  check('the switch shows it again and remembers it', p.run('loanOnly') === false && store.emigo_report_fold === '0');
   p.run('renderHomeReal()');
   check('shown again: the card is back', p.el('home-profile-card').style.display === '' && p.el('home-profile-hidden').style.display === 'none');
 }
@@ -2235,14 +2235,22 @@ console.log('\nPrivacy on home (4.3.2)');
   p.run(`profile.salary='2332';profile.expenses='1050';profile.variable='0'`);
   p.run('renderHomeReal()');
   const card = p.el('home-remaining-card').innerHTML;
-  check('the home card has an eye button to hide it', card.includes('id="home-hide-profile-btn"') && card.includes('onclick="hideProfileNow()"') && card.includes('aria-label="Hide the financial profile"'));
-  p.run('hideProfileNow()');
-  check('the eye hides the profile at once', p.el('home-profile-card').style.display === 'none' && p.el('home-profile-hidden').style.display === '');
-  check('the eye choice is stored for the next open', store.emigo_report_fold === '1' && p.sandbox.persisted === 0);
-  check('the hidden row ends with an eye, not an arrow', p.el('home-profile-hidden').innerHTML.includes('b-eye') && !p.el('home-profile-hidden').innerHTML.includes('plan-row-chev'));
-  check('the hidden row names what it does', p.el('home-profile-hidden')['aria-label'] === 'Show the financial profile');
-  p.run('showProfileAgain()');
-  check('the hidden row shows it again', p.el('home-profile-card').style.display === '');
+  check('the home card has no eye button', !card.includes('home-hide-profile-btn') && !card.includes('b-eye') && card.includes('id="home-edit-profile-btn"'));
+  check('settings: the show switch is on while the profile is shown', p.el('settings-show-row')['aria-checked'] === 'true' || (p.run('renderProfileSwitches()'), p.el('settings-show-row')['aria-checked'] === 'true'));
+  p.run('toggleProfileShown()');
+  check('settings switch off: home hides the profile at once', p.el('home-profile-card').style.display === 'none' && p.el('home-profile-hidden').style.display === '');
+  check('settings switch off: stored for the next open', store.emigo_report_fold === '1' && p.sandbox.persisted === 0);
+  check('settings switch off: it says so', p.el('settings-show-row')['aria-checked'] === 'false');
+  check('the hidden row is a plain row with an arrow', p.el('home-profile-hidden').innerHTML.includes('plan-row-chev') && !p.el('home-profile-hidden').innerHTML.includes('b-eye'));
+  p.run(`function openSettings(){calls.push('settings');}`);
+  p.run('openProfileSettings()');
+  check('the hidden row opens Settings, where the switch is', p.sandbox.calls.includes('settings'));
+  check('the hidden row alone does not show the numbers', p.run('loanOnly') === true);
+  p.run('toggleProfileShown()');
+  check('settings switch on: the card is back', p.el('home-profile-card').style.display === '' && p.el('settings-show-row')['aria-checked'] === 'true' && store.emigo_report_fold === '0');
+  p.run('toggleProfileFold()');
+  check('folding in the report moves the settings switch too', p.el('settings-show-row')['aria-checked'] === 'false');
+  p.run('toggleProfileFold()');
   // hide on open
   check('hide on open starts off', p.run('readHideOnOpen()') === false);
   p.run('hideProfileOnLeave()');
@@ -2251,7 +2259,7 @@ console.log('\nPrivacy on home (4.3.2)');
   check('turning it on is stored apart from the user data', store.emigo_hide_on_open === '1' && p.sandbox.persisted === 0);
   check('turning it on hides the profile now', p.run('loanOnly') === true && p.el('home-profile-card').style.display === 'none');
   check('the switch says it is on', p.el('settings-hide-row')['aria-checked'] === 'true');
-  p.run('showProfileAgain()');
+  p.run('setProfileShown(true)');
   check('the user can still show it while the setting is on', p.run('loanOnly') === false);
   p.run('hideProfileOnLeave()');
   check('leaving the app hides it again', p.run('loanOnly') === true && store.emigo_report_fold === '1');
@@ -2259,24 +2267,28 @@ console.log('\nPrivacy on home (4.3.2)');
   check('a fresh open starts hidden even if it was shown last time', p.run('readLoanOnly()||readHideOnOpen()') === true);
   p.run('toggleHideOnOpen()');
   check('turning it off is stored', store.emigo_hide_on_open === '0' && p.el('settings-hide-row')['aria-checked'] === 'false');
+  p.run(`profileSaved=false`);
+  p.run('renderProfileSwitches()');
+  check('without a profile both switches are hidden', p.el('settings-show-row').style.display === 'none' && p.el('settings-hide-row').style.display === 'none');
 }
 {
   const p = newPage();
   p.run(extractFunction('renderHome').replace('function renderHome(', 'function renderHomeReal('));
   p.run(`currency='KWD';profile.salary='950000000';profile.expenses='500';profile.variable='0';profile.existing='0'`);
   p.run('renderHomeReal()');
-  check('a 9-digit income turns the home strip into rows', p.el('home-profile-rows').classList.contains('long'));
+  check('the home strip stays three cells, even with a 9-digit income', !html.includes('.b-tri.long') && !p.el('home-profile-rows').classList.contains('long'));
   check('a long remainder gets a smaller size', p.el('home-remaining-card').innerHTML.includes('font-size:16px'));
   p.run(`currency='USD';profile.salary='2332';profile.expenses='1050'`);
   p.run('renderHomeReal()');
-  check('a normal income keeps three cells', !p.el('home-profile-rows').classList.contains('long') && p.el('home-remaining-card').innerHTML.includes('font-size:22px'));
+  check('a normal income keeps the full size', p.el('home-remaining-card').innerHTML.includes('font-size:22px'));
 }
 check('a long remainder wraps at the currency instead of being cut', /\.b-big\{[^}]*overflow-wrap:break-word/.test(html) && !/\.b-big\{[^}]*text-overflow:ellipsis/.test(html));
 check('the loan-ending line has its own full-width row on home', html.includes('<p class="home-gain b-gain" id="home-gain-row" hidden></p>') && extractFunction('renderHome').includes('gainRow.hidden=!gain') && !/b-prof-txt[\s\S]{0,400}\$\{gain\}/.test(extractFunction('renderHome')));
 check('the app reads hide on open at start', html.includes('let loanOnly=readLoanOnly()||readHideOnOpen();'));
 check('leaving the app runs the hide check', /document\.addEventListener\('visibilitychange', function\(\)\{[\s\S]{0,140}else hideProfileOnLeave\(\);/.test(html));
 check('a backup never changes hide on open', !/HIDE_ON_OPEN_KEY|hide_on_open/.test(extractFunction('importBackup')) && !/hideOnOpen/i.test(extractFunction('persistState')));
-check('the settings switch is a real switch with 44px rows', html.includes('id="settings-hide-row" role="switch" aria-checked="false"') && /\.b-eye\{width:44px/.test(html));
+check('demo mode uses a screen icon, not an eye', /id="home-demo-btn"[^>]*>\s*<svg[^>]*><path d="M2 3h20"\/>/.test(html) && !html.includes('M2 12s3.5-6 10-6') && !html.includes('(eye icon)'));
+check('both settings switches are real switches', html.includes('id="settings-show-row" role="switch"') && html.includes('id="settings-hide-row" role="switch"') && /\.set-row\[aria-checked="true"\] \.set-switch\{/.test(html));
 {
   const p = newPage();
   const demo = p.run(`JSON.stringify(buildDemoBundle({lang:'en',currency:'USD',currentTheme:'light'}).profile)`);

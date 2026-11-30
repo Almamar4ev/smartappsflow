@@ -401,9 +401,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .b-gain{margin:9px 0 0;line-height:1.45}
 .b-lbl{font-size:12px;font-weight:700;color:var(--lbl);line-height:1.35}
 .b-big{font-size:22px;font-weight:900;line-height:1.25;overflow-wrap:break-word}
-.b-eye{width:44px;padding:0!important;display:grid;place-items:center}
 @media(max-width:374px){.b-prof .b-prof-main{gap:8px}.b-prof .b-ring{width:44px;height:44px}.b-prof .b-ring::before{inset:4px}.b-prof #home-edit-profile-btn{padding:0 10px}.b-prof{padding:12px}}
-.b-eye svg{display:block}
 .set-switch{flex:none;width:46px;height:28px;border-radius:99px;background:var(--bg3);border:1px solid var(--brd);position:relative;transition:background .2s}
 .set-switch i{position:absolute;top:2px;inset-inline-start:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .2s}
 .set-row[aria-checked="true"] .set-switch{background:var(--safe);border-color:var(--safe)}
@@ -413,9 +411,6 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .b-tri span{display:block;font-size:12px;color:var(--txt2);font-weight:600;line-height:1.4}
 .b-tri b{display:block;font-size:13px;font-weight:800;color:var(--txt);line-height:1.4;overflow-wrap:break-word}
 .b-tri bdi{white-space:normal}
-.b-tri.long{grid-template-columns:1fr;gap:4px}
-.b-tri.long>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.b-tri.long b{white-space:nowrap}
 .b-row{width:calc(100% - 40px);margin:0 20px 10px;min-height:58px;display:flex;align-items:center;gap:11px;padding:9px 12px;background:var(--bg2);border:1px solid var(--brd);border-radius:14px;font-family:inherit;text-align:start;color:var(--txt);cursor:pointer}
 .b-row:active{background:var(--bg3)}
 .b-row.b-row-in{width:100%;margin:0;border-radius:16px}
@@ -653,7 +648,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
           </div>
         </div>
         <button class="icon-btn icon-btn-sq" onclick="enterDemoMode()" id="home-demo-btn" data-guide-id="demo" aria-label="Demo mode">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>
         </button>
         <button class="icon-btn icon-btn-sq" onclick="shareApp()" id="home-share-btn" aria-label="Share">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
@@ -678,7 +673,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
     <div id="home-profile-rows" class="b-tri"></div>
   </div>
   <button type="button" class="b-row" id="home-profile-invite" data-guide-id="profile" onclick="addProfile()" style="display:none"></button>
-  <button type="button" class="b-row" id="home-profile-hidden" data-guide-id="profile" onclick="showProfileAgain()" style="display:none"></button>
+  <button type="button" class="b-row" id="home-profile-hidden" data-guide-id="profile" onclick="openProfileSettings()" style="display:none"></button>
   <!-- Real loans the user took -->
   <div class="home-sec mine" id="home-loans-section">
     <div class="sec-head">
@@ -1043,13 +1038,18 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
         <span class="set-row-label"><span id="lbl-guide-btn">Help guide</span><span class="set-row-sub" id="lbl-guide-hint">Tour, tips, and what&apos;s new</span></span>
         <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
+      <button type="button" class="set-row" id="settings-show-row" role="switch" aria-checked="true" onclick="toggleProfileShown()">
+        <span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v10a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><path d="M16.5 14h.01"/></svg></span>
+        <span class="set-row-label"><span id="lbl-show-btn">Show the financial profile</span><span class="set-row-sub" id="lbl-show-hint"></span></span>
+        <span class="set-switch" aria-hidden="true"><i></i></span>
+      </button>
       <button type="button" class="set-row" id="settings-hide-row" role="switch" aria-checked="false" onclick="toggleHideOnOpen()">
-        <span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10.5 10.5 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 3.9M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 6 10 6a9.9 9.9 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span>
+        <span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
         <span class="set-row-label"><span id="lbl-hide-btn">Hide the financial profile on open</span><span class="set-row-sub" id="lbl-hide-hint"></span></span>
         <span class="set-switch" aria-hidden="true"><i></i></span>
       </button>
       <button type="button" class="set-row" id="settings-demo-row" onclick="enterDemoMode()">
-        <span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+        <span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span>
         <span class="set-row-label"><span id="lbl-demo-btn">Demo mode</span><span class="set-row-sub" id="lbl-demo-hint">Try the app with sample numbers</span></span>
         <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -1774,7 +1774,7 @@ function setHideOnOpen(v){
   try{localStorage.setItem(HIDE_ON_OPEN_KEY,v?'1':'0');}catch(e){}
   // التفعيل يخفي الملف الآن أيضا، حتى لا يبقى ظاهرا إلى الفتح التالي
   if(v) setLoanOnly(true);
-  renderHideOnOpenRow();
+  renderProfileSwitches();
   renderHome();
 }
 function toggleHideOnOpen(){setHideOnOpen(!readHideOnOpen());}
@@ -2006,15 +2006,18 @@ function startForm(){
   if(s3back) s3back.onclick=()=>goHome();
   showScreen('step3');
 }
-// زر العين في بطاقة الملف: نفس زر الطي في التقرير، ويبقى بعد إغلاق التطبيق
-function hideProfileNow(){
-  setLoanOnly(true);
+// إظهار الملف أو إخفاؤه من مفتاح الإعدادات. نفس زر الطي في التقرير، ويبقى بعد إغلاق التطبيق
+function setProfileShown(on){
+  setLoanOnly(!on);
   renderHome();
+  renderProfileSwitches();
 }
-// إظهار الملف المخفي من صفه في الرئيسية: نفس زر الطي في التقرير
-function showProfileAgain(){
-  setLoanOnly(false);
-  renderHome();
+function toggleProfileShown(){setProfileShown(loanOnly);}
+// صف «مخفي» في الرئيسية يفتح الإعدادات عند المفتاح، لأن الإظهار والإخفاء من هناك
+function openProfileSettings(){
+  openSettings();
+  const row=document.getElementById('settings-show-row');
+  if(row) setTimeout(()=>{row.scrollIntoView({block:'center',behavior:'smooth'});row.focus&&row.focus();},120);
 }
 // دعوة إضافة الملف من الرئيسية أو التقرير. الإضافة تعود إلى نفس الشاشة، والبطاقة مفتوحة
 function addProfile(){
@@ -2156,17 +2159,15 @@ function renderHome(){
     if(!hp) invite.innerHTML=inviteRowHtml(tc.profileTitle,
       lang==='ar'?'أضف دخلك لتعرف حد البنك':lang==='es'?'Añade tus ingresos para ver el límite del banco':'Add your income to see your bank limit');
   }
-  // «القرض فقط» زر واحد للتطبيق كله: إذا أخفى المستخدم ملفه بقي صفا بلا أرقام، وضغطة واحدة تظهره
+  // «القرض فقط» زر واحد للتطبيق كله: إذا أخفى المستخدم ملفه بقي صفا بلا أرقام، والإظهار من مفتاح الإعدادات
   const shown=showProfile();
   const hiddenRow=document.getElementById('home-profile-hidden');
   if(hiddenRow){
     hiddenRow.style.display=hp&&!shown?'':'none';
     if(hp&&!shown){
       hiddenRow.innerHTML=inviteRowHtml(tc.profileTitle,
-        lang==='ar'?'الأرقام مخفية. اضغط العين لإظهارها':lang==='es'?'Cifras ocultas. Toca el ojo para mostrarlas':'Numbers hidden. Tap the eye to show them',false)
-        .replace('</span><span class="b-row-s">',`<span class="pi-opt">${lang==='ar'?'مخفي':lang==='es'?'Oculto':'Hidden'}</span></span><span class="b-row-s">`)
-        .replace(/<svg class="plan-row-chev"[\s\S]*?<\/svg>/,'<span class="b-edit b-eye" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></span>');
-      hiddenRow.setAttribute('aria-label',lang==='ar'?'إظهار الملف المالي':lang==='es'?'Mostrar el perfil financiero':'Show the financial profile');
+        lang==='ar'?'الأرقام مخفية. أظهرها من الإعدادات':lang==='es'?'Cifras ocultas. Muéstralas en Ajustes':'Numbers hidden. Show them in Settings',false)
+        .replace('</span><span class="b-row-s">',`<span class="pi-opt">${lang==='ar'?'مخفي':lang==='es'?'Oculto':'Hidden'}</span></span><span class="b-row-s">`);
     }
   }
   profileCard.style.display=shown?'':'none';
@@ -2194,7 +2195,6 @@ function renderHome(){
       <span class="b-lbl">${remLabel}</span>
       <span class="b-big" style="color:${remIsDeficit?'var(--risk)':'var(--txt)'};font-size:${remSize}px"><bdi dir="ltr">${remTxt}</bdi></span>
     </div>
-    <button type="button" class="b-edit b-eye" id="home-hide-profile-btn" onclick="hideProfileNow()" aria-label="${lang==='ar'?'إخفاء الملف المالي':lang==='es'?'Ocultar el perfil financiero':'Hide the financial profile'}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.1A10.5 10.5 0 0 1 12 6c6.5 0 10 6 10 6a17.6 17.6 0 0 1-3.2 3.9M6.6 6.6A17.4 17.4 0 0 0 2 12s3.5 6 10 6a9.9 9.9 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
     <button type="button" class="b-edit" id="home-edit-profile-btn" onclick="editProfile()">${tc.editProfile}</button>`;
   const payLbl=lang==='ar'?'الأقساط':lang==='es'?'Cuotas':'Payments';
   const cells=[
@@ -2202,10 +2202,7 @@ function renderHome(){
     {lbl:tc.profileExpenses,val:fmtAmt(totalExp),   c:'var(--risk)'},
     {lbl:payLbl,            val:fmtAmt(totalLoans), c:'var(--txt)'},
   ];
-  // رقم طويل لا يتسع في ثلث السطر: يصير الشريط صفوفا (العنوان ثم الرقم) بدل أن ينكسر الرقم من وسطه
-  const rowsEl=document.getElementById('home-profile-rows');
-  rowsEl.classList.toggle('long',cells.some(r=>r.val.replace(/\s/g,'').length>10));
-  rowsEl.innerHTML=cells.map(r=>`<div><span>${r.lbl}</span><b style="color:${r.c}"><bdi dir="ltr">${r.val}</bdi></b></div>`).join('');
+  document.getElementById('home-profile-rows').innerHTML=cells.map(r=>`<div><span>${r.lbl}</span><b style="color:${r.c}"><bdi dir="ltr">${r.val}</bdi></b></div>`).join('');
 
   renderHomeSaved();
 }
@@ -3074,7 +3071,7 @@ function applyProfileFold(){
   const dw=document.querySelector('#chart-pie-html .donut-wrap');
   if(dw) dw.classList.toggle('big',!open);
 }
-function toggleProfileFold(){setLoanOnly(!loanOnly);applyProfileFold();renderHome();}
+function toggleProfileFold(){setLoanOnly(!loanOnly);applyProfileFold();renderHome();renderProfileSwitches();}
 function toggleCalcDetails(){_calcDetailsOpen=!_calcDetailsOpen;applyProfileFold();}
 
 // ── CHARTS (Pure HTML/SVG — no external libs) ─────────────────────────────────
@@ -3933,9 +3930,23 @@ function resultsBack(){
 }
 
 // ── SETTINGS ──────────────────────────────────────────────────────────────────
+// مفتاحا الملف في الإعدادات. بلا ملف لا يوجد ما يظهر أو يخفى، فيختفيان
+function renderProfileSwitches(){
+  const hp=hasProfile();
+  const show=document.getElementById('settings-show-row');
+  if(show){
+    show.style.display=hp?'':'none';
+    show.setAttribute('aria-checked',showProfile()?'true':'false');
+    const t1=document.getElementById('lbl-show-btn'),t2=document.getElementById('lbl-show-hint');
+    if(t1) t1.textContent=lang==='ar'?'إظهار الملف المالي':lang==='es'?'Mostrar el perfil financiero':'Show the financial profile';
+    if(t2) t2.textContent=lang==='ar'?'الدخل والمتبقي في الرئيسية والتقرير':lang==='es'?'Ingresos y lo que te queda en Inicio y el informe':'Income and what is left, on Home and in the report';
+  }
+  renderHideOnOpenRow();
+}
 function renderHideOnOpenRow(){
   const row=document.getElementById('settings-hide-row');
   if(!row) return;
+  row.style.display=hasProfile()?'':'none';
   const on=readHideOnOpen();
   row.setAttribute('aria-checked',on?'true':'false');
   const t1=document.getElementById('lbl-hide-btn'),t2=document.getElementById('lbl-hide-hint');
@@ -3971,7 +3982,7 @@ function renderSettings(){
   const gui=typeof guideUi==='function'?guideUi():null;
   if(guideBtn&&gui) guideBtn.textContent=gui.helpTitle;
   if(guideHint&&gui) guideHint.textContent=gui.helpHint;
-  renderHideOnOpenRow();
+  renderProfileSwitches();
   const demoBtn=document.getElementById('lbl-demo-btn');
   const demoHint=document.getElementById('lbl-demo-hint');
   const demoRow=document.getElementById('settings-demo-row');
@@ -5352,7 +5363,7 @@ const GUIDE_HELP={
   loan:{en:{title:'Calculate a loan',body:'From Home tap Calculate a loan, then enter:\n\n• Loan type\n• Loan amount\n• Repayment period\n• Annual interest rate\n• Optional start date\n\nTap Calculate to open the four result pages.'},ar:{title:'حساب قرض',body:'من الرئيسية اضغط احسب قرضا ثم أدخل:\n\n• نوع القرض\n• مبلغ القرض\n• مدة السداد\n• معدل الفائدة السنوي\n• تاريخ البداية إن احتجت\n\nثم اضغط احسب قرضي لفتح صفحات النتائج الأربع.'},es:{title:'Calcular un préstamo',body:'En Inicio toca Calcula un préstamo e ingresa:\n\n• Tipo de préstamo\n• Monto\n• Plazo\n• Tasa anual\n• Fecha de inicio opcional\n\nToca Calcular para abrir las cuatro páginas de resultados.'}},
   results:{en:{title:'Understand results',body:'After you tap Calculate, you get four pages:\n\n• Report — installment, cost, interest, affordability\n• Charts — principal vs interest visually\n• Schedule — month-by-month table\n• Simulate — what-if changes instantly\n\nThe intro tour gives a short overview; open this Help topic anytime for the full list.'},ar:{title:'فهم النتائج',body:'بعد الحساب تظهر أربع صفحات:\n\n• التقرير — القسط والتكلفة والفائدة والقدرة على السداد\n• الرسوم — توزيع الأصل والفائدة بصريا\n• الجدول — أقساط شهرية ورصيد متبق\n• المحاكاة — ماذا لو تغير المبلغ أو الفائدة أو المدة\n\nالجولة التعريفية تعطي نظرة عامة قصيرة؛ افتح هذا الموضوع من الدليل في أي وقت للقائمة كاملة.'},es:{title:'Entender resultados',body:'Tras Calcular tienes cuatro páginas:\n\n• Informe — cuota, costo, interés y asequibilidad\n• Gráficos — capital frente a interés\n• Tabla — mes a mes\n• Simular — cambios al instante\n\nEl tour da un resumen breve; abre este tema de la guía cuando quieras la lista completa.'}},
   save:{en:{title:'Save & compare',body:'On the Report page you can name the plan, for example with the bank name, then tap Save as plan to keep it on Home. You can keep up to 4 plans. Use them for the same loan with different bank offers, then tap Compare to see which offer is cheaper and which term suits you. The choice is yours.\n\nA saved plan is not a debt: it never changes your payments. When you actually take out a loan, open the plan and tap I took out this loan: it moves to My loans with all its details, and its payment counts in your profile.'},ar:{title:'الحفظ والمقارنة',body:'من صفحة التقرير يمكنك تسمية الخطة، مثل اسم البنك، ثم اضغط حفظ كخطة لتظهر في الرئيسية. يمكنك الاحتفاظ بـ 4 خطط. استخدمها لنفس القرض بعروض بنوك مختلفة، ثم اضغط مقارنة لترى أي عرض أرخص وأي مدة تناسبك، والقرار لك.\n\nالخطة المحفوظة ليست دينا: لا تغير أقساطك. وعندما تأخذ قرضا فعلا افتح الخطة واضغط أخذت هذا القرض، فينتقل إلى قروضي بكل تفاصيله ويحسب قسطه من ملفك المالي.'},es:{title:'Guardar y comparar',body:'En Informe puedes poner nombre al plan, por ejemplo el del banco, y tocar Guardar como plan para dejarlo en Inicio. Puedes tener hasta 4 planes. Úsalos para el mismo préstamo con ofertas de distintos bancos y toca Comparar para ver qué oferta es más barata y qué plazo te conviene. Tú decides.\n\nUn plan guardado no es una deuda: no cambia tus cuotas. Cuando tomes un préstamo de verdad abre el plan y pulsa Tomé este préstamo: pasa a Mis préstamos con sus detalles y su cuota cuenta en tu perfil.'}},
-  demo:{en:{title:'Demo mode',body:'Demo mode protects your privacy. It opens fixed sample numbers in US dollars so you can show the app without revealing your real financial file.\n\nYour real file stays closed. You return to it after biometrics or device PIN. Find Demo on Home (eye icon) or in Settings.'},ar:{title:'وضع العرض التجريبي',body:'هدف وضع العرض التجريبي حماية خصوصيتك وخصوصية ملفك المالي. يفتح أرقاما تجريبية ثابتة بالدولار لتعرض التطبيق دون كشف ملفك الحقيقي.\n\nملفك الحقيقي يبقى مغلقا، تعود إليه بعد البصمة ورمز الجهاز. تجده من الرئيسية بأيقونة العين أو من الإعدادات.'},es:{title:'Modo demo',body:'El modo demo protege tu privacidad. Abre números de muestra fijos en dólares para mostrar la app sin revelar tu archivo financiero real.\n\nTu archivo real permanece cerrado. Vuelves a él con biometría o PIN. Está en Inicio (ojo) o en Ajustes.'}}
+  demo:{en:{title:'Demo mode',body:'Demo mode protects your privacy. It opens fixed sample numbers in US dollars so you can show the app without revealing your real financial file.\n\nYour real file stays closed. You return to it after biometrics or device PIN. Find Demo on Home (screen icon) or in Settings.'},ar:{title:'وضع العرض التجريبي',body:'هدف وضع العرض التجريبي حماية خصوصيتك وخصوصية ملفك المالي. يفتح أرقاما تجريبية ثابتة بالدولار لتعرض التطبيق دون كشف ملفك الحقيقي.\n\nملفك الحقيقي يبقى مغلقا، تعود إليه بعد البصمة ورمز الجهاز. تجده من الرئيسية بأيقونة الشاشة أو من الإعدادات.'},es:{title:'Modo demo',body:'El modo demo protege tu privacidad. Abre números de muestra fijos en dólares para mostrar la app sin revelar tu archivo financiero real.\n\nTu archivo real permanece cerrado. Vuelves a él con biometría o PIN. Está en Inicio (icono de pantalla) o en Ajustes.'}}
 };
 
 const GUIDE_TOUR_STEPS=[
@@ -5386,9 +5397,9 @@ const GUIDE_FEATURES=[
     teaser:{en:'New in emiGo: Demo mode',ar:'جديد في \u2068emiGo\u2069: وضع العرض التجريبي',es:'Nuevo en emiGo: Modo demo'},
     title:{en:'Demo mode',ar:'وضع العرض التجريبي',es:'Modo demo'},
     body:{
-      en:'Demo mode is built for privacy. It opens fixed sample numbers in US dollars so you can show the app without revealing your real financial file.\n\nYour real file stays closed. You return to it after biometrics or device PIN. Find it on Home (eye icon) or in Settings.',
-      ar:'وضع العرض التجريبي مصمم لحماية خصوصيتك. يفتح أرقاما تجريبية ثابتة بالدولار لتعرض التطبيق دون كشف ملفك المالي الحقيقي.\n\nملفك الحقيقي يبقى مغلقا، تعود إليه بعد البصمة ورمز الجهاز. تجده من الرئيسية بأيقونة العين أو من الإعدادات.',
-      es:'El modo demo está pensado para tu privacidad. Abre números de muestra fijos en dólares para mostrar la app sin revelar tu archivo financiero real.\n\nTu archivo real permanece cerrado. Vuelves a él con biometría o PIN. Está en Inicio (ojo) o en Ajustes.'
+      en:'Demo mode is built for privacy. It opens fixed sample numbers in US dollars so you can show the app without revealing your real financial file.\n\nYour real file stays closed. You return to it after biometrics or device PIN. Find it on Home (screen icon) or in Settings.',
+      ar:'وضع العرض التجريبي مصمم لحماية خصوصيتك. يفتح أرقاما تجريبية ثابتة بالدولار لتعرض التطبيق دون كشف ملفك المالي الحقيقي.\n\nملفك الحقيقي يبقى مغلقا، تعود إليه بعد البصمة ورمز الجهاز. تجده من الرئيسية بأيقونة الشاشة أو من الإعدادات.',
+      es:'El modo demo está pensado para tu privacidad. Abre números de muestra fijos en dólares para mostrar la app sin revelar tu archivo financiero real.\n\nTu archivo real permanece cerrado. Vuelves a él con biometría o PIN. Está en Inicio (icono de pantalla) o en Ajustes.'
     }}
 ];
 
