@@ -89,8 +89,8 @@ const REAL = [
   'editProfileBankLimit', 's1Back', 's2Back', 's2Next', 'saveStep2Inputs',
   'syncProfileToInputs', 'goStep', 'calculate', 'openSavedDetail', 'goHome',
   'hasProfile', 'showProfile', 'readLoanOnly', 'setLoanOnly', 'addProfile', 'applyProfileFold',
-  'toggleProfileFold', 'toggleCalcDetails', 'bankVerdict', 'bankStat', 'inviteRowHtml', 'setProfileShown',
-  'toggleProfileShown', 'renderProfileSwitches', 'hsSvg', 'readHideOnOpen', 'setHideOnOpen', 'toggleHideOnOpen', 'hideProfileOnLeave', 'renderHideOnOpenRow', 'yearInterest', 'loanRows', 'chartBuckets', 'halfMonth', 'durWords',
+  'toggleCalcDetails', 'bankVerdict', 'bankStat', 'inviteRowHtml', 'setProfileShown',
+  'toggleProfileShown', 'renderProfileSwitches', 'hsSvg', 'retireHideOnOpen', 'yearInterest', 'loanRows', 'chartBuckets', 'halfMonth', 'durWords',
 ];
 
 const STATE = `
@@ -1380,7 +1380,7 @@ check('loan and plan rows have no side arrow', !/plan-row-chev/.test(extractFunc
 check('saving or taking a loan opens nothing on home', !/setHomeOpen\(/.test(extractFunction('saveScenario')) && !/setHomeOpen\(/.test(extractFunction('submitLoanSheet')));
 check('the top bar keeps only language and Settings', (() => { const a = html.indexOf('class="home-actions"'), b = html.indexOf('<!-- Hero -->'); const bar = html.slice(a, b); return !bar.includes('enterDemoMode') && !bar.includes('shareApp') && bar.includes('toggleLangMenu') && bar.includes('openSettings'); })());
 check('Demo and Share are labelled buttons at the bottom', html.indexOf('id="home-demo-btn"') > html.indexOf('class="hm-bottom"') && html.includes('id="home-demo-lbl"') && html.includes('id="home-share-lbl"'));
-check('the bottom group rests at the bottom of a short page', /\.hm-bottom\{margin:auto 20px 0/.test(html));
+check('the bottom buttons follow the content, so a short page has no hole in the middle', /\.hm-bottom\{margin:0 20px;padding-top:24px\}/.test(html) && !/\.hm-bottom\{margin:auto/.test(html));
 check('in Demo Mode the Demo button hides and Share takes the row', html.includes("foot.classList.toggle('one',!!on)") && /\.hm-foot\.one\{grid-template-columns:1fr\}/.test(html));
 check('the first run gets the tall hero', extractFunction('renderHome').includes("hero.classList.toggle('first',first)") && extractFunction('renderHome').includes('const first=!hp&&!myLoans.length&&!saved.length;'));
 check('the hero says calculate', html.includes("'احسب قرضا'") && html.includes("'واحفظه كخطة لتقارن بين العروض'"));
@@ -2099,23 +2099,23 @@ const NO_PROFILE = `profileSaved=false;profile={salary:'',income:'0',expenses:''
   check('no profile: charts have no income card', p.el('income-dist-card').style.display === 'none');
   p.run(`profileSaved=true;profile.salary='1500';profile.expenses='500'`);
   p.run('applyProfileFold()');
-  check('profile: the card is open by default', p.el('profile-fold').style.display === '' && p.el('profile-fold-body').hidden === false && p.el('profile-fold-btn')['aria-expanded'] === 'true');
+  check('profile: the card is there and has no fold', p.el('profile-fold').style.display === '' && !html.includes('toggleProfileFold') && !html.includes('id="profile-fold-btn"'));
   check('profile: no invitation row', p.el('profile-invite').style.display === 'none');
   check('profile: charts keep the income card', p.el('income-dist-card').style.display === '');
   check('profile: calculation details start closed', p.el('basis-rows').hidden === true);
   p.run('toggleCalcDetails()');
   check('profile: details open on tap', p.el('basis-rows').hidden === false && p.el('calc-details-btn')['aria-expanded'] === 'true');
-  p.run('toggleProfileFold()');
-  check('folded: the body and the details are hidden', p.el('profile-fold-body').hidden === true && p.el('basis-rows').hidden === true && p.el('profile-fold-btn')['aria-expanded'] === 'false');
-  check('folded: the income card in charts is hidden too', p.el('income-dist-card').style.display === 'none');
-  check('folded: no invitation row either', p.el('profile-invite').style.display === 'none');
-  check('folded: the choice is stored apart from the user data', store.emigo_report_fold === '1' && p.sandbox.persisted === 0);
-  check('folded: it comes back on restart', p.run('readLoanOnly()') === true);
-  p.run('toggleProfileFold()');
-  check('unfolded: stored again', store.emigo_report_fold === '0' && p.run('readLoanOnly()') === false);
+  p.run('toggleProfileShown()');
+  check('hidden in Settings: the bank limit card leaves the report', p.el('profile-fold').style.display === 'none');
+  check('hidden in Settings: the income card leaves the charts', p.el('income-dist-card').style.display === 'none');
+  check('hidden in Settings: no invitation row either', p.el('profile-invite').style.display === 'none');
+  check('hidden in Settings: stored apart from the user data', store.emigo_report_fold === '1' && p.sandbox.persisted === 0);
+  check('hidden in Settings: it comes back on restart', p.run('readLoanOnly()') === true);
+  p.run('toggleProfileShown()');
+  check('shown again: stored again', store.emigo_report_fold === '0' && p.run('readLoanOnly()') === false && p.el('profile-fold').style.display === '');
 }
 check('the fold choice is not part of the saved file or a backup', !/loanOnly/.test(extractFunction('persistState')) && !/loanOnly|REPORT_FOLD_KEY/.test(extractFunction('importBackup')) && !/loanOnly/.test(extractFunction('applyLoadedState')));
-check('folded: the income numbers live only inside the folded body',
+check('the income numbers live only inside the profile card',
   html.indexOf('id="profile-fold-body"') < html.indexOf('id="banklimit-card"') && html.indexOf('id="banklimit-card"') < html.indexOf('id="basis-rows"')
   && html.indexOf('id="basis-rows"') < html.indexOf('id="profile-invite"'));
 {
@@ -2206,7 +2206,7 @@ check('the tour does not force step 1 for a user without a profile', !/else want
 check('the profile step of the tour says it is optional', html.includes('ملفك المالي (اختياري)') && html.includes('يمكنك حساب القرض بدونه'));
 check('the loan form shows the saved-profile line only while the profile is shown', extractFunction('renderStep3Dynamic').includes('if(showProfile()){'));
 check('every new button and row is at least 44px', /\.b-edit\{[^}]*min-height:44px/.test(html) && /\.b-add\{[^}]*min-height:44px/.test(html)
-  && /\.b-more\{[^}]*min-height:44px/.test(html) && /\.b-link\{[^}]*min-height:44px/.test(html) && /\.b-fold-head\{[^}]*min-height:50px/.test(html) && /\.b-row\{[^}]*min-height:58px/.test(html));
+  && /\.b-more\{[^}]*min-height:44px/.test(html) && /\.b-link\{[^}]*min-height:44px/.test(html) && /\.b-row\{[^}]*min-height:58px/.test(html));
 
 // ── 4.3.1: one hide switch for the whole app ───────────────────────────────
 console.log('\nOne hide switch (4.3.1)');
@@ -2218,14 +2218,13 @@ console.log('\nOne hide switch (4.3.1)');
   p.run(extractFunction('renderHome').replace('function renderHome(', 'function renderHomeReal('));
   p.run(`profile.salary='2332';profile.expenses='1050';profile.variable='0';profile.existing='0';saved=[${offer(209.8, 552.67, { amount: 7000, period: 36 })},${offer(159.62, 661.97, { amount: 7000, period: 48, rate: 4.5 })}]`);
   p.run('renderHomeReal()');
-  check('shown: the home card is there, not masked', p.el('home-profile-card').style.display === '' && !p.el('home-profile-card').classList.contains('masked'));
+  check('shown: the profile section and card are there', p.el('home-profile-sec').style.display === '' && p.el('home-profile-card').style.display === '');
   check('shown: plan rows keep their flag', p.run('planRow(saved[0],0,false)').includes('plan-row-flag'));
   p.run('setLoanOnly(true)');
   p.run('renderHomeReal()');
   const card = (p.el('home-remaining-card').innerHTML + p.el('home-profile-rows').innerHTML + p.el('home-gain-row').innerHTML).replace(/<[^>]*>/g, ' ');
-  check('hidden: the same card stays, masked', p.el('home-profile-card').style.display === '' && p.el('home-profile-card').classList.contains('masked'));
-  check('hidden: one muted line says where to show it', p.el('home-profile-hint').hidden === false && p.el('home-profile-hint').textContent === 'Numbers hidden. Show them in Settings.');
-  check('hidden: the card shows no digits at all', !/\d/.test(card) && card.includes('••••'));
+  check('hidden: the whole profile section leaves home, with no gap', p.el('home-profile-sec').style.display === 'none' && p.el('home-profile-card').style.display === 'none');
+  check('hidden: no number is left in the page either', !/\d/.test(card));
   check('hidden: no Edit action', p.el('home-edit-profile-btn').style.display === 'none');
   check('hidden: no invitation row either', p.el('home-profile-invite').style.display === 'none');
   check('hidden: plan rows have no limit flag', !p.run('planRow(saved[0],0,false)').includes('plan-row-flag'));
@@ -2236,10 +2235,10 @@ console.log('\nOne hide switch (4.3.1)');
   p.run('setProfileShown(true)');
   check('the switch shows it again and remembers it', p.run('loanOnly') === false && store.emigo_report_fold === '0');
   p.run('renderHomeReal()');
-  check('shown again: the numbers are back', !p.el('home-profile-card').classList.contains('masked') && p.el('home-profile-hint').hidden === true);
+  check('shown again: the section is back', p.el('home-profile-sec').style.display === '' && p.el('home-remaining-card').innerHTML.includes('%'));
 }
-check('folding in the report also refreshes home', extractFunction('toggleProfileFold').includes('renderHome()'));
-check('the masked card is not a button and has no arrow', html.includes('<div class="pf" id="home-profile-card" data-guide-id="profile"') && !html.includes('home-profile-hidden') && !html.includes('openProfileSettings'));
+check('the Settings switch refreshes home and the report', extractFunction('setProfileShown').includes('renderHome()') && extractFunction('setProfileShown').includes('renderProfileSwitches()'));
+check('the profile card is not a button and has no arrow', html.includes('<div class="pf" id="home-profile-card" data-guide-id="profile"') && !html.includes('home-profile-hidden') && !html.includes('openProfileSettings') && !html.includes('home-profile-hint'));
 check('charts: no donut is left, and nothing grows to fill space', !extractFunction('drawCharts').includes('donut') && !html.includes('donut-wrap big') && !html.includes(".donut-wrap.big"));
 
 // ── 4.3.2: hide from home, hide on open, new demo numbers ──────────────────
@@ -2256,33 +2255,20 @@ console.log('\nPrivacy on home (4.3.2)');
   check('the home card has no eye button', !card.includes('home-hide-profile-btn') && !card.includes('b-eye') && !html.includes('hideProfileNow'));
   check('settings: the show switch is on while the profile is shown', p.el('settings-show-row')['aria-checked'] === 'true' || (p.run('renderProfileSwitches()'), p.el('settings-show-row')['aria-checked'] === 'true'));
   p.run('toggleProfileShown()');
-  check('settings switch off: home masks the profile at once', p.el('home-profile-card').classList.contains('masked'));
+  check('settings switch off: home drops the profile section at once', p.el('home-profile-sec').style.display === 'none');
   check('settings switch off: stored for the next open', store.emigo_report_fold === '1' && p.sandbox.persisted === 0);
   check('settings switch off: it says so', p.el('settings-show-row')['aria-checked'] === 'false');
   p.run('toggleProfileShown()');
-  check('settings switch on: the numbers are back', !p.el('home-profile-card').classList.contains('masked') && p.el('settings-show-row')['aria-checked'] === 'true' && store.emigo_report_fold === '0');
-  p.run('toggleProfileFold()');
-  check('folding in the report moves the settings switch too', p.el('settings-show-row')['aria-checked'] === 'false');
-  p.run('toggleProfileFold()');
-  // hide on open
-  check('hide on open starts off', p.run('readHideOnOpen()') === false);
-  p.run('hideProfileOnLeave()');
-  check('leaving the app does nothing while the setting is off', p.run('loanOnly') === false);
-  p.run('toggleHideOnOpen()');
-  check('turning it on is stored apart from the user data', store.emigo_hide_on_open === '1' && p.sandbox.persisted === 0);
-  check('turning it on hides the profile now', p.run('loanOnly') === true && p.el('home-profile-card').classList.contains('masked'));
-  check('the switch says it is on', p.el('settings-hide-row')['aria-checked'] === 'true');
-  p.run('setProfileShown(true)');
-  check('the user can still show it while the setting is on', p.run('loanOnly') === false);
-  p.run('hideProfileOnLeave()');
-  check('leaving the app hides it again', p.run('loanOnly') === true && store.emigo_report_fold === '1');
-  store.emigo_report_fold = '0';
-  check('a fresh open starts hidden even if it was shown last time', p.run('readLoanOnly()||readHideOnOpen()') === true);
-  p.run('toggleHideOnOpen()');
-  check('turning it off is stored', store.emigo_hide_on_open === '0' && p.el('settings-hide-row')['aria-checked'] === 'false');
+  check('settings switch on: the section is back', p.el('home-profile-sec').style.display === '' && p.el('settings-show-row')['aria-checked'] === 'true' && store.emigo_report_fold === '0');
+  // "hide on open" from 4.3.2 is retired: whoever had it on stays hidden, once
+  p.sandbox.localStorage.removeItem = (k) => { delete store[k]; };
+  store.emigo_hide_on_open = '1';
+  check('a user who had "hide on open" stays hidden', p.run('retireHideOnOpen()') === true && store.emigo_report_fold === '1');
+  check('then the old key is removed', !('emigo_hide_on_open' in store) || store.emigo_hide_on_open === undefined);
+  check('a user who never had it is not hidden', p.run('retireHideOnOpen()') === false);
   p.run(`profileSaved=false`);
   p.run('renderProfileSwitches()');
-  check('without a profile both switches are hidden', p.el('settings-show-row').style.display === 'none' && p.el('settings-hide-row').style.display === 'none');
+  check('without a profile the switch is hidden', p.el('settings-show-row').style.display === 'none');
 }
 {
   const p = newPage();
@@ -2298,11 +2284,11 @@ console.log('\nPrivacy on home (4.3.2)');
 }
 check('a long remainder wraps at the currency instead of being cut', /\.b-big\{[^}]*overflow-wrap:break-word/.test(html) && !/\.b-big\{[^}]*text-overflow:ellipsis/.test(html));
 check('the loan-ending line has its own full-width row on home', html.includes('<p class="pf-gain" id="home-gain-row" hidden></p>') && extractFunction('renderHome').includes('gainRow.hidden=!gain') && !/b-prof-txt[\s\S]{0,400}\$\{gain\}/.test(extractFunction('renderHome')));
-check('the app reads hide on open at start', html.includes('let loanOnly=readLoanOnly()||readHideOnOpen();'));
-check('leaving the app runs the hide check', /document\.addEventListener\('visibilitychange', function\(\)\{[\s\S]{0,140}else hideProfileOnLeave\(\);/.test(html));
-check('a backup never changes hide on open', !/HIDE_ON_OPEN_KEY|hide_on_open/.test(extractFunction('importBackup')) && !/hideOnOpen/i.test(extractFunction('persistState')));
+check('the old hide-on-open key is read once at start', html.includes('let loanOnly=readLoanOnly()||retireHideOnOpen();'));
+check('Settings has one profile switch only', html.includes('id="settings-show-row" role="switch"') && !html.includes('settings-hide-row') && !html.includes('hideProfileOnLeave'));
 check('demo mode uses one icon on home and in Settings, not an eye', (html.match(/<svg class="demo-ic"/g) || []).length === 2 && !html.includes('M2 12s3.5-6 10-6') && !html.includes('(eye icon)') && !html.includes('(screen icon)'));
-check('both settings switches are real switches', html.includes('id="settings-show-row" role="switch"') && html.includes('id="settings-hide-row" role="switch"') && /\.set-row\[aria-checked="true"\] \.set-switch\{/.test(html));
+check('the settings switch is a real switch', html.includes('id="settings-show-row" role="switch"') && /\.set-row\[aria-checked="true"\] \.set-switch\{/.test(html));
+check('demo mode uses the incognito icon (owner, 30 Nov)', (html.match(/<svg class="demo-ic"[^>]*><path d="M3 11h18"\/>/g) || []).length === 2);
 {
   const p = newPage();
   const demo = p.run(`JSON.stringify(buildDemoBundle({lang:'en',currency:'USD',currentTheme:'light'}).profile)`);

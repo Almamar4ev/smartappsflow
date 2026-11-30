@@ -464,10 +464,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .pf-cells>div+div{border-inline-start:1px solid var(--brd)}
 .pf-cells span{display:block;font-size:12px;color:var(--txt3);font-weight:600}
 .pf-cells b{display:block;font-size:14px;font-weight:800;margin-top:1px;white-space:nowrap}
-.pf.masked .pf-ring{--rc:var(--txt3);--p:0}
-.pf.masked .pf-amt,.pf.masked .pf-cells b{color:var(--txt3);letter-spacing:2px}
-.pf-hint{margin:10px 0 0;font-size:12px;color:var(--txt3)}
-.hm-bottom{margin:auto 20px 0;padding-top:20px}
+.hm-bottom{margin:0 20px;padding-top:24px}
 .hm-note{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:14px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 28%,transparent);margin-bottom:10px}
 .hm-note-ic{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2))}
 .hm-note-txt{flex:1;min-width:0;font-size:12px;color:var(--txt2);line-height:1.45}
@@ -504,7 +501,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .b-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-inline-end:7px;vertical-align:1px}
 .b-share{font-size:12px;color:var(--txt3);font-weight:600;margin-inline-start:4px}
 .b-fold{background:var(--bg2);border-radius:16px;overflow:hidden}
-.b-fold-head{width:100%;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:none;border:0;color:var(--lbl);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:start}
+.b-fold-head{margin:0;width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px 6px;background:none;border:0;color:var(--lbl);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:start}
 .b-fold-head svg,.b-more svg{flex:none;color:var(--txt2);transition:transform .2s}
 .b-fold-head[aria-expanded="true"] svg,.b-more[aria-expanded="true"] svg{transform:rotate(180deg)}
 .b-fold-body{padding:0 16px 6px}
@@ -762,7 +759,6 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
         <div class="pf-main" id="home-remaining-card"></div>
         <p class="pf-gain" id="home-gain-row" hidden></p>
         <div class="pf-cells" id="home-profile-rows"></div>
-        <p class="pf-hint" id="home-profile-hint" hidden></p>
       </div>
       <button type="button" class="hr hr-invite" id="home-profile-invite" data-guide-id="profile" onclick="addProfile()" style="display:none"></button>
     </div>
@@ -777,7 +773,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
       <button type="button" class="hs-act" id="home-compare-btn" data-guide-id="compare" onclick="openCompare()" style="display:none"></button></div>
     <div class="hs-card"><div id="home-saved-list" data-guide-id="saved-list"></div></div>
   </section>
-  <!-- Bottom: backup note when due, then two quiet buttons. margin-top:auto rests them at the bottom of a short page -->
+  <!-- Bottom: backup note when due, then two quiet buttons right after the content (owner: no hole in the middle of a short page) -->
   <div class="hm-bottom">
     <div id="backup-banner" class="hm-note" style="display:none">
       <span class="hm-note-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
@@ -785,7 +781,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
       <button type="button" class="hm-note-x" onclick="dismissBackupBanner()" aria-label="Close">✕</button>
     </div>
     <div class="hm-foot" id="home-foot">
-      <button type="button" id="home-demo-btn" data-guide-id="demo" onclick="enterDemoMode()"><svg class="demo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18"/><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4"/><path d="M12 16v4"/><path d="M8 20h8"/><path d="m7.5 11.5 3-3 2.5 2.5 3.5-4"/></svg><span id="home-demo-lbl">Demo mode</span></button>
+      <button type="button" id="home-demo-btn" data-guide-id="demo" onclick="enterDemoMode()"><svg class="demo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><circle cx="7" cy="16" r="3"/><circle cx="17" cy="16" r="3"/><path d="M10 16.5h4"/></svg><span id="home-demo-lbl">Demo mode</span></button>
       <button type="button" id="home-share-btn" onclick="shareApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg><span id="home-share-lbl">Share the app</span></button>
     </div>
   </div>
@@ -926,9 +922,9 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
   <div class="tab-content active" id="tc-report">
     <!-- The loan itself: the same card with or without a financial profile -->
     <div class="b-sum" id="res-summary"></div>
-    <!-- Everything about the profile in one card. Folded = "loan only", and shows no numbers -->
+    <!-- Everything about the profile in one card. Hidden from Settings = the card is not there at all -->
     <div class="b-fold" id="profile-fold">
-      <button type="button" class="b-fold-head" id="profile-fold-btn" aria-expanded="true" aria-controls="profile-fold-body" onclick="toggleProfileFold()"><span id="profile-fold-title"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <p class="b-fold-head" id="profile-fold-title"></p>
       <div class="b-fold-body" id="profile-fold-body">
         <div id="banklimit-card"></div>
         <button type="button" class="b-more" id="calc-details-btn" aria-expanded="false" aria-controls="basis-rows" onclick="toggleCalcDetails()"><span id="lbl-basis"></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -1122,13 +1118,8 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
         <span class="set-row-label"><span id="lbl-show-btn">Show the financial profile</span><span class="set-row-sub" id="lbl-show-hint"></span></span>
         <span class="set-switch" aria-hidden="true"><i></i></span>
       </button>
-      <button type="button" class="set-row" id="settings-hide-row" role="switch" aria-checked="false" onclick="toggleHideOnOpen()">
-        <span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
-        <span class="set-row-label"><span id="lbl-hide-btn">Hide the financial profile on open</span><span class="set-row-sub" id="lbl-hide-hint"></span></span>
-        <span class="set-switch" aria-hidden="true"><i></i></span>
-      </button>
       <button type="button" class="set-row" id="settings-demo-row" onclick="enterDemoMode()">
-        <span class="set-ic"><svg class="demo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18"/><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4"/><path d="M12 16v4"/><path d="M8 20h8"/><path d="m7.5 11.5 3-3 2.5 2.5 3.5-4"/></svg></span>
+        <span class="set-ic"><svg class="demo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18"/><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><circle cx="7" cy="16" r="3"/><circle cx="17" cy="16" r="3"/><path d="M10 16.5h4"/></svg></span>
         <span class="set-row-label"><span id="lbl-demo-btn">Demo mode</span><span class="set-row-sub" id="lbl-demo-hint">Try the app with sample numbers</span></span>
         <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -1170,8 +1161,9 @@ let _homeOpen=readHomeOpen();
 // مفتاح مستقل لا تلمسه النسخة الاحتياطية، ونفسه في وضع العرض
 const REPORT_FOLD_KEY='emigo_report_fold';
 // «إخفاء الملف المالي عند الفتح»: تفضيل جهاز مثل الثيم، فلا يدخل النسخة الاحتياطية
+// 4.3.2 كان فيه «إخفاء عند الفتح». من فعله يبقى ملفه مخفيا، ثم يحذف المفتاح لأن الإظهار والإخفاء مفتاح واحد الآن
 const HIDE_ON_OPEN_KEY='emigo_hide_on_open';
-let loanOnly=readLoanOnly()||readHideOnOpen();
+let loanOnly=readLoanOnly()||retireHideOnOpen();
 let _calcDetailsOpen=false;
 // تعديل الملف المالي من شاشة أخرى: {screen,profile,s3back,direct} — null في المسار العادي
 let _profileReturn=null;
@@ -1848,21 +1840,13 @@ function hasProfile(){
 // ما يقرر ظهور أرقام الملف في التقرير والرسوم وحدهما. الرئيسية والمقارنة تتبعان hasProfile
 function showProfile(){return hasProfile()&&!loanOnly;}
 function readLoanOnly(){try{return localStorage.getItem(REPORT_FOLD_KEY)==='1';}catch(e){return false;}}
-function readHideOnOpen(){try{return localStorage.getItem(HIDE_ON_OPEN_KEY)==='1';}catch(e){return false;}}
-function setHideOnOpen(v){
-  try{localStorage.setItem(HIDE_ON_OPEN_KEY,v?'1':'0');}catch(e){}
-  // التفعيل يخفي الملف الآن أيضا، حتى لا يبقى ظاهرا إلى الفتح التالي
-  if(v) setLoanOnly(true);
-  renderProfileSwitches();
-  renderHome();
-}
-function toggleHideOnOpen(){setHideOnOpen(!readHideOnOpen());}
-// العودة إلى التطبيق تعد فتحا: يخفى الملف عند مغادرة التطبيق، فلا يظهر لمن يفتحه بعدك
-function hideProfileOnLeave(){
-  if(!readHideOnOpen()||!hasProfile()||loanOnly) return;
-  setLoanOnly(true);
-  try{ renderHome(); applyProfileFold(); }catch(e){}
-  try{ if(document.querySelector('.screen.active')?.id==='compare-screen') renderCompare(); }catch(e){}
+function retireHideOnOpen(){
+  try{
+    const on=localStorage.getItem(HIDE_ON_OPEN_KEY)==='1';
+    if(localStorage.getItem(HIDE_ON_OPEN_KEY)!==null) localStorage.removeItem(HIDE_ON_OPEN_KEY);
+    if(on) localStorage.setItem(REPORT_FOLD_KEY,'1');
+    return on;
+  }catch(e){return false;}
 }
 function setLoanOnly(v){
   loanOnly=!!v;
@@ -2088,6 +2072,8 @@ function startForm(){
 // إظهار الملف أو إخفاؤه من مفتاح الإعدادات. نفس زر الطي في التقرير، ويبقى بعد إغلاق التطبيق
 function setProfileShown(on){
   setLoanOnly(!on);
+  // التقرير والرسوم يتبعان المفتاح فورا، حتى لو فتحت الإعدادات من داخل قرض
+  applyProfileFold();
   renderHome();
   renderProfileSwitches();
 }
@@ -2242,7 +2228,7 @@ function renderHome(){
   const dl=document.getElementById('home-demo-lbl'); if(dl) dl.textContent=W('وضع العرض','Modo demo','Demo mode');
   const sl=document.getElementById('home-share-lbl'); if(sl) sl.textContent=W('مشاركة التطبيق','Compartir la app','Share the app');
 
-  // Profile section: the card, masked when hidden, or one invitation row
+  // Profile section: the card, or one invitation row. Hidden from Settings: the section is gone
   document.getElementById('home-profile-title').textContent=W('ملفي المالي','Perfil financiero','Financial profile');
   const edit=document.getElementById('home-edit-profile-btn');
   if(edit){edit.innerHTML=hsSvg('pencil')+tc.editProfile;edit.style.display=shown?'':'none';}
@@ -2253,25 +2239,20 @@ function renderHome(){
     invite.innerHTML=hp?'':inviteRowHtml(W('أضف دخلك ومصروفاتك','Añade tus ingresos y gastos','Add your income and expenses'),
       W('لتعرف حد البنك وما يتبقى لك شهريا','para ver el límite del banco y lo que te queda al mes','to see your bank limit and what is left each month'));
   }
-  profileCard.style.display=hp?'':'none';
-  profileCard.classList.toggle('masked',hp&&!shown);
-  const hint=document.getElementById('home-profile-hint');
+  // مخفي من الإعدادات: القسم كله غير موجود، فلا مكان فارغ ولا رقم
+  const profSec=document.getElementById('home-profile-sec');
+  if(profSec) profSec.style.display=hp&&!shown?'none':'';
+  profileCard.style.display=shown?'':'none';
   const gainRow=document.getElementById('home-gain-row');
   if(!hp){renderHomeSaved();return;}
   const payLbl=W('الأقساط','Cuotas','Payments');
   const labels=[tc.profileIncome,tc.profileExpenses,payLbl];
   if(!shown){
-    // مخفي: نفس البطاقة في نفس المكان، والأرقام نقاط، وفي الحلقة قفل. ليست زرا ولا سهم فيها
-    const dots='••••';
-    document.getElementById('home-remaining-card').innerHTML=`
-      <div class="pf-ring" aria-hidden="true">${hsSvg('lock',18,2)}</div>
-      <div class="pf-txt"><div class="pf-lbl">${W('يتبقى لك شهريا','Te queda al mes','Monthly Remainder')}</div><div class="pf-amt">${dots}</div></div>`;
-    document.getElementById('home-profile-rows').innerHTML=labels.map(l=>`<div><span>${l}</span><b>${dots}</b></div>`).join('');
     if(gainRow){gainRow.innerHTML='';gainRow.hidden=true;}
-    if(hint){hint.textContent=W('الأرقام مخفية. تظهر من الإعدادات.','Cifras ocultas. Muéstralas en Ajustes.','Numbers hidden. Show them in Settings.');hint.hidden=false;}
+    document.getElementById('home-remaining-card').innerHTML='';
+    document.getElementById('home-profile-rows').innerHTML='';
     renderHomeSaved();return;
   }
-  if(hint){hint.textContent='';hint.hidden=true;}
   const totalInc=(+profile.salary||0)+(+profile.income||0);
   const totalExp=(+profile.expenses||0)+(+profile.variable||0);
   const totalLoans=realPayments();
@@ -3122,22 +3103,18 @@ function renderResults(){
 }
 
 // بطاقة الملف في التقرير: مخفية بلا ملف (ومكانها صف الدعوة)، ومطوية أو مفتوحة حسب اختيار المستخدم.
-// الطي يخفي كل أرقام الدخل، وبطاقة توزيع الدخل في الرسوم أيضا
+// الإخفاء من الإعدادات يحذف بطاقة الملف من التقرير وبطاقة الدخل من الرسوم، بلا فراغ مكانهما
 function applyProfileFold(){
   const hp=hasProfile(),open=showProfile();
   const fold=document.getElementById('profile-fold');
   const invite=document.getElementById('profile-invite');
-  if(fold) fold.style.display=hp?'':'none';
+  if(fold) fold.style.display=open?'':'none';
   if(invite){
     invite.style.display=hp?'none':'';
     if(!hp) invite.innerHTML=inviteRowHtml(
       lang==='ar'?'هل القسط ضمن حد البنك؟':lang==='es'?'¿Esta cuota está dentro del límite del banco?':'Is this payment within the bank limit?',
       lang==='ar'?'أضف دخلك لتعرف · اختياري':lang==='es'?'Añade tus ingresos para saberlo · Opcional':'Add your income to find out · Optional',false);
   }
-  const btn=document.getElementById('profile-fold-btn');
-  if(btn) btn.setAttribute('aria-expanded',open?'true':'false');
-  const body=document.getElementById('profile-fold-body');
-  if(body) body.hidden=!open;
   const det=document.getElementById('basis-rows');
   if(det) det.hidden=!(open&&_calcDetailsOpen);
   const dbtn=document.getElementById('calc-details-btn');
@@ -3145,7 +3122,6 @@ function applyProfileFold(){
   const inc=document.getElementById('income-dist-card');
   if(inc) inc.style.display=open?'':'none';
 }
-function toggleProfileFold(){setLoanOnly(!loanOnly);applyProfileFold();renderHome();renderProfileSwitches();}
 function toggleCalcDetails(){_calcDetailsOpen=!_calcDetailsOpen;applyProfileFold();}
 
 // ── CHARTS (Pure HTML/SVG — no external libs) ─────────────────────────────────
@@ -4018,7 +3994,7 @@ function resultsBack(){
 }
 
 // ── SETTINGS ──────────────────────────────────────────────────────────────────
-// مفتاحا الملف في الإعدادات. بلا ملف لا يوجد ما يظهر أو يخفى، فيختفيان
+// مفتاح الملف الوحيد في الإعدادات. بلا ملف لا يوجد ما يظهر أو يخفى، فيختفي
 function renderProfileSwitches(){
   const hp=hasProfile();
   const show=document.getElementById('settings-show-row');
@@ -4027,19 +4003,8 @@ function renderProfileSwitches(){
     show.setAttribute('aria-checked',showProfile()?'true':'false');
     const t1=document.getElementById('lbl-show-btn'),t2=document.getElementById('lbl-show-hint');
     if(t1) t1.textContent=lang==='ar'?'إظهار الملف المالي':lang==='es'?'Mostrar el perfil financiero':'Show the financial profile';
-    if(t2) t2.textContent=lang==='ar'?'الدخل والمتبقي في الرئيسية والتقرير':lang==='es'?'Ingresos y lo que te queda en Inicio y el informe':'Income and what is left, on Home and in the report';
+    if(t2) t2.textContent=lang==='ar'?'بطاقته في الرئيسية، وحد البنك في التقرير، وتوزيع الدخل في الرسوم':lang==='es'?'Su tarjeta en Inicio, el límite del banco en el informe y tus ingresos en los gráficos':'Its card on Home, the bank limit in the report, and your income in the charts';
   }
-  renderHideOnOpenRow();
-}
-function renderHideOnOpenRow(){
-  const row=document.getElementById('settings-hide-row');
-  if(!row) return;
-  row.style.display=hasProfile()?'':'none';
-  const on=readHideOnOpen();
-  row.setAttribute('aria-checked',on?'true':'false');
-  const t1=document.getElementById('lbl-hide-btn'),t2=document.getElementById('lbl-hide-hint');
-  if(t1) t1.textContent=lang==='ar'?'إخفاء الملف المالي عند الفتح':lang==='es'?'Ocultar el perfil financiero al abrir':'Hide the financial profile on open';
-  if(t2) t2.textContent=lang==='ar'?'يبدأ مخفيا كلما فتحت التطبيق أو رجعت إليه':lang==='es'?'Empieza oculto cada vez que abres o vuelves a la app':'It starts hidden every time you open or return to the app';
 }
 function chooseLangFromSettings(l){lang=l;applyDir();persistState();rerenderAll();settingsBack();}
 function renderSettings(){
@@ -5986,7 +5951,6 @@ window.addEventListener('load', function(){
 });
 document.addEventListener('visibilitychange', function(){
   if(!document.hidden){ try{ applyStatusBar(currentTheme); }catch(e){} }
-  else hideProfileOnLeave();
 });
 document.addEventListener('deviceready', function(){ try{ applyStatusBar(currentTheme); }catch(e){} });
 
