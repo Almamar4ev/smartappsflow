@@ -21,7 +21,7 @@
 
 <!-- PWA / Add to Home Screen (web + iPhone) -->
 <link rel="manifest" href="manifest.json"/>
-<meta name="theme-color" content="#f1f5f9"/>
+<meta name="theme-color" content="#0f1220"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
@@ -39,10 +39,127 @@ try{
 </script>
 
 <style>
-:root{--acc:#6366f1;--acc2:#8b5cf6;--acc3:#ec4899;--bg:#0a0f1e;--bg2:#1e293b;--bg3:#0f172a;--brd:#334155;--txt:#e2e8f0;--txt2:#c8d8e8;--txt3:#a0b4c8;--lbl:#f0b429;--safe:#22c55e;--mod:#f59e0b;--risk:#ef4444;--glow:rgba(99,102,241,0.18)}
-.theme-emerald{--acc:#1f9d57;--acc2:#178048;--acc3:#34b96e;--bg:#f1f7f3;--bg2:#ffffff;--bg3:#e6f0ea;--brd:#cadccf;--txt:#16352a;--txt2:#33604c;--txt3:#5f8070;--lbl:#178048;--safe:#15a64a;--mod:#e08a00;--risk:#e0263a;--glow:rgba(31,157,87,0.10)}
-.theme-black{--acc:#3b82f6;--acc2:#2563eb;--acc3:#60a5fa;--bg:#0a0a0c;--bg2:#15151a;--bg3:#0e0e12;--brd:#2a2a31;--txt:#f5f5f7;--txt2:#c8c8cd;--txt3:#8e8e93;--lbl:#60a5fa;--safe:#22c55e;--mod:#f59e0b;--risk:#ef4444;--glow:rgba(59,130,246,0.18)}
-.theme-light{--acc:#4f46e5;--acc2:#7c3aed;--acc3:#db2777;--bg:#f1f5f9;--bg2:#ffffff;--bg3:#e2e8f0;--brd:#cbd5e1;--txt:#1e293b;--txt2:#2d4060;--txt3:#4a6080;--lbl:#4f46e5;--safe:#15a64a;--mod:#e08a00;--risk:#e0263a;--glow:rgba(79,70,229,0.14)}
+:root{--acc:#6366f1;--acc2:#8b5cf6;--acc3:#ec4899;--bg2:#1e293b;--bg3:#0f172a;--brd:#334155;--txt:#e2e8f0;--txt2:#c8d8e8;--txt3:#a0b4c8;--lbl:#f0b429;--safe:#22c55e;--mod:#f59e0b;--risk:#ef4444;--glow:rgba(99,102,241,0.18)}
+.theme-emerald{--acc:#1f9d57;--acc2:#178048;--acc3:#34b96e;--bg2:#ffffff;--bg3:#e6f0ea;--brd:#cadccf;--txt:#16352a;--txt2:#33604c;--txt3:#5f8070;--lbl:#178048;--safe:#15a64a;--mod:#e08a00;--risk:#e0263a;--glow:rgba(31,157,87,0.10)}
+.theme-black{--acc:#3b82f6;--acc2:#2563eb;--acc3:#60a5fa;--bg2:#15151a;--bg3:#0e0e12;--brd:#2a2a31;--txt:#f5f5f7;--txt2:#c8c8cd;--txt3:#8e8e93;--lbl:#60a5fa;--safe:#22c55e;--mod:#f59e0b;--risk:#ef4444;--glow:rgba(59,130,246,0.18)}
+.theme-light{--acc:#4f46e5;--acc2:#7c3aed;--acc3:#db2777;--bg2:#ffffff;--bg3:#e2e8f0;--brd:#cbd5e1;--txt:#1e293b;--txt2:#2d4060;--txt3:#4a6080;--lbl:#4f46e5;--safe:#15a64a;--mod:#e08a00;--risk:#e0263a;--glow:rgba(79,70,229,0.14)}
+/* ═══ M3:BEGIN ═══ emiGo Material 3 (approved 30 Nov 2026). Source of truth: reference m3.css.
+   Tokens: one definition per theme. Indigo = :root (theme id 'default'), then black, light, emerald.
+   No colour is written anywhere else in the M3 rules. Components are scoped to .m3 while the
+   old screens are being converted, so the old .card/.lbl/.chip rules never meet the new ones. */
+:root{--bg:#0f1220;--surf:#1a1d2b;--surf2:#242838;--line:#2a2d3d;--out:#474a5c;--ink:#e5e3f0;--mut:#c8c5d6;--pri:#c6bfff;--pc:#262350;--pc2:#1c1a3d;--onpc:#f3f0ff;--pcm:#c8c3ec;--pch:#d9d4ff;--pcp:#c6bfff;--sel:#3b3770;--onsel:#e4dfff;--fab:#453aa6;--onfab:#e4dfff;--ok:#7dd8a8;--okc:#17362a;--okt:#0f251d;--okm:#b9e6cf;--err:#ffb4ab;--errc:#3b1f25;--errm:#f3c9c5;--warn:#f2c46d;--warnc:#3a2f14;--warnm:#ecd9a8;--icc:#2b2856;--int:#e0668c;--oth:#8f84e8;
+  --sw-light:#f1f5f9;--sw-black:#0a0a0c;--sw-indigo:#6d5cf0;--sw-green:#1fa855;--sw-check:#ffffff;
+  --fab-shadow:0 4px 8px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.3);
+  --m3-font:system-ui,Roboto,'Noto Sans Arabic','Segoe UI',sans-serif}
+.theme-black{--bg:#0b0b0d;--surf:#18181c;--surf2:#232329;--line:#2b2b32;--out:#4b4b56;--ink:#e8e7ee;--mut:#c6c5d0;--pc:#2a2748;--pc2:#1b1930}
+.theme-light{--bg:#f5f4fb;--surf:#ffffff;--surf2:#edecf6;--line:#e3e2ee;--out:#b7b6c8;--ink:#1b1b26;--mut:#5a596c;--pri:#4a40c4;--pc:#e4e1ff;--pc2:#f5f3ff;--onpc:#17134d;--pcm:#48447a;--pch:#3a3670;--pcp:#4338b5;--sel:#cdc8fb;--onsel:#17134d;--fab:#5145cd;--onfab:#ffffff;--ok:#0f6e47;--okc:#d8f2e4;--okt:#b6e2ca;--okm:#1d573c;--err:#b3261e;--errc:#fde8e6;--errm:#6b2a26;--warn:#855600;--warnc:#fcefd2;--warnm:#5a4200;--icc:#e7e4ff;--int:#d6457a;--oth:#7a6ee0}
+.theme-emerald{--bg:#f3f8f4;--surf:#ffffff;--surf2:#e8f1eb;--line:#dce8e0;--out:#adc0b3;--ink:#16201a;--mut:#4f5f56;--pri:#0b6b4b;--pc:#cdeed9;--pc2:#eaf8ef;--onpc:#062e1e;--pcm:#2f5b45;--pch:#24503c;--pcp:#0a5f43;--sel:#b3e1c5;--onsel:#062e1e;--fab:#0b7a55;--onfab:#ffffff;--ok:#0f6e47;--okc:#d8f2e4;--okt:#b6e2ca;--okm:#1d573c;--err:#b3261e;--errc:#fde8e6;--errm:#6b2a26;--warn:#855600;--warnc:#fcefd2;--warnm:#5a4200;--icc:#d7f0e0;--int:#d6457a;--oth:#6a7fd6}
+
+.m3{background:var(--bg);color:var(--ink);font-family:var(--m3-font);font-size:14px;line-height:20px}
+.m3 *{box-sizing:border-box}
+:where(.m3 a){color:inherit;text-decoration:none}
+:where(.m3 button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:where(.m3 h1,.m3 h2,.m3 p){margin:0}
+.m3 svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.m3 svg.i24{width:24px;height:24px}
+.m3 .num{font-variant-numeric:tabular-nums}
+
+/* top app bar, icon button, tabs */
+.m3 .bar{height:calc(64px + var(--safe-top));display:flex;align-items:center;gap:4px;padding:var(--safe-top) 4px 0;flex:none}
+.m3 .bar h1{flex:1;min-width:0;font-size:22px;line-height:28px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m3 .bar .app-name{font-size:24px;line-height:32px;font-weight:500;padding-inline-start:12px}
+.m3 .ib{width:48px;height:48px;flex:none;border-radius:999px;display:grid;place-items:center;color:var(--mut)}
+.m3 .tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
+.m3 .tabs>*{position:relative;flex:1;height:48px;display:grid;place-items:center;font-weight:500;color:var(--mut)}
+.m3 .tabs>.on{color:var(--pri)}
+.m3 .tabs>.on::after{content:"";position:absolute;bottom:0;left:50%;width:40px;height:3px;margin-left:-20px;border-radius:3px 3px 0 0;background:var(--pri)}
+
+/* page, sections, lists */
+.m3 .pg{display:flex;flex-direction:column;gap:24px;padding:8px 16px 32px}
+.m3 .sec{display:flex;flex-direction:column;gap:8px}
+.m3 .col{display:flex;flex-direction:column;gap:12px}
+.m3 .sh{padding:0 4px;font-size:14px;line-height:20px;font-weight:500;color:var(--pri)}
+.m3 .grp{display:flex;flex-direction:column;gap:2px;border-radius:20px;overflow:hidden}
+.m3 .row{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:12px 16px;border-radius:4px;background:var(--surf)}
+.m3 .ic{width:40px;height:40px;flex:none;border-radius:999px;display:grid;place-items:center;background:var(--icc);color:var(--pri)}
+.m3 .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.m3 .t{font-size:16px;line-height:24px}
+.m3 .s{font-size:14px;line-height:20px;color:var(--mut)}
+.m3 .lbl{font-size:12px;line-height:16px;color:var(--mut)}
+.m3 .u{font-size:12px;color:var(--mut)}
+.m3 .v{font-size:16px;line-height:24px;font-weight:500}
+.m3 .pos{color:var(--err)}
+.m3 .neg{color:var(--ok)}
+
+/* cards, hero, tiles, key-value rows, banners */
+.m3 .card{background:var(--surf);border-radius:20px;padding:16px}
+.m3 .hero{display:flex;flex-direction:column;gap:16px;padding:20px;border-radius:28px;background:var(--pc)}
+.m3 .big{font-size:40px;line-height:48px;font-weight:500;color:var(--onpc)}
+.m3 .tile{display:flex;flex-direction:column;gap:2px;min-width:0;padding:10px;border-radius:16px;background:var(--pc2)}
+.m3 .kv{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.m3 .lg{display:flex;align-items:center;gap:8px}
+.m3 .dot{width:10px;height:10px;flex:none;border-radius:999px}
+.m3 .hr{height:1px;background:var(--line)}
+.m3 .as{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;background:var(--pc2);color:var(--warn);font-size:12px;font-weight:500}
+.m3 .bn{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:16px;font-size:12px;line-height:16px}
+.m3 .bn b{display:block;font-size:14px;line-height:20px;font-weight:500}
+.m3 .bn.ok{background:var(--okc);color:var(--okm)}
+.m3 .bn.ok b,.m3 .bn.ok svg{color:var(--ok)}
+.m3 .bn.er{background:var(--errc);color:var(--errm)}
+.m3 .bn.er b,.m3 .bn.er svg{color:var(--err)}
+.m3 .bn.wn{background:var(--warnc);color:var(--warnm)}
+.m3 .bn.wn b,.m3 .bn.wn svg{color:var(--warn)}
+
+/* buttons, chips, fields, controls */
+.m3 .tb{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border-radius:999px;font-weight:500;color:var(--pri)}
+.m3 .fb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:999px;background:var(--fab);color:var(--onfab);font-size:16px;font-weight:500}
+.m3 .fab{position:fixed;z-index:40;inset-inline-end:16px;bottom:calc(24px + var(--safe-bottom));height:56px;padding-inline:16px 20px;border-radius:16px;background:var(--fab);color:var(--onfab);display:flex;align-items:center;gap:12px;font-size:16px;font-weight:500;box-shadow:var(--fab-shadow)}
+.m3 .chip{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--out);font-weight:500;color:var(--mut)}
+.m3 .chip.on{border-color:transparent;background:var(--sel);color:var(--onsel)}
+.m3 .fld{display:flex;align-items:center;gap:8px;width:100%;height:56px;padding:0 16px;border-radius:12px 12px 0 0;background:var(--surf2);border-bottom:1px solid var(--out)}
+.m3 .fld.act,.m3 .fld:focus-within{border-bottom:2px solid var(--pri)}
+.m3 .fld.act .lbl,.m3 .fld:focus-within .lbl{color:var(--pri)}
+.m3 .in{all:unset;width:100%;font-size:16px;line-height:24px;color:var(--ink)}
+.m3 .mini{all:unset;width:64px;height:40px;border-radius:8px;background:var(--surf2);text-align:center;font-size:16px;font-weight:500}
+.m3 .seg{display:flex;height:40px;border:1px solid var(--out);border-radius:999px;overflow:hidden}
+.m3 .seg button{padding:0 16px;color:var(--mut)}
+.m3 .seg button.on{background:var(--sel);color:var(--onsel)}
+.m3 .vch{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:8px;background:var(--surf2);font-size:16px;font-weight:500}
+.m3 .sl{display:block;width:100%;height:44px;margin:0;accent-color:var(--pri);cursor:pointer}
+.m3 .swt{display:flex;align-items:center;justify-content:flex-end;width:52px;height:32px;flex:none;padding:0 4px;border-radius:999px;background:var(--pri)}
+.m3 .swt i{display:block;width:24px;height:24px;border-radius:999px;background:var(--pc2)}
+.m3 .swt[aria-checked="false"]{justify-content:flex-start;background:var(--surf2);box-shadow:inset 0 0 0 2px var(--out)}
+.m3 .swt[aria-checked="false"] i{width:16px;height:16px;margin-inline:4px;background:var(--out)}
+.m3 .th{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:16px;font-size:12px;line-height:16px;color:var(--mut)}
+.m3 .th.on{background:var(--pc);color:var(--onpc)}
+.m3 .sw{display:grid;place-items:center;width:40px;height:40px;border-radius:999px;color:var(--sw-check)}
+.m3 .lt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:84px;border-radius:16px;background:var(--surf);color:var(--mut);font-weight:500}
+.m3 .lt.on{background:var(--pc);color:var(--onpc)}
+.m3 .amt{all:unset;width:100%;min-width:0;font-size:40px;line-height:48px;font-weight:500;color:var(--onpc)}
+.m3 .dock{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px calc(20px + var(--safe-bottom));border-radius:28px 28px 0 0;background:var(--surf);flex:none}
+
+/* schedule table, compare table, plan letters, chart */
+.m3 .tr{display:grid;grid-template-columns:28px 1fr 1fr 1fr 1.2fr;gap:8px;align-items:center;min-height:44px;padding:0 12px;border-top:1px solid var(--line)}
+.m3 .tr>*{display:block;text-align:end}
+.m3 .tr>:first-child{text-align:start;color:var(--mut)}
+.m3 .tr.cur{background:var(--okc)}
+.m3 .tr.cur>:first-child{color:var(--ok);font-weight:700}
+.m3 .cmp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px;align-items:center;min-height:48px;border-top:1px solid var(--line)}
+.m3 .cmp>:not(:first-child){text-align:center}
+.m3 .av{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;border-radius:999px;font-size:12px;line-height:1;font-weight:700;font-style:normal;vertical-align:middle;color:var(--bg)}
+.m3 .av.a{background:var(--pri)}
+.m3 .av.b{background:var(--warn)}
+.m3 .gl{stroke:var(--line);stroke-width:1}
+.m3 .ax{font-size:11px;fill:var(--mut)}
+.m3 .ar{fill:var(--pri);fill-opacity:.16}
+.m3 .ln{fill:none;stroke:var(--pri);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.m3 .pt{fill:var(--pri);stroke:var(--surf);stroke-width:2}
+
+/* sheets, dialogs, toast (HANDOFF 7.10) */
+.m3-sheet{background:var(--surf);color:var(--ink);border-radius:28px 28px 0 0;padding:24px 24px calc(24px + var(--safe-bottom));font-family:var(--m3-font)}
+.m3-dialog{background:var(--surf);color:var(--ink);border-radius:28px;padding:24px;font-family:var(--m3-font)}
+.m3-toast{background:var(--ink);color:var(--bg);border-radius:8px;font-family:var(--m3-font)}
+/* ═══ M3:END ═══ */
 
 /* ═══════════════════════════════════════════════════
    MASTER MOBILE TEMPLATE — safe-area + keyboard safe defaults
@@ -63,7 +180,7 @@ try{
 }
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:var(--bg);font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;color:var(--txt);overflow-x:hidden;transition:background .3s,color .3s}
+body{background:var(--bg);font-family:var(--m3-font);min-height:100vh;min-height:100dvh;display:flex;justify-content:center;color:var(--txt);overflow-x:hidden;transition:background .3s,color .3s}
 #app{width:100%;max-width:430px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative}
 
 /* Every screen is full-height, no scroll by default */
@@ -1150,7 +1267,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 
 </div><!-- #app -->
 <script>
-let lang='en',results=null,saved=[],myLoans=[],extraLoans=[],settingsPrev='home',currentTheme='light',_editingLoanIdx=null;
+let lang='en',results=null,saved=[],myLoans=[],extraLoans=[],settingsPrev='home',currentTheme='default',_editingLoanIdx=null;
 let _viewingSavedLoan=false,_savedSnap=null,_viewingSavedIdx=-1,_viewingMyLoan=false;
 const HOME_OPEN_KEY='emigo_home_open';
 let _homeOpen=readHomeOpen();
@@ -1274,10 +1391,11 @@ const THEMES=[
   {id:'emerald', name:'Green',  nameAr:'أخضر',  nameFr:'Vert',     nameUr:'سبز',    nameTr:'Yeşil',    nameEs:'Verde',   nameZh:'绿色',  nameHi:'हरा',   nameIt:'Verde',  nameDe:'Grün',    nameRu:'Зелёный',nameJa:'グリーン', nameKo:'그린',   namePt:'Verde',  swatch:'var(--safe)'},
 ];
 function themeBarColor(id){
-  return id==='emerald' ? '#f1f7f3'
-    : id==='black'   ? '#0a0a0c'
-    : id==='light'   ? '#f1f5f9'
-    : '#0a0f1e'; // default (indigo)
+  // The M3 --bg of each theme (HANDOFF 4): the bars always match the screen.
+  return id==='emerald' ? '#f3f8f4'
+    : id==='black'   ? '#0b0b0d'
+    : id==='light'   ? '#f5f4fb'
+    : '#0f1220'; // default (indigo)
 }
 function isLightThemeBar(id){ return id==='emerald' || id==='light'; }
 // يضبط منطقتي شريطي النظام وأيقوناتهما حسب الثيم، مع fallback لإضافة Capacitor.

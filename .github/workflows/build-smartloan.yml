@@ -257,7 +257,7 @@ jobs:
                       return WindowInsetsCompat.CONSUMED;
                   });
 
-                  applySystemBarsTheme(Color.parseColor("#F1F5F9"), true);
+                  applySystemBarsTheme(Color.parseColor("#0F1220"), false);
                   ViewCompat.requestApplyInsets(content);
               }
 

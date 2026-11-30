@@ -914,7 +914,8 @@ check('compare with a bank offer starts collapsed', html.includes(`<details clas
   const pdfStart = html.indexOf('function exportPDF(){');
   const pdfEnd = html.indexOf('function restart(){');
   const appOnly = html.slice(0, pdfStart) + html.slice(pdfEnd);
-  check('no app text is under 12px', !/font-size:(?:[0-9]|1[01])(?:\.\d+)?px/.test(appOnly));
+  // The only exception is the M3 chart axis text, 11px by the approved design (HANDOFF 7.5).
+  check('no app text is under 12px', !/font-size:(?:[0-9]|1[01])(?:\.\d+)?px/.test(appOnly.replace('.m3 .ax{font-size:11px;', '')));
 }
 check('plan rows are easy to tap', /\.plan-row\{width:100%;min-height:60px/.test(html));
 check('plan actions come after the report details', html.indexOf('id="bankcmp-card"') < html.indexOf('id="plan-actions"') && html.indexOf('id="plan-actions"') < html.indexOf('id="btn-go-home"'));
@@ -929,7 +930,7 @@ check('Add is a text action in the section header, not a dashed button', html.in
 check('the loan sheet arrow moves left in Arabic, away from the text', html.includes('#loan-sheet[dir="rtl"] .app-sel{background-position:left 10px center}'));
 check('sheet text isolates the plan name from its amount, even as plain text', html.includes("return '\\u2068'+planTitle(s)+'\\u2069'+(amt?' — '+fmtAmt(amt):'');"));
 check('the "date is correct" row is a 44px touch target', html.includes('cursor:pointer;min-height:44px}'));
-check('the web app bars are a light neutral, not purple', /"theme_color": "#f1f5f9"/.test(readFileSync(join(here, '..', 'manifest.json'), 'utf8')));
+check('the web app bars match the default (indigo) M3 background', /"theme_color": "#0f1220"/.test(readFileSync(join(here, '..', 'manifest.json'), 'utf8')) && html.includes('<meta name="theme-color" content="#0f1220"/>'));
 check('the tour teaches My loans', html.includes('فينتقل إلى قروضي ويحسب من ملفك المالي'));
 check('the tour mentions the payments you enter', html.includes('وأقساطك الحالية وحد القسط البنكي'));
 check('what is new announces plans first', html.indexOf("id:'plans_model'") < html.indexOf("id:'demo_mode'") && html.includes("id:'plans_model'"));
