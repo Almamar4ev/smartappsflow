@@ -216,6 +216,7 @@ html.guide-tour-on .screen{animation:none!important}
 .cmp-tl-row{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:12px;font-weight:800;color:var(--txt)}
 .cmp-bar{display:flex;height:22px;border-radius:7px;overflow:hidden;background:var(--bg3)}
 .cmp-bar span{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden}
+.cmp-bar span.cmp-bar-t{display:inline;overflow:visible}
 .cmp-bar .a{background:var(--acc)}
 .cmp-bar .b{background:var(--acc2)}
 .cmp-bar .x{background:color-mix(in srgb,var(--acc2) 55%,var(--bg3))}
@@ -411,6 +412,72 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .b-tri span{display:block;font-size:12px;color:var(--txt2);font-weight:600;line-height:1.4}
 .b-tri b{display:block;font-size:13px;font-weight:800;color:var(--txt);line-height:1.4;overflow-wrap:break-word}
 .b-tri bdi{white-space:normal}
+/* 4.4 home: one section pattern, one row, one action style */
+.hero-card.first{flex-direction:column;align-items:stretch;gap:0;padding:20px 18px 18px;border-radius:20px}
+.hero-card.first .hero-plus,.hero-card.first .hero-chev{display:none}
+.hero-card.first .hero-title{font-size:21px}
+.hero-card.first .hero-sub{font-size:13px;margin-top:3px}
+.hero-cta{display:none}
+.hero-card.first .hero-cta{display:flex;margin-top:16px;min-height:46px;border-radius:12px;background:#fff;color:var(--acc);font-size:15px;font-weight:800;align-items:center;justify-content:center;gap:6px}
+.hs{margin:18px 20px 0}
+.hs-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;padding-inline:2px}
+.hs-head>div{min-width:0}
+.hs-ttl{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;line-height:1.3;color:var(--txt)}
+.hs-count{font-size:12px;font-weight:800;color:var(--txt3);background:var(--bg3);border-radius:999px;padding:1px 8px;line-height:1.5}
+.hs-cap{font-size:12px;color:var(--txt3);line-height:1.4;margin-top:1px}
+.hs-act{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;margin-block:-8px;padding:0 2px;background:none;border:0;color:var(--acc);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.hs-act svg{width:15px;height:15px;flex:none}
+.hs-card{background:var(--bg2);border:1px solid var(--brd);border-radius:16px;overflow:hidden}
+.hr{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:10px 14px;background:none;border:0;font-family:inherit;text-align:start;color:var(--txt);cursor:pointer}
+.hr:active{background:var(--bg3)}
+.hr+.hr,.hr+.hr-more{border-top:1px solid var(--brd)}
+.hr-ico{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 11%,transparent);color:var(--acc)}
+.hr-ico.mine{background:color-mix(in srgb,var(--safe) 13%,transparent);color:var(--safe)}
+.hr-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.hr-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-sub{font-size:12px;color:var(--txt3);line-height:1.45}
+.hr-sub bdi{white-space:nowrap}
+.hr-main .loan-pill{margin-top:2px}
+.hr-end{flex:none;display:flex;flex-direction:column;align-items:flex-end}
+.hr-amt{font-size:15px;font-weight:800;white-space:nowrap}
+.hr-flag{font-size:12px;font-weight:700}
+.hr.ended .hr-name,.hr.ended .hr-amt{color:var(--txt3)}
+.hr.ended .hr-amt{text-decoration:line-through}
+.hr-empty{min-height:54px;display:flex;align-items:center;gap:12px;padding:10px 14px;font-size:13px;color:var(--txt3);line-height:1.5}
+.hr-empty .hr-ico{background:var(--bg3);color:var(--txt3)}
+.hr-more{display:block;width:100%;min-height:44px;border:0;background:none;color:var(--acc);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.hr-more[hidden]{display:none}
+.pf{padding:14px}
+.pf-main{display:flex;align-items:center;gap:13px}
+.pf-ring{--p:0;--rc:var(--safe);width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;background:conic-gradient(var(--rc) calc(var(--p)*1%),color-mix(in srgb,var(--rc) 16%,var(--bg3)) 0)}
+.pf-ring::before{content:'';position:absolute;inset:5px;border-radius:50%;background:var(--bg2)}
+.pf-ring span,.pf-ring svg{position:relative}
+.pf-ring span{font-weight:900;color:var(--txt);direction:ltr}
+.pf-txt{flex:1;min-width:0}
+.pf-lbl{font-size:12px;font-weight:700;color:var(--lbl)}
+.pf-amt{font-size:24px;font-weight:900;line-height:1.25;overflow-wrap:break-word}
+.pf-gain{margin:10px 0 0;font-size:12px;font-weight:700;color:var(--safe);line-height:1.5}
+.pf-cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;padding-top:12px;border-top:1px solid var(--brd)}
+.pf-cells>div{min-width:0;padding-inline:9px}
+.pf-cells>div:first-child{padding-inline-start:2px}
+.pf-cells>div:last-child{padding-inline-end:2px}
+.pf-cells>div+div{border-inline-start:1px solid var(--brd)}
+.pf-cells span{display:block;font-size:12px;color:var(--txt3);font-weight:600}
+.pf-cells b{display:block;font-size:14px;font-weight:800;margin-top:1px;white-space:nowrap}
+.pf.masked .pf-ring{--rc:var(--txt3);--p:0}
+.pf.masked .pf-amt,.pf.masked .pf-cells b{color:var(--txt3);letter-spacing:2px}
+.pf-hint{margin:10px 0 0;font-size:12px;color:var(--txt3)}
+.hm-bottom{margin:auto 20px 0;padding-top:20px}
+.hm-note{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:14px;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1px solid color-mix(in srgb,var(--acc) 28%,transparent);margin-bottom:10px}
+.hm-note-ic{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.hm-note-txt{flex:1;min-width:0;font-size:12px;color:var(--txt2);line-height:1.45}
+.hm-note-txt b{display:block;font-size:13px;font-weight:800;color:var(--txt)}
+.hm-note-x{width:44px;height:44px;flex:none;border:0;background:none;color:var(--txt3);font-size:16px;cursor:pointer}
+.hm-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hm-foot.one{grid-template-columns:1fr}
+.hm-foot button{min-height:48px;border-radius:13px;background:transparent;border:1px solid var(--brd);color:var(--txt2);font-family:inherit;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:0 8px}
+.hm-foot button:active{border-color:var(--acc);color:var(--acc)}
+.hm-foot svg{width:18px;height:18px;flex:none}
 .b-row{width:calc(100% - 40px);margin:0 20px 10px;min-height:58px;display:flex;align-items:center;gap:11px;padding:9px 12px;background:var(--bg2);border:1px solid var(--brd);border-radius:14px;font-family:inherit;text-align:start;color:var(--txt);cursor:pointer}
 .b-row:active{background:var(--bg3)}
 .b-row.b-row-in{width:100%;margin:0;border-radius:16px}
@@ -435,6 +502,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .b-line.total{border-top:1px solid var(--brd);margin-top:4px;padding-top:9px;color:var(--txt);font-weight:800}
 .b-line.total b{font-size:16px;font-weight:900}
 .b-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-inline-end:7px;vertical-align:1px}
+.b-share{font-size:12px;color:var(--txt3);font-weight:600;margin-inline-start:4px}
 .b-fold{background:var(--bg2);border-radius:16px;overflow:hidden}
 .b-fold-head{width:100%;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:none;border:0;color:var(--lbl);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-align:start}
 .b-fold-head svg,.b-more svg{flex:none;color:var(--txt2);transition:transform .2s}
@@ -455,15 +523,34 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .b-bank{background:var(--bg2);border-radius:16px;padding:0 16px}
 #bankpay-card{padding:10px 0}
 #bankcmp-card{padding:4px 0;border-top:1px solid var(--brd)}
-/* the donut alone (no income card): full card width, the legend as receipt lines under it */
-.donut-wrap.big{flex-direction:column;align-items:stretch;gap:20px;padding:12px 0 2px}
-.donut-wrap.big .donut-svg{align-self:center;width:min(250px,68vw);height:auto}
-.donut-wrap.big .donut-legend{gap:0}
-.donut-wrap.big .donut-legend-item{padding:12px 2px;font-size:15px;border-top:1px solid var(--brd)}
-.donut-wrap.big .donut-legend-item:first-child{border-top:0}
-.donut-wrap.big .donut-legend-item>div:last-child{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.donut-wrap.big .donut-legend-val{flex:none;white-space:nowrap;font-size:17px;font-weight:800}
-.donut-wrap.big .donut-legend-item:last-child>div:last-child>div:first-child{font-weight:800;color:var(--txt)}
+/* 4.4 charts: segmented bars, receipt lines, two small SVG charts drawn from the schedule */
+.seg{display:flex;gap:2px;height:28px;margin-top:12px}
+.seg i{display:flex;align-items:center;justify-content:center;padding-inline:6px;border-radius:4px;font-style:normal;font-size:12px;font-weight:800;color:#fff;white-space:nowrap;min-width:4px;overflow:hidden}
+.seg-lines{margin-top:8px}
+.ch-sub{font-size:12px;color:var(--txt3);margin:-6px 0 0;line-height:1.45}
+.ch{position:relative;margin-top:10px;touch-action:pan-y}
+.ch svg{display:block;width:100%;height:auto;overflow:visible}
+.ch text{font-size:12px;fill:var(--txt3);font-family:inherit}
+.ch-tip{position:absolute;top:-8px;pointer-events:none;background:var(--txt);color:var(--bg2);font-size:12px;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap;display:none;z-index:2}
+.ch-key{display:flex;gap:16px;font-size:12px;color:var(--txt2);font-weight:600;margin-top:8px}
+.ch-key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.ch-note{font-size:13px;color:var(--txt2);line-height:1.6;margin:10px 0 0;padding-top:10px;border-top:1px solid var(--brd)}
+.ch-note b{color:var(--txt)}
+.ch-warn{margin-top:10px;padding:8px 11px;border-radius:10px;background:color-mix(in srgb,var(--risk) 12%,transparent);font-size:12px;font-weight:700;color:var(--risk);text-align:center}
+/* 4.4 compare: answer first, saving in a strip, flat note folded, units on the bars */
+.cp-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.cp-unit{font-size:12px;color:var(--txt3);white-space:nowrap}
+.cmp-q.cmp-lead{font-size:15px;font-weight:800;color:var(--txt);line-height:1.55}
+.cmp-save{display:flex;align-items:center;gap:9px;margin-top:10px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--safe) 10%,transparent);font-size:14px;font-weight:800;line-height:1.5;color:var(--txt)}
+.cmp-save-ic{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--safe);color:#fff}
+.cmp-flat{margin-top:6px;border-top:1px solid var(--brd)}
+.cmp-flat summary{list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--acc);font-size:13px;font-weight:800;cursor:pointer}
+.cmp-flat summary::-webkit-details-marker{display:none}
+.cmp-flat summary svg{flex:none;transition:transform .2s}
+.cmp-flat[open] summary svg{transform:rotate(180deg)}
+.cmp-flat p{font-size:13px;color:var(--txt2);line-height:1.65;margin:0 0 4px}
+.cmp-cap{font-size:12px;color:var(--txt3);margin:6px 0 0}
+.cmp-end{font-size:13px;color:var(--txt2);margin:10px 0 0;padding-top:10px;border-top:1px solid var(--brd)}
 .sim-field{margin-bottom:18px}
 .sim-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .sim-label-row .lbl{color:var(--txt);font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
@@ -515,17 +602,22 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .chart-legend-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--txt2)}
 .chart-legend-line{width:16px;height:3px;border-radius:2px}
 /* SCHEDULE TABLE */
-.sched-row{display:grid;grid-template-columns:1.1fr 2.4fr 2.4fr 2.1fr 3fr;column-gap:6px;padding:9px 10px;border-bottom:1px solid var(--brd);transition:background .15s}
-.sched-row:last-child{border-bottom:none}
-.sched-row:nth-child(even){background:color-mix(in srgb,var(--acc) 4%,transparent)}
-.sched-cell{font-size:12.5px;color:var(--txt);font-weight:500;white-space:nowrap}
+.sched-row{display:grid;grid-template-columns:.9fr 2.2fr 2.2fr 1.9fr 2.8fr;column-gap:6px;padding:9px 14px;border-top:1px solid color-mix(in srgb,var(--brd) 60%,transparent);font-variant-numeric:tabular-nums;align-items:center}
+.sched-cell{font-size:13px;color:var(--txt);font-weight:500;white-space:nowrap}
 .sched-cell.num{color:var(--txt3);font-weight:600}
-.sched-cell.right{text-align:end}
-.sched-cell.principal{color:#6366f1;font-weight:600}
-.sched-cell.interest{color:#ec4899;font-weight:600}
-.sched-cell.balance{color:var(--safe);font-weight:700}
+.sched-cell.right,.sc-hd .right{text-align:end}
+.sched-cell.balance{font-weight:800}
+.sc-card{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.sc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 14px 10px}
+.sc-sum{font-size:12px;color:var(--txt3);white-space:nowrap}
+.sched-row.sc-hd{background:var(--bg3);border-top:0;font-size:12px;font-weight:700;color:var(--txt2)}
+.sc-hd>span{white-space:nowrap}
+.sc-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:5px;vertical-align:1px}
+.sc-rows{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#tc-schedule{padding-bottom:calc(14px + var(--safe-bottom))}
 /* year divider */
-.sched-year{grid-column:1/-1;background:color-mix(in srgb,var(--acc) 10%,transparent);padding:5px 12px;font-size:12px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.5px}
+.sched-year{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:10px;padding:7px 14px;background:color-mix(in srgb,var(--acc) 9%,var(--bg2));font-size:12px;font-weight:800;color:var(--acc)}
+.sched-year span{color:var(--txt2);font-weight:600}
 .saved-card{background:var(--bg2);border-radius:13px;padding:14px 16px;border:1px solid var(--brd)}
 .saved-name{color:var(--txt);font-weight:700;font-size:15px;margin:0 0 10px}
 .saved-row{display:flex;justify-content:space-between;margin-bottom:7px}
@@ -630,7 +722,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 </div>
 
 <!-- ══ HOME ══ -->
-<div class="screen" id="home" style="height:auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(20px + var(--safe-bottom))">
+<div class="screen" id="home" style="height:auto;min-height:100vh;min-height:100dvh;padding-bottom:calc(16px + var(--safe-bottom))">
   <div class="home-top">
     <div class="home-top-row">
       <span class="home-app-name" id="home-app-name">emiGo</span>
@@ -647,12 +739,6 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
             <button onclick="pickLang('ar')" data-l="ar"><span>🇸🇦</span><span>العربية</span></button>
           </div>
         </div>
-        <button class="icon-btn icon-btn-sq" onclick="enterDemoMode()" id="home-demo-btn" data-guide-id="demo" aria-label="Demo mode">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg>
-        </button>
-        <button class="icon-btn icon-btn-sq" onclick="shareApp()" id="home-share-btn" aria-label="Share">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg>
-        </button>
         <button class="icon-btn icon-btn-sq" onclick="openSettings()" aria-label="Settings">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -664,53 +750,44 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
   <button type="button" class="hero-card" id="hero-card" data-guide-id="hero" onclick="startForm()">
     <span class="hero-plus"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
     <span class="hero-text"><span class="hero-title" id="hero-title"></span><span class="hero-sub" id="hero-sub"></span></span>
+    <span class="hero-cta" id="hero-cta"></span>
     <svg class="hero-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
   </button>
-  <!-- Financial profile: a compact card when saved, otherwise one optional row -->
-  <div id="home-profile-card" class="b-card b-prof" data-guide-id="profile" style="display:none">
-    <div class="b-prof-main" id="home-remaining-card"></div>
-    <p class="home-gain b-gain" id="home-gain-row" hidden></p>
-    <div id="home-profile-rows" class="b-tri"></div>
-  </div>
-  <button type="button" class="b-row" id="home-profile-invite" data-guide-id="profile" onclick="addProfile()" style="display:none"></button>
-  <button type="button" class="b-row" id="home-profile-hidden" data-guide-id="profile" onclick="openProfileSettings()" style="display:none"></button>
-  <!-- Real loans the user took -->
-  <div class="home-sec mine" id="home-loans-section">
-    <div class="sec-head">
-      <button type="button" class="sec-toggle" id="home-loans-toggle" onclick="toggleHomeSection('loans')" aria-expanded="false" aria-controls="home-loans-body">
-        <span class="sec-text"><span class="sec-title" id="home-loans-title"></span><span class="sec-sub" id="home-loans-sub"></span></span>
-        <svg class="sec-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <button type="button" class="b-add" id="home-add-loan-mini" onclick="addMyLoan()" style="display:none"></button>
+  <!-- 4.4: three sections with one pattern: a header outside the card (title, count, caption, one text action), then the card -->
+  <section class="hs" id="home-profile-sec">
+    <div class="hs-head"><div><div class="hs-ttl" id="home-profile-title">Financial profile</div></div>
+      <button type="button" class="hs-act" id="home-edit-profile-btn" onclick="editProfile()" style="display:none"></button></div>
+    <div class="hs-card">
+      <div class="pf" id="home-profile-card" data-guide-id="profile" style="display:none">
+        <div class="pf-main" id="home-remaining-card"></div>
+        <p class="pf-gain" id="home-gain-row" hidden></p>
+        <div class="pf-cells" id="home-profile-rows"></div>
+        <p class="pf-hint" id="home-profile-hint" hidden></p>
+      </div>
+      <button type="button" class="hr hr-invite" id="home-profile-invite" data-guide-id="profile" onclick="addProfile()" style="display:none"></button>
     </div>
-    <div class="sec-body" id="home-loans-body" hidden>
-      <button type="button" class="home-add-loan-btn" id="home-add-loan" onclick="addMyLoan()"></button>
-      <div id="home-loans-list"></div>
+  </section>
+  <section class="hs" id="home-loans-section">
+    <div class="hs-head"><div><div class="hs-ttl"><span id="home-loans-title">My loans</span><span class="hs-count" id="home-loans-count" hidden></span></div><div class="hs-cap" id="home-loans-sub"></div></div>
+      <button type="button" class="hs-act" id="home-add-loan" onclick="addMyLoan()"></button></div>
+    <div class="hs-card"><div id="home-loans-list"></div><button type="button" class="hr-more" id="home-loans-more" onclick="toggleHomeSection('loans')" hidden></button></div>
+  </section>
+  <section class="hs" id="home-plans-section">
+    <div class="hs-head"><div><div class="hs-ttl"><span id="home-saved-title" data-guide-id="saved">Saved plans</span><span class="hs-count" id="home-saved-count" hidden></span></div><div class="hs-cap" id="home-saved-sub"></div></div>
+      <button type="button" class="hs-act" id="home-compare-btn" data-guide-id="compare" onclick="openCompare()" style="display:none"></button></div>
+    <div class="hs-card"><div id="home-saved-list" data-guide-id="saved-list"></div></div>
+  </section>
+  <!-- Bottom: backup note when due, then two quiet buttons. margin-top:auto rests them at the bottom of a short page -->
+  <div class="hm-bottom">
+    <div id="backup-banner" class="hm-note" style="display:none">
+      <span class="hm-note-ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span>
+      <span class="hm-note-txt"><b id="backup-banner-title">Back up your loans</b><span id="backup-banner-sub">Settings → Data Backup</span></span>
+      <button type="button" class="hm-note-x" onclick="dismissBackupBanner()" aria-label="Close">✕</button>
     </div>
-  </div>
-  <!-- Saved plans on home -->
-  <div class="home-sec" id="home-plans-section">
-    <div class="sec-head">
-      <button type="button" class="sec-toggle" id="home-plans-toggle" onclick="toggleHomeSection('plans')" aria-expanded="false" aria-controls="home-plans-body">
-        <span class="sec-text"><span class="sec-title" id="home-saved-title" data-guide-id="saved"></span><span class="sec-sub" id="home-saved-sub"></span></span>
-        <svg class="sec-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <button id="home-compare-btn" data-guide-id="compare" onclick="openCompare()" style="display:none;flex-shrink:0;min-height:40px;padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1.5px solid var(--acc);color:var(--acc);font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">Compare</button>
+    <div class="hm-foot" id="home-foot">
+      <button type="button" id="home-demo-btn" data-guide-id="demo" onclick="enterDemoMode()"><svg class="demo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18"/><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4"/><path d="M12 16v4"/><path d="M8 20h8"/><path d="m7.5 11.5 3-3 2.5 2.5 3.5-4"/></svg><span id="home-demo-lbl">Demo mode</span></button>
+      <button type="button" id="home-share-btn" onclick="shareApp()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5 15.4 17.5M15.4 6.5 8.6 10.5"/></svg><span id="home-share-lbl">Share the app</span></button>
     </div>
-    <div class="sec-body" id="home-plans-body" hidden>
-      <div id="home-saved-list" data-guide-id="saved-list"></div>
-    </div>
-  </div>
-  <!-- Backup banner — shown once after first save, dismissed forever -->
-  <div id="backup-banner" style="display:none;margin:12px 16px 0;background:color-mix(in srgb,var(--acc) 8%,transparent);border:1.5px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:14px;padding:11px 14px;align-items:center;gap:10px">
-    <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:flex;align-items:center;justify-content:center;flex-shrink:0">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-    </div>
-    <div style="flex:1;min-width:0">
-      <div id="backup-banner-title" style="font-size:13px;font-weight:800;color:var(--txt)">Back up your loans</div>
-      <div id="backup-banner-sub" style="font-size:12px;color:var(--txt2);margin-top:1px">Settings → Data Backup</div>
-    </div>
-    <button onclick="dismissBackupBanner()" style="font-size:17px;color:var(--txt3);background:none;border:none;cursor:pointer;padding:4px;line-height:1;flex-shrink:0">✕</button>
   </div>
 </div>
 
@@ -882,25 +959,27 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
   </div>
   <!-- CHARTS -->
   <div class="tab-content" id="tc-charts">
-    <div class="card"><p class="card-label" id="lbl-breakdown">REPAYMENT BREAKDOWN</p><div id="chart-pie-html"></div></div>
+    <div class="card"><p class="card-label" id="lbl-breakdown">LOAN COST</p><div id="chart-pie-html"></div></div>
+    <div class="card"><p class="card-label" id="lbl-balance">REMAINING BALANCE</p><p class="ch-sub" id="sub-balance"></p><div id="chart-balance"></div></div>
+    <div class="card"><p class="card-label" id="lbl-stack">WHERE YOUR PAYMENT GOES</p><p class="ch-sub" id="sub-stack"></p><div id="chart-stack"></div></div>
     <div class="card" id="income-dist-card"><p class="card-label" id="lbl-income-dist">MONTHLY INCOME SPLIT</p><div id="chart-income-dist"></div></div>
   </div>
   <!-- SCHEDULE -->
   <div class="tab-content" id="tc-schedule">
-    <div class="card" style="padding:0;overflow:hidden">
-      <div style="padding:14px 16px 10px;border-bottom:1px solid var(--brd);display:flex;justify-content:space-between;align-items:center">
-        <p class="card-label" id="lbl-schedule" style="margin:0">AMORTIZATION SCHEDULE</p>
-        <span id="sched-summary" style="font-size:12px;color:var(--txt3)"></span>
+    <div class="card sc-card">
+      <div class="sc-top">
+        <p class="card-label" id="lbl-schedule" style="margin:0">PAYMENT SCHEDULE</p>
+        <span id="sched-summary" class="sc-sum"></span>
       </div>
-      <!-- sticky header row -->
-      <div style="display:grid;grid-template-columns:1.1fr 2.4fr 2.4fr 2.1fr 3fr;column-gap:6px;background:var(--bg3);padding:8px 10px;position:sticky;top:0;z-index:1" id="sched-header">
-        <span style="font-size:12px;font-weight:700;color:var(--txt3)">#</span>
-        <span style="font-size:12px;font-weight:700;color:var(--txt3);text-align:end" id="sh-install">Install.</span>
-        <span style="font-size:12px;font-weight:700;color:#6366f1;text-align:end" id="sh-principal">Principal</span>
-        <span style="font-size:12px;font-weight:700;color:#ec4899;text-align:end" id="sh-interest">Interest</span>
-        <span style="font-size:12px;font-weight:700;color:var(--safe);text-align:end" id="sh-balance">Balance</span>
+      <div class="sched-row sc-hd" id="sched-header">
+        <span>#</span>
+        <span class="right" id="sh-install">Payment</span>
+        <span class="right"><i class="sc-dot" style="background:#6366f1"></i><span id="sh-principal">Principal</span></span>
+        <span class="right"><i class="sc-dot" style="background:#ec4899"></i><span id="sh-interest">Interest</span></span>
+        <span class="right" id="sh-balance">Balance</span>
       </div>
-      <div id="sched-rows" style="max-height:60vh;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
+      <!-- 4.4: no fixed 60vh. fitScheduleRows() sets the height so the card ends 14px above the screen bottom, and only the rows scroll -->
+      <div id="sched-rows" class="sc-rows"></div>
     </div>
   </div>
   <div class="tab-content" id="tc-simulate">
@@ -1049,7 +1128,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
         <span class="set-switch" aria-hidden="true"><i></i></span>
       </button>
       <button type="button" class="set-row" id="settings-demo-row" onclick="enterDemoMode()">
-        <span class="set-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></svg></span>
+        <span class="set-ic"><svg class="demo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18"/><path d="M4 4v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4"/><path d="M12 16v4"/><path d="M8 20h8"/><path d="m7.5 11.5 3-3 2.5 2.5 3.5-4"/></svg></span>
         <span class="set-row-label"><span id="lbl-demo-btn">Demo mode</span><span class="set-row-sub" id="lbl-demo-hint">Try the app with sample numbers</span></span>
         <svg class="set-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -2013,12 +2092,6 @@ function setProfileShown(on){
   renderProfileSwitches();
 }
 function toggleProfileShown(){setProfileShown(loanOnly);}
-// صف «مخفي» في الرئيسية يفتح الإعدادات عند المفتاح، لأن الإظهار والإخفاء من هناك
-function openProfileSettings(){
-  openSettings();
-  const row=document.getElementById('settings-show-row');
-  if(row) setTimeout(()=>{row.scrollIntoView({block:'center',behavior:'smooth'});row.focus&&row.focus();},120);
-}
 // دعوة إضافة الملف من الرئيسية أو التقرير. الإضافة تعود إلى نفس الشاشة، والبطاقة مفتوحة
 function addProfile(){
   setLoanOnly(false);
@@ -2133,45 +2206,72 @@ function inviteRowHtml(title,sub,pill=true){
     <span class="b-row-txt"><span class="b-row-t">${title}${pill?`<span class="pi-opt">${opt}</span>`:''}</span><span class="b-row-s">${sub}</span></span>
     <svg class="plan-row-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>`;
 }
+// أيقونات الأقسام الصغيرة (إجراء نصي) في الرئيسية
+const HS_IC={
+  pencil:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  compare:'<path d="M8 4 4 8l4 4"/><path d="M4 8h13"/><path d="m16 12 4 4-4 4"/><path d="M20 16H7"/>',
+  list:'<path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  bookmark:'<path d="M6 4h12v16l-6-4-6 4z"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  chev:'<path d="m15 5-7 7 7 7"/>'
+};
+function hsSvg(k,size=15,w=2.4){return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HS_IC[k]}</svg>`;}
 function renderHome(){
   const tc=t();
+  const W=(ar,es,en)=>lang==='ar'?ar:lang==='es'?es:en;
   document.getElementById('home-tagline').textContent=tc.appTagline;
   const langCode=document.getElementById('home-lang-code');
   if(langCode) langCode.textContent=lang.toUpperCase();
   document.querySelectorAll('#lang-dd-menu button').forEach(b=>b.classList.toggle('active',b.dataset.l===lang));
-  document.getElementById('home-saved-title').textContent=savedPlansTitle();
-  const cmpBtn=document.getElementById('home-compare-btn');
-  cmpBtn.textContent=tc.compareBtnHome;
-  cmpBtn.style.display=saved.length>=2?'block':'none';
+  const hp=hasProfile(), shown=showProfile();
 
-  // Hero: the loan math never needs the profile, so the card always says "Calculate a loan"
-  const hp=hasProfile();
-  document.getElementById('hero-title').textContent=lang==='ar'?'احسب قرضا':lang==='es'?'Calcula un préstamo':'Calculate a loan';
-  document.getElementById('hero-sub').textContent=hp
-    ?(lang==='ar'?'واحفظه كخطة لتقارن بين العروض':lang==='es'?'Guárdalo como plan para comparar ofertas':'Save it as a plan to compare offers')
-    :(lang==='ar'?'اعرف القسط والفوائد في ثوان':lang==='es'?'Mira la cuota y los intereses en segundos':'See the payment and interest in seconds');
+  // Hero: tall only on first run, when it is the one thing to do
+  const first=!hp&&!myLoans.length&&!saved.length;
+  const hero=document.getElementById('hero-card');
+  if(hero) hero.classList.toggle('first',first);
+  document.getElementById('hero-title').textContent=W('احسب قرضا','Calcula un préstamo','Calculate a loan');
+  document.getElementById('hero-sub').textContent=first
+    ?W('اعرف القسط والفوائد وإجمالي التكلفة في ثوان','Mira la cuota, los intereses y el costo total en segundos','See the payment, interest and total cost in seconds')
+    :hp?W('واحفظه كخطة لتقارن بين العروض','Guárdalo como plan para comparar ofertas','Save it as a plan to compare offers')
+    :W('اعرف القسط والفوائد في ثوان','Mira la cuota y los intereses en segundos','See the payment and interest in seconds');
+  const cta=document.getElementById('hero-cta');
+  if(cta) cta.innerHTML=W('ابدأ الحساب','Empezar','Start')+hsSvg('chev',16,2.6);
 
-  // Profile: one compact card, or one optional row that invites to add it
+  // Bottom buttons
+  const dl=document.getElementById('home-demo-lbl'); if(dl) dl.textContent=W('وضع العرض','Modo demo','Demo mode');
+  const sl=document.getElementById('home-share-lbl'); if(sl) sl.textContent=W('مشاركة التطبيق','Compartir la app','Share the app');
+
+  // Profile section: the card, masked when hidden, or one invitation row
+  document.getElementById('home-profile-title').textContent=W('ملفي المالي','Perfil financiero','Financial profile');
+  const edit=document.getElementById('home-edit-profile-btn');
+  if(edit){edit.innerHTML=hsSvg('pencil')+tc.editProfile;edit.style.display=shown?'':'none';}
   const profileCard=document.getElementById('home-profile-card');
   const invite=document.getElementById('home-profile-invite');
   if(invite){
     invite.style.display=hp?'none':'';
-    if(!hp) invite.innerHTML=inviteRowHtml(tc.profileTitle,
-      lang==='ar'?'أضف دخلك لتعرف حد البنك':lang==='es'?'Añade tus ingresos para ver el límite del banco':'Add your income to see your bank limit');
+    invite.innerHTML=hp?'':inviteRowHtml(W('أضف دخلك ومصروفاتك','Añade tus ingresos y gastos','Add your income and expenses'),
+      W('لتعرف حد البنك وما يتبقى لك شهريا','para ver el límite del banco y lo que te queda al mes','to see your bank limit and what is left each month'));
   }
-  // «القرض فقط» زر واحد للتطبيق كله: إذا أخفى المستخدم ملفه بقي صفا بلا أرقام، والإظهار من مفتاح الإعدادات
-  const shown=showProfile();
-  const hiddenRow=document.getElementById('home-profile-hidden');
-  if(hiddenRow){
-    hiddenRow.style.display=hp&&!shown?'':'none';
-    if(hp&&!shown){
-      hiddenRow.innerHTML=inviteRowHtml(tc.profileTitle,
-        lang==='ar'?'الأرقام مخفية. أظهرها من الإعدادات':lang==='es'?'Cifras ocultas. Muéstralas en Ajustes':'Numbers hidden. Show them in Settings',false)
-        .replace('</span><span class="b-row-s">',`<span class="pi-opt">${lang==='ar'?'مخفي':lang==='es'?'Oculto':'Hidden'}</span></span><span class="b-row-s">`);
-    }
+  profileCard.style.display=hp?'':'none';
+  profileCard.classList.toggle('masked',hp&&!shown);
+  const hint=document.getElementById('home-profile-hint');
+  const gainRow=document.getElementById('home-gain-row');
+  if(!hp){renderHomeSaved();return;}
+  const payLbl=W('الأقساط','Cuotas','Payments');
+  const labels=[tc.profileIncome,tc.profileExpenses,payLbl];
+  if(!shown){
+    // مخفي: نفس البطاقة في نفس المكان، والأرقام نقاط، وفي الحلقة قفل. ليست زرا ولا سهم فيها
+    const dots='••••';
+    document.getElementById('home-remaining-card').innerHTML=`
+      <div class="pf-ring" aria-hidden="true">${hsSvg('lock',18,2)}</div>
+      <div class="pf-txt"><div class="pf-lbl">${W('يتبقى لك شهريا','Te queda al mes','Monthly Remainder')}</div><div class="pf-amt">${dots}</div></div>`;
+    document.getElementById('home-profile-rows').innerHTML=labels.map(l=>`<div><span>${l}</span><b>${dots}</b></div>`).join('');
+    if(gainRow){gainRow.innerHTML='';gainRow.hidden=true;}
+    if(hint){hint.textContent=W('الأرقام مخفية. تظهر من الإعدادات.','Cifras ocultas. Muéstralas en Ajustes.','Numbers hidden. Show them in Settings.');hint.hidden=false;}
+    renderHomeSaved();return;
   }
-  profileCard.style.display=shown?'':'none';
-  if(!shown){renderHomeSaved();return;}
+  if(hint){hint.textContent='';hint.hidden=true;}
   const totalInc=(+profile.salary||0)+(+profile.income||0);
   const totalExp=(+profile.expenses||0)+(+profile.variable||0);
   const totalLoans=realPayments();
@@ -2180,29 +2280,24 @@ function renderHome(){
   const remIsDeficit=rem<0;
   const remColor=remIsDeficit?'var(--risk)':remPct>30?'var(--safe)':remPct>15?'var(--mod)':'var(--risk)';
   const remLabel=remIsDeficit
-    ? (lang==='ar'?'عجز شهري':lang==='es'?'Déficit mensual':'Monthly Deficit')
-    : (lang==='ar'?'يتبقى لك شهريا':lang==='es'?'Te queda al mes':'Monthly Remainder');
+    ? W('عجز شهري','Déficit mensual','Monthly Deficit')
+    : W('يتبقى لك شهريا','Te queda al mes','Monthly Remainder');
   const arc=Math.max(0,Math.min(100,remPct));
-  // الرقم الطويل يصغر بدل أن يقص، لأن زري العين والتعديل يأخذان مكانا في السطر
+  // الرقم الطويل يصغر بدل أن ينكسر أو يقص
   const remTxt=fmtAmt(Math.abs(rem)), remLen=remTxt.replace(/\s/g,'').length;
-  const remSize=remLen>11?16:remLen>8?19:22;
+  const remSize=remLen>13?18:remLen>10?20:24;
   const gain=(()=>{const n=nextLoanEnding();if(!n) return '';const nm=escapeHtml(planTitle(n.s)),when=loanLastPayment(n.s),amt=fmtAmt(+n.s.loanMonthly||0);return lang==='ar'?`+${amt} بعد انتهاء قرض <bdi>${nm}</bdi> في ${when}`:lang==='es'?`+${amt} cuando termine tu préstamo ${nm} en ${when}`:`+${amt} after your ${nm}${/\bloan$/i.test(nm)?'':' loan'} ends in ${when}`;})();
-  const gainRow=document.getElementById('home-gain-row');
   if(gainRow){gainRow.innerHTML=gain;gainRow.hidden=!gain;}
   document.getElementById('home-remaining-card').innerHTML=`
-    <div class="b-ring" style="--p:${arc};--rc:${remColor}" aria-hidden="true"><span style="font-size:${String(Math.round(remPct)).length>3?12:14}px">${Math.round(remPct)}%</span></div>
-    <div class="b-prof-txt">
-      <span class="b-lbl">${remLabel}</span>
-      <span class="b-big" style="color:${remIsDeficit?'var(--risk)':'var(--txt)'};font-size:${remSize}px"><bdi dir="ltr">${remTxt}</bdi></span>
-    </div>
-    <button type="button" class="b-edit" id="home-edit-profile-btn" onclick="editProfile()">${tc.editProfile}</button>`;
-  const payLbl=lang==='ar'?'الأقساط':lang==='es'?'Cuotas':'Payments';
-  const cells=[
-    {lbl:tc.profileIncome,  val:fmtAmt(totalInc),   c:'var(--txt)'},
-    {lbl:tc.profileExpenses,val:fmtAmt(totalExp),   c:'var(--risk)'},
-    {lbl:payLbl,            val:fmtAmt(totalLoans), c:'var(--txt)'},
-  ];
-  document.getElementById('home-profile-rows').innerHTML=cells.map(r=>`<div><span>${r.lbl}</span><b style="color:${r.c}"><bdi dir="ltr">${r.val}</bdi></b></div>`).join('');
+    <div class="pf-ring" style="--p:${arc};--rc:${remColor}" aria-hidden="true"><span style="font-size:${String(Math.round(remPct)).length>3?12:14}px">${Math.round(remPct)}%</span></div>
+    <div class="pf-txt"><div class="pf-lbl">${remLabel}</div>
+      <div class="pf-amt" style="color:${remIsDeficit?'var(--risk)':'var(--txt)'};font-size:${remSize}px"><bdi dir="ltr">${remTxt}</bdi></div></div>`;
+  // الخلايا أرقام بلا رمز العملة (المبلغ فوقها يحمله)، فتبقى ثلاث خلايا لكل عملة
+  const cells=[[totalInc,'var(--txt)'],[totalExp,'var(--risk)'],[totalLoans,'var(--txt)']].map(([v,c])=>{
+    const txt=fmtNum(v), n=txt.length;
+    return {txt,c,size:n>11?12:n>9?13:14};
+  });
+  document.getElementById('home-profile-rows').innerHTML=cells.map((c,k)=>`<div><span>${labels[k]}</span><b style="color:${c.c};font-size:${c.size}px"><bdi dir="ltr">${c.txt}</bdi></b></div>`).join('');
 
   renderHomeSaved();
 }
@@ -2221,8 +2316,6 @@ async function confirmDeleteLoan(i){
   saved.splice(idx,1);
   persistState();
   renderHome();renderHomeSaved();renderSavedTab();
-  const cmpBtn=document.getElementById('home-compare-btn');
-  if(cmpBtn)cmpBtn.style.display=saved.length>=2?'block':'none';
 }
 
 // ── اسم القرض المحفوظ يبنى ديناميكيا حسب اللغة والعملة الحاليين ──────────
@@ -2283,20 +2376,9 @@ function readHomeOpen(){
     return {loans:v.loans===true,plans:v.plans===true};
   }catch(e){return {loans:false,plans:false};}
 }
-// القسم الفارغ يبقى صفا واحدا مغلقا: سطره يشرح ما يفعله المستخدم، وزر «أضف» في رأس قروضي
-function applyHomeOpen(){
-  [['loans',_homeOpen.loans&&myLoans.length>0],['plans',_homeOpen.plans&&saved.length>0]].forEach(([key,on])=>{
-    const body=document.getElementById(`home-${key}-body`);
-    const toggle=document.getElementById(`home-${key}-toggle`);
-    if(!body||!toggle) return;
-    body.hidden=!on;
-    toggle.setAttribute('aria-expanded',on?'true':'false');
-  });
-  const plansToggle=document.getElementById('home-plans-toggle');
-  if(plansToggle) plansToggle.disabled=!saved.length;
-  const loansToggle=document.getElementById('home-loans-toggle');
-  if(loansToggle) loansToggle.disabled=!myLoans.length;
-}
+// 4.4: لا طي للأقسام. «loans» في emigo_home_open يعني الآن «عرض كل القروض» (يظهر أول 3)
+const HOME_LOANS_FIRST=3;
+function applyHomeOpen(){renderHomeLoans();}
 function setHomeOpen(key,on){
   _homeOpen[key]=on;
   try{localStorage.setItem(HOME_OPEN_KEY,JSON.stringify(_homeOpen));}catch(e){}
@@ -2307,28 +2389,33 @@ function renderHomeLoans(){
   const section=document.getElementById('home-loans-section');
   if(!section) return;
   const isAr=lang==='ar', isEs=lang==='es';
-  const active=myLoans.filter(x=>!isLoanEnded(x));
-  document.getElementById('home-loans-title').textContent=`${isAr?'قروضي':isEs?'MIS PRÉSTAMOS':'MY LOANS'}${myLoans.length?` (${myLoans.length})`:''}`;
-  // الأقساط اليدوية من الملف تظهر في السطر نفسه، لأن الملاحظة الطويلة تحت العنوان حذفت
-  const other=hasProfile()?(+profile.existing||0):0;
-  const otherTxt=other>0?` · ${isAr?'أقساط أخرى':isEs?'Otras cuotas':'Other payments'}: ${fmtAmt(other)}`:'';
-  document.getElementById('home-loans-sub').textContent=(!myLoans.length
-    ?(isAr?'قروض حقيقية تدفعها. لا توجد بعد':isEs?'Préstamos reales que pagas. Aún no hay':'Real loans you pay. None yet')
-    :`${fmtAmt(myLoansTotal())} ${isAr?'شهريا':isEs?'al mes':'a month'}`+(active.length<myLoans.length?` · ${myLoans.length-active.length} ${isAr?'انتهى':isEs?'terminados':'ended'}`:''))+otherTxt;
-  const addLong=isAr?'أضف قرضا تدفعه حاليا':isEs?'Añade un préstamo que ya pagas':'Add a loan you already pay';
-  const plus=w=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+  const W=(ar,es,en)=>isAr?ar:isEs?es:en;
+  const n=myLoans.length, active=myLoans.filter(x=>!isLoanEnded(x));
+  document.getElementById('home-loans-title').textContent=W('قروضي','Mis préstamos','My loans');
+  const count=document.getElementById('home-loans-count');
+  if(count){count.textContent=n?String(n):'';count.hidden=!n;}
+  // الأقساط اليدوية من الملف تظهر في السطر نفسه. والملف المخفي لا تظهر أرقامه
+  const other=showProfile()?(+profile.existing||0):0;
+  const otherTxt=other>0?` · ${W('أقساط أخرى','Otras cuotas','Other payments')}: ${fmtAmt(other)}`:'';
+  const endedTxt=active.length<n?` · ${n-active.length} ${W('انتهى','terminados','ended')}`:'';
+  document.getElementById('home-loans-sub').textContent=!n
+    ?W('قروض حقيقية تدفعها','Préstamos reales que pagas','Real loans you pay')+otherTxt
+    :W(`مجموع أقساطها ${fmtAmt(myLoansTotal())} شهريا`,`Sus cuotas suman ${fmtAmt(myLoansTotal())} al mes`,`Payments total ${fmtAmt(myLoansTotal())} a month`)+endedTxt+otherTxt;
+  const addLong=W('أضف قرضا تدفعه حاليا','Añade un préstamo que ya pagas','Add a loan you already pay');
   const add=document.getElementById('home-add-loan');
-  if(add) add.innerHTML=`${plus(17)}${addLong}`;
-  // بلا قروض: القسم صف واحد وفي نهايته زر «أضف» صغير، بدل بطاقة مفتوحة بزر عريض
-  const mini=document.getElementById('home-add-loan-mini');
-  if(mini){
-    mini.style.display=myLoans.length?'none':'';
-    mini.innerHTML=`${plus(15)}${isAr?'أضف':isEs?'Añadir':'Add'}`;
-    mini.setAttribute('aria-label',addLong);
+  if(add){add.innerHTML=hsSvg('plus')+W('أضف','Añadir','Add');add.setAttribute('aria-label',addLong);}
+  const all=_homeOpen.loans===true;
+  const shownLoans=all?myLoans:myLoans.slice(0,HOME_LOANS_FIRST);
+  document.getElementById('home-loans-list').innerHTML=!n
+    ?`<div class="hr-empty"><span class="hr-ico">${hsSvg('list',18,2)}</span><span>${W('لا توجد قروض بعد','Aún no hay préstamos','No loans yet')}</span></div>`
+    :shownLoans.map(s=>planRow(s,myLoans.indexOf(s),true)).join('');
+  const more=document.getElementById('home-loans-more');
+  if(more){
+    more.hidden=n<=HOME_LOANS_FIRST;
+    more.textContent=all?W('عرض أقل','Ver menos','Show less'):W(`عرض كل القروض (${n})`,`Ver todos los préstamos (${n})`,`Show all loans (${n})`);
   }
-  document.getElementById('home-loans-list').innerHTML=myLoans.map((s,i)=>planRow(s,i,true)).join('');
 }
-// صف مختصر: التفاصيل والأزرار داخل شاشة الخطة حتى تبقى الرئيسية قصيرة
+// صف واحد للقروض والخطط: أيقونة النوع، ثم الاسم وسطر واحد، ثم القسط. الصف كله زر، بلا سهم
 function planRow(s,i,mine){
   const isAr=lang==='ar', isEs=lang==='es';
   const term=`<bdi dir="ltr">${fmtAmt(planAmount(s))}</bdi> · <bdi dir="ltr">${safeRate(s.form?.rate)}%</bdi> · <bdi>${planTermText(s.form?.period)}</bdi>`;
@@ -2336,26 +2423,19 @@ function planRow(s,i,mine){
   const after=remainderAfter(s.results.monthly);
   const thin=within&&thinRemainder(after.remaining,after.gross);
   // بلا ملف لا يوجد دخل يقاس عليه، فكل خطة كانت ستظهر «يتجاوز الحد». والملف المخفي لا تظهر أحكامه
-  const flag=(mine||!showProfile())?'':`<span class="plan-row-flag" style="color:${!within?'var(--risk)':thin?'var(--mod)':'var(--safe)'}">${!within
+  const flag=(mine||!showProfile())?'':`<span class="hr-flag plan-row-flag" style="color:${!within?'var(--risk)':thin?'var(--mod)':'var(--safe)'}">${!within
     ?(isAr?'⚠ يتجاوز الحد':isEs?'⚠ Supera el límite':'⚠ Over limit')
     :thin?(isAr?'⚠ المتبقي قليل':isEs?'⚠ Te queda poco':'⚠ Little left')
     :(isAr?'ضمن الحد':isEs?'Dentro del límite':'Within limit')}</span>`;
   const ended=mine&&isLoanEnded(s), check=mine&&loanNeedsCheck(s);
-  const last=!mine?'':ended
+  const sub=!mine?`<span class="hr-sub">${term}</span>`:ended
     ?`<span class="loan-pill">${isAr?`انتهى في ${loanLastPayment(s)} · لا يحسب`:isEs?`Terminó en ${loanLastPayment(s)} · no cuenta`:`Ended ${loanLastPayment(s)} · not counted`}</span>`
     :check?`<span class="loan-pill warn">${isAr?'مضى آخر قسط. هل انتهى؟':isEs?'Pasó la última cuota. ¿Terminó?':'Last payment has passed. Has it ended?'}</span>`
-    :`<span class="plan-row-sub">${isAr?'آخر قسط':isEs?'Última cuota':'Last payment'}: ${loanLastPayment(s)}</span>`;
-  return`<button type="button" class="plan-row${ended?' ended':''}" onclick="openSavedDetail(${i}${mine?',true':''})">
-      <span class="plan-row-icon">${ltIcon(s.loanType||s.form?.loanType,18)}</span>
-      <span class="plan-row-main">
-        <span class="plan-row-name">${escapeHtml(planTitle(s))}</span>
-        <span class="plan-row-sub">${term}</span>${last}
-      </span>
-      <span class="plan-row-end">
-        <span class="saved-mini-amt">${fmtPay(s.results.monthly)}</span>
-        ${flag}
-      </span>
-      <svg class="plan-row-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    :`<span class="hr-sub">${isAr?'آخر قسط':isEs?'Última cuota':'Last payment'}: ${loanLastPayment(s)}</span>`;
+  return`<button type="button" class="hr${ended?' ended':''}" onclick="openSavedDetail(${i}${mine?',true':''})">
+      <span class="hr-ico${mine?' mine':''}">${ltIcon(s.loanType||s.form?.loanType,19)}</span>
+      <span class="hr-main"><span class="hr-name">${escapeHtml(planTitle(s))}</span>${sub}</span>
+      <span class="hr-end"><span class="hr-amt">${fmtPay(s.results.monthly)}</span>${flag}</span>
     </button>`;
 }
 // قسط البنك هو ما يحسب في الملف المالي. والفائدة والمبلغ للرصيد المتبقي فقط، لأن قسط البنك قد يشمل التأمين
@@ -2509,7 +2589,6 @@ async function addMyLoan(){
   const v=await openLoanSheet('add');
   if(!v) return;
   myLoans.unshift(loanFromSheet(v,{manual:true,lang,time:new Date().toLocaleTimeString()}));
-  setHomeOpen('loans',true);
   persistState();
   renderHome();renderHomeSaved();
 }
@@ -2554,7 +2633,6 @@ async function takePlan(i){
   s.form={...s.form,startMonth:v.startMonth,startYear:v.startYear};
   s.startConfirmed=true;
   myLoans.unshift(s);
-  setHomeOpen('loans',true);
   persistState();
   renderHome();renderHomeSaved();
 }
@@ -2576,21 +2654,20 @@ async function confirmDeleteMyLoan(i){
 }
 function renderHomeSaved(){
   const tc=t();
+  const W=(ar,es,en)=>lang==='ar'?ar:lang==='es'?es:en;
   const listEl=document.getElementById('home-saved-list');
-  const cmpBtn=document.getElementById('home-compare-btn');
-  if(cmpBtn) cmpBtn.style.display=saved.length>=2?'block':'none';
+  const n=saved.length;
   renderHomeLoans();
+  const title=document.getElementById('home-saved-title');
+  if(title) title.textContent=W('خططي المحفوظة','Planes guardados','Saved plans');
+  const count=document.getElementById('home-saved-count');
+  if(count){count.textContent=!n?'':n>MAX_SAVED_PLANS?String(n):`${n} ${W('من','de','of')} ${MAX_SAVED_PLANS}`;count.hidden=!n;}
   const planSub=document.getElementById('home-saved-sub');
-  if(planSub) planSub.textContent=lang==='ar'?'للمقارنة فقط، ليست قروضا حقيقية'
-    :lang==='es'?'Solo para comparar; no son préstamos reales'
-    :'For comparing only; these are not real loans';
-  // بلا خطط: سطر واحد يقول ما يفعله المستخدم، والقسم مغلق
-  if(planSub&&!saved.length) planSub.textContent=lang==='ar'?'احسب قرضا واحفظه كخطة لتقارن بين العروض'
-    :lang==='es'?'Calcula un préstamo y guárdalo para comparar ofertas'
-    :'Calculate a loan and save it to compare offers';
-  applyHomeOpen();
-  if(!saved.length){
-    listEl.innerHTML='';
+  if(planSub) planSub.textContent=W('للمقارنة فقط، ليست قروضا حقيقية','Solo para comparar; no son préstamos reales','For comparing only; these are not real loans');
+  const cmpBtn=document.getElementById('home-compare-btn');
+  if(cmpBtn){cmpBtn.innerHTML=hsSvg('compare')+tc.compareBtnHome;cmpBtn.style.display=n>=2?'':'none';}
+  if(!n){
+    listEl.innerHTML=`<div class="hr-empty"><span class="hr-ico">${hsSvg('bookmark',18,2)}</span><span>${W('احسب قرضا واحفظه كخطة','Calcula un préstamo y guárdalo como plan','Calculate a loan and save it as a plan')}</span></div>`;
     return;
   }
   listEl.innerHTML=saved.map((s,i)=>planRow(s,i,false)).join('');
@@ -3015,7 +3092,7 @@ function renderResults(){
     // PDF ميزة مدفوعة قادمة — يخفى الزر للمستخدم المجاني، ويظهر تلقائيا عند تفعيل Premium
     pdfBtn.style.display = isPremium ? 'block' : 'none';
   }
-  document.getElementById('lbl-breakdown').textContent=tc.breakdown;
+  document.getElementById('lbl-breakdown').textContent=lang==='ar'?'تكلفة القرض':lang==='es'?'Costo del préstamo':'Loan cost';
   const ldEl=document.getElementById('lbl-income-dist');
   if(ldEl) ldEl.textContent=lang==='ar'?'توزيع دخلك الشهري':lang==='es'?'Distribución mensual':'Monthly Income Split';
   const _ls=document.getElementById('lbl-sim');if(_ls)_ls.textContent=tc.scenarioSim;
@@ -3067,162 +3144,156 @@ function applyProfileFold(){
   if(dbtn) dbtn.setAttribute('aria-expanded',open&&_calcDetailsOpen?'true':'false');
   const inc=document.getElementById('income-dist-card');
   if(inc) inc.style.display=open?'':'none';
-  // بلا بطاقة الدخل تبقى الدائرة وحدها في الرسوم، فتكبر لتملأ البطاقة
-  const dw=document.querySelector('#chart-pie-html .donut-wrap');
-  if(dw) dw.classList.toggle('big',!open);
 }
 function toggleProfileFold(){setLoanOnly(!loanOnly);applyProfileFold();renderHome();renderProfileSwitches();}
 function toggleCalcDetails(){_calcDetailsOpen=!_calcDetailsOpen;applyProfileFold();}
 
 // ── CHARTS (Pure HTML/SVG — no external libs) ─────────────────────────────────
-function drawCharts(){
-  const r=results,tc=t();
-  const interest=r.interest||0;
-  const principal=((r.total||0)-interest)||+form.amount||0;
-  const total=principal+interest||1;
-  const isLight=(currentTheme==='light'||currentTheme==='emerald');
-  // استخدم متغيرات الثيم مباشرة (تتكيف مع الأسود/الأخضر/الفاتح تلقائيا)
-  const txtMain='var(--txt)';
-  const txtSub='var(--txt3)';
-  const isAr=lang==='ar', isEs=lang==='es';
-
-  // ── DONUT: أصل القرض vs الفوائد ───────────────────────────────────────────
-  const pct=principal/total;
-  const R=54,cx=64,cy=64,circ=2*Math.PI*R;
-  const dash1=circ*pct,dash2=circ*(1-pct);
-  document.getElementById('chart-pie-html').innerHTML=`
-    <div class="donut-wrap${showProfile()?'':' big'}">
-      <svg class="donut-svg" width="128" height="128" viewBox="0 0 128 128">
-        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${isLight?'#e2e8f0':'#1e3a5f'}" stroke-width="18"/>
-        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#ec4899" stroke-width="18"
-          stroke-dasharray="${circ}" stroke-dashoffset="0" stroke-linecap="round"
-          transform="rotate(-90 ${cx} ${cy})"/>
-        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#6366f1" stroke-width="18"
-          stroke-dasharray="${dash1} ${dash2}" stroke-dashoffset="0" stroke-linecap="round"
-          transform="rotate(-90 ${cx} ${cy})"/>
-        <text x="${cx}" y="${cy-6}" text-anchor="middle" fill="${txtMain}" font-size="12" font-weight="800">${(pct*100).toFixed(1)}%</text>
-        <text x="${cx}" y="${cy+10}" text-anchor="middle" fill="${txtSub}" font-size="10" font-weight="600">${tc.principal}</text>
-      </svg>
-      <div class="donut-legend">
-        <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#6366f1"></div><div><div>${tc.principal}</div><div class="donut-legend-val">${fmtAmt(principal)}</div></div></div>
-        <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#ec4899"></div><div><div>${tc.interest}</div><div class="donut-legend-val">${fmtAmt(interest)}</div></div></div>
-        <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#475569"></div><div><div>${isAr?'الإجمالي':lang==='es'?'Total':'Total'}</div><div class="donut-legend-val">${fmtAmt(total)}</div></div></div>
-      </div>
-    </div>`;
-
-  // ── بطاقة توزيع الدخل الشهري (4 أجزاء) ───────────────────────────────────
-  // نستخدم الدخل الحالي من profile (نفس ما تستخدمه الصفحة الرئيسية)
-  const gross = Math.max(1,(+profile.salary||0)+(+profile.income||0));
-  // قيم دقيقة (لا تقريب هنا) لتطابق التقرير والرئيسية بالضبط؛ التقريب عند العرض فقط عبر fmtAmt
-  const expAmt = (r.expenses||0)+(r.variable||0);
-  const loanAmt = r.monthly||0;
-  // الأقساط التي يدفعها المستخدم فعلا
-  const otherLoansAmt = r.existing||0;
-  // قد يكون سالبا = عجز شهري (لا نقصه إلى صفر — نطابق التقرير والرئيسية)
-  const remAmt = gross - expAmt - loanAmt - otherLoansAmt;
-  const idIsDeficit = remAmt < 0;
-
-  // نسب دقيقة (عشري واحد) للبطاقات
-  const expPctExact   = gross>0?parseFloat(((expAmt/gross)*100).toFixed(2)):0;
-  const loanPctExact  = gross>0?parseFloat(((loanAmt/gross)*100).toFixed(2)):0;
-  const otherPctExact = gross>0?parseFloat(((otherLoansAmt/gross)*100).toFixed(2)):0;
-  const remPctExact   = gross>0?parseFloat(((remAmt/gross)*100).toFixed(2)):0; // قد تكون سالبة
-  const spendPctExact = expPctExact + loanPctExact + otherPctExact;
-  // عرض أجزاء الشريط: عند التجاوز (>100%) نقيس الأجزاء لتملأ الشريط دون أن تفيض،
-  // ونحذف الجزء الأخضر (لا يوجد متبق). النسب داخل الأجزاء تبقى الحقيقية.
-  const barScale = spendPctExact > 100 ? 100/spendPctExact : 1;
-  const expW   = expPctExact*barScale;
-  const loanW  = loanPctExact*barScale;
-  const otherW = otherPctExact*barScale;
-  const remW   = spendPctExact >= 100 ? 0 : (100 - spendPctExact);
-  // النسب المعروضة كنص (أرقام صحيحة حقيقية غير مقيسة)
-  const expPct   = Math.round(expPctExact);
-  const loanPct  = Math.round(loanPctExact);
-  const otherPct = Math.round(otherPctExact);
-  const remPct   = Math.round(remPctExact);
-
-  const segStyle=(w,grad,minW=0)=>
-    `width:${Math.max(w,minW)}%;background:${grad};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;position:relative;overflow:hidden`;
-
-  // القيمة الرقمية بيضاء/داكنة محايدة (احترافية)؛ النقطة الملونة + النسبة الملونة تكفيان للتمييز
-  const miniCard=(dot,lbl,val,pct,bg,border,valColor)=>`
-    <div style="background:${bg};border-radius:12px;padding:11px 12px;border:1px solid ${border}">
-      <div style="width:8px;height:8px;border-radius:50%;background:${dot};margin-bottom:5px"></div>
-      <div style="font-size:12px;color:${txtSub};font-weight:600;margin-bottom:3px">${lbl}</div>
-      <div style="font-size:16px;font-weight:900;color:${txtMain}">${fmtAmt(val)}</div>
-      <div style="font-size:12px;font-weight:700;color:${dot};opacity:.85;margin-top:2px"><bdi dir="ltr">${pct}%</bdi> ${isAr?'من دخلك':lang==='es'?'de ingresos':'of income'}</div>
-    </div>`;
-
-  const hasOther = otherLoansAmt > 0;
-
-  document.getElementById('chart-income-dist').innerHTML=`
-    <div>
-      <!-- إجمالي + يتبقى -->
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-        <div>
-          <div style="font-size:12px;color:${txtSub};font-weight:600;margin-bottom:2px">${isAr?'إجمالي الدخل':isEs?'Ingreso total':'Total Income'}</div>
-          <div style="font-size:20px;font-weight:900;color:${txtMain}">${fmtAmt(gross)}</div>
-        </div>
-        <div style="text-align:end">
-          <div style="font-size:12px;color:${txtSub};font-weight:600;margin-bottom:2px">${idIsDeficit?(isAr?'عجز شهري':isEs?'Déficit':'Deficit'):(isAr?'يتبقى لك':isEs?'Te queda':'Remaining')}</div>
-          <div style="font-size:20px;font-weight:900;color:${idIsDeficit?'var(--risk)':'var(--txt)'}">${fmtAmt(Math.abs(remAmt))}</div>
-        </div>
-      </div>
-      <!-- الشريط الرئيسي (النسب داخل الأجزاء حقيقية؛ العرض مقيس عند التجاوز) -->
-      <div style="height:46px;border-radius:13px;overflow:hidden;display:flex;gap:2px;margin-bottom:${idIsDeficit?'8px':'14px'};box-shadow:0 0 0 1px ${isLight?'#d1d5db':'#1e293b'}">
-        <div style="${segStyle(expW,'linear-gradient(135deg,#f59e0b,#fbbf24)',6)}">
-          <div style="position:absolute;top:0;left:0;right:0;height:50%;background:rgba(255,255,255,.15)"></div>
-          <span style="position:relative;z-index:1">${expPct>8?expPct+'%':''}</span>
-        </div>
-        <div style="${segStyle(loanW,'linear-gradient(135deg,var(--risk),var(--risk))',6)}">
-          <div style="position:absolute;top:0;left:0;right:0;height:50%;background:rgba(255,255,255,.15)"></div>
-          <span style="position:relative;z-index:1">${loanPct>8?loanPct+'%':''}</span>
-        </div>
-        ${hasOther?`<div style="${segStyle(otherW,'linear-gradient(135deg,#6366f1,#818cf8)',4)}">
-          <div style="position:absolute;top:0;left:0;right:0;height:50%;background:rgba(255,255,255,.15)"></div>
-          <span style="position:relative;z-index:1">${otherPct>6?otherPct+'%':''}</span>
-        </div>`:''}
-        ${idIsDeficit?'':`<div style="${segStyle(remW,'linear-gradient(135deg,var(--safe),var(--safe))',6)}">
-          <div style="position:absolute;top:0;left:0;right:0;height:50%;background:rgba(255,255,255,.15)"></div>
-          <span style="position:relative;z-index:1">${remPct>5?remPct+'%':''}</span>
-        </div>`}
-      </div>
-      ${idIsDeficit?`<div style="margin-bottom:14px;padding:7px 11px;background:color-mix(in srgb,var(--risk) 12%,transparent);border:1px solid color-mix(in srgb,var(--risk) 35%,transparent);border-radius:9px;font-size:12px;font-weight:700;color:var(--risk);text-align:center">${isAr?'التزاماتك تتجاوز دخلك بـ':isEs?'Tus obligaciones superan tu ingreso en':'Your commitments exceed your income by'} <bdi dir="ltr">${Math.round(spendPctExact-100)}%</bdi></div>`:''}
-      <!-- البطاقات -->
-      <div style="display:grid;grid-template-columns:${hasOther?'1fr 1fr':'1fr 1fr'};gap:9px">
-        ${miniCard('#f59e0b',
-          isAr?'المصروفات':isEs?'Gastos':'Expenses',
-          expAmt,expPctExact,
-          isLight?'#fffbeb':'var(--bg3)',
-          isLight?'#fde68a40':'var(--brd)','#f59e0b')}
-        ${miniCard('var(--risk)',
-          isAr?'قسط هذا القرض':isEs?'Esta cuota':'This Loan',
-          loanAmt,loanPctExact,
-          isLight?'#fef2f2':'var(--bg3)',
-          isLight?'#fecaca40':'var(--brd)','var(--risk)')}
-        ${hasOther?miniCard('#818cf8',
-          isAr?'أقساط أخرى قائمة':isEs?'Otras cuotas':'Other Loans',
-          otherLoansAmt,otherPctExact,
-          isLight?'#eef2ff':'var(--bg3)',
-          isLight?'#c7d2fe40':'var(--brd)','#818cf8'):''}
-        ${miniCard(idIsDeficit?'var(--risk)':'var(--safe)',
-          idIsDeficit?(isAr?'عجز شهري':isEs?'Déficit':'Deficit'):(isAr?'يتبقى لك شهريا':isEs?'Te queda':'Remaining'),
-          Math.abs(remAmt),remPctExact,
-          idIsDeficit?(isLight?'#fef2f2':'var(--bg3)'):(isLight?'#ecfdf5':'var(--bg3)'),
-          idIsDeficit?(isLight?'#fecaca40':'var(--brd)'):(isLight?'#a7f3d040':'var(--brd)'),idIsDeficit?'var(--risk)':'var(--safe)')}
-      </div>
-      <!-- ملاحظة: المتبقي يطابق رقم التقرير -->
-      <div style="margin-top:11px;padding:9px 12px;background:var(--bg3);border-radius:10px;border:1px solid var(--brd);font-size:12px;color:${txtSub};line-height:1.6;display:flex;gap:7px;align-items:flex-start">
-        <span></span>
-        <span>${isAr
-          ?'المتبقي يحسب بعد <strong style="color:'+txtMain+'">جميع</strong> الأقساط والمصروفات — يطابق رقم التقرير'
-          :isEs
-          ?'El restante considera <strong style="color:'+txtMain+'">todas</strong> las cuotas y gastos'
-          :'Remaining accounts for <strong style="color:'+txtMain+'">all</strong> loans & expenses — matches report'}</span>
-      </div>
-    </div>`;
+// جدول القرض نفسه الذي يرسمه تبويب الجدول، فتطابق أرقام الرسوم الجدول حتى آخر خانة
+function loanRows(amount,annualRate,months){
+  const r=annualRate/12,{monthly}=calcLoan(amount,annualRate,months);
+  let b=amount;const rows=[];
+  for(let i=1;i<=months;i++){const it=b*r,pr=monthly-it;b=Math.max(0,b-pr);rows.push({i,pay:monthly,pr,it,b});}
+  return {P:amount,n:months,pay:monthly,rows};
 }
+// عمود لكل شهر حتى 18 شهرا، ولكل 3 أشهر حتى 72، ولكل سنة بعدها
+function chartBuckets(d){
+  const k=d.n<=18?1:d.n<=72?3:12,out=[];
+  for(let i=0;i<d.n;i+=k){const sl=d.rows.slice(i,i+k);out.push({pr:sl.reduce((a,r)=>a+r.pr,0),it:sl.reduce((a,r)=>a+r.it,0),from:i+1,to:Math.min(d.n,i+k)});}
+  return {k,out};
+}
+function halfMonth(d){const h=d.rows.find(r=>r.b<=d.P/2);return h?h.i:d.n;}
+// مدة بالسنوات والأشهر بصيغة صحيحة في كل لغة
+function durWords(mo){
+  const y=Math.floor(mo/12),m=mo%12;
+  if(lang==='ar'){
+    const Y=y===0?'':y===1?'سنة':y===2?'سنتين':y<=10?y+' سنوات':y+' سنة';
+    const M=m===0?'':m===1?'شهر':m===2?'شهرين':m<=10?m+' أشهر':m+' شهرا';
+    return Y&&M?Y+' و'+M:Y||M;
+  }
+  if(lang==='es'){const Y=y?`${y} ${y===1?'año':'años'}`:'',M=m?`${m} ${m===1?'mes':'meses'}`:'';return Y&&M?Y+' y '+M:Y||M;}
+  const Y=y?`${y} ${y===1?'year':'years'}`:'',M=m?`${m} ${m===1?'month':'months'}`:'';return Y&&M?Y+' and '+M:Y||M;
+}
+const CH_P='#6366f1',CH_I='#ec4899',CW=320,CHH=150,XL=44,XR=CW-8,YT=10,YB=CHH-22;
+function chNum(v){return Math.round(v).toLocaleString('en-US');}
+function niceMax(v){if(!(v>0)) return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));return Math.ceil(v/p*2)/2*p;}
+function yearTicks(d,X){
+  const yrs=d.n/12,step=yrs<=6?1:yrs<=15?2:5;let t='';
+  for(let y=0;y<=yrs+1e-9;y+=step) t+=`<text x="${X(y*12).toFixed(1)}" y="${CHH-5}" text-anchor="middle">${y}</text>`;
+  return t+`<text x="${XL-12}" y="${CHH-5}" text-anchor="end">${lang==='ar'?'السنة':lang==='es'?'Año':'Year'}</text>`;
+}
+function balanceSvg(d){
+  const n=d.n,P=d.P||1,X=mo=>XL+(mo/n)*(XR-XL),Y=b=>YT+(1-b/P)*(YB-YT);
+  const line=[[X(0),Y(P)]].concat(d.rows.map(r=>[X(r.i),Y(r.b)])).map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+  const grid=[[P,chNum(P)],[P/2,chNum(P/2)],[0,'0']].map(([v,l])=>`<line x1="${XL}" x2="${XR}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--brd)" stroke-width="1"/><text x="${XL-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${l}</text>`).join('');
+  const hm=halfMonth(d),hx=X(hm),hy=Y(d.rows[hm-1].b);
+  const lbl=lang==='ar'?'النصف':lang==='es'?'Mitad':'Half';
+  const aria=lang==='ar'?'الرصيد المتبقي مع الوقت':lang==='es'?'Saldo pendiente con el tiempo':'Remaining balance over time';
+  return `<div class="ch" data-chart="bal" dir="ltr"><svg viewBox="0 0 ${CW} ${CHH}" role="img" aria-label="${aria}">${grid}${yearTicks(d,X)}
+    <path d="${line}L${X(n)} ${YB}L${X(0)} ${YB}Z" fill="${CH_P}" opacity=".12"/><path d="${line}" fill="none" stroke="${CH_P}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="5" fill="${CH_P}" stroke="var(--bg2)" stroke-width="2"/><text x="${(hx+9).toFixed(1)}" y="${(hy-7).toFixed(1)}" text-anchor="start" style="fill:var(--txt2);font-weight:700">${lbl}</text>
+    <line class="xh" y1="${YT}" y2="${YB}" stroke="var(--txt3)" stroke-width="1" style="display:none"/><circle class="xd" r="5" fill="${CH_P}" stroke="var(--bg2)" stroke-width="2" style="display:none"/>
+    <rect x="${XL}" y="0" width="${XR-XL}" height="${CHH}" fill="transparent"/></svg><div class="ch-tip" dir="${lang==='ar'?'rtl':'ltr'}"></div></div>`;
+}
+function stackSvg(d){
+  const B=chartBuckets(d),g=B.out.length,slot=(XR-XL)/g,bw=Math.min(18,Math.max(3,slot*0.6));
+  const top=niceMax(Math.max(...B.out.map(b=>b.pr+b.it))),Hh=v=>(v/top)*(YB-YT);
+  const grid=[[top,chNum(top)],[top/2,chNum(top/2)],[0,'0']].map(([v,l])=>`<line x1="${XL}" x2="${XR}" y1="${(YB-Hh(v)).toFixed(1)}" y2="${(YB-Hh(v)).toFixed(1)}" stroke="var(--brd)" stroke-width="1"/><text x="${XL-6}" y="${(YB-Hh(v)+4).toFixed(1)}" text-anchor="end">${l}</text>`).join('');
+  let cols='';
+  B.out.forEach((b,i)=>{
+    const cx=XL+(i+0.5)*slot,x=cx-bw/2,hp=Hh(b.pr),hi=Math.max(0,Hh(b.it)),r=Math.min(4,bw/2);
+    cols+=`<rect x="${x.toFixed(1)}" y="${(YB-hp).toFixed(1)}" width="${bw.toFixed(1)}" height="${hp.toFixed(1)}" fill="${CH_P}"${hi>3?'':` rx="${r.toFixed(1)}"`}/>`;
+    if(hi>3){const yb=YB-hp-2,yt=yb-hi;cols+=`<path d="M${x.toFixed(1)} ${yb.toFixed(1)}V${(yt+r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${-r}h${(bw-2*r).toFixed(1)}a${r} ${r} 0 0 1 ${r} ${r}V${yb.toFixed(1)}Z" fill="${CH_I}"/>`;}
+    cols+=`<rect class="hit" x="${(cx-slot/2).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${YB}" fill="transparent"/>`;
+  });
+  const X=mo=>XL+(mo/d.n)*(XR-XL);
+  const aria=lang==='ar'?'الأصل والفائدة مع الوقت':lang==='es'?'Capital e intereses con el tiempo':'Principal and interest over time';
+  return {B,html:`<div class="ch" data-chart="stack" dir="ltr"><svg viewBox="0 0 ${CW} ${CHH}" role="img" aria-label="${aria}">${grid}${cols}${yearTicks(d,X)}</svg><div class="ch-tip" dir="${lang==='ar'?'rtl':'ltr'}"></div></div>`};
+}
+function segBar(parts,aria){
+  // كل جزء: [نسبة العرض, لون, النص داخله إن اتسع]
+  return `<div class="seg" role="img" aria-label="${aria}">${parts.filter(q=>q[0]>0).map(([w,c,t],k,a)=>`<i style="${k===a.length-1?'flex:1':`width:${Math.round(w*100)/100}%`};background:${c}">${w>=14&&t?`<bdi dir="ltr">${t}</bdi>`:''}</i>`).join('')}</div>`;
+}
+function bLine(dot,label,val,extra=''){return `<div class="b-line"><span>${dot?`<i class="b-dot" style="background:${dot}"></i>`:''}${label}${extra}</span><b><bdi dir="ltr">${val}</bdi></b></div>`;}
+function drawCharts(){
+  const r=results;if(!r) return;
+  const W=(ar,es,en)=>lang==='ar'?ar:lang==='es'?es:en;
+  const months=+form.period||36, amount=+form.amount||0;
+  const d=loanRows(amount,r.rate,months);
+  const interest=d.pay*d.n-amount, total=amount+interest;
+  const pp=total>0?amount/total*100:100, ip=100-pp;
 
+  // 1) تكلفة القرض: شريط مقسوم بدل الدائرة، ثم الأصل والفائدة والإجمالي مثل الإيصال
+  document.getElementById('chart-pie-html').innerHTML=
+    segBar([[pp,CH_P,fmtPct(pp)],[ip,CH_I,fmtPct(ip)]],`${W('الأصل','Capital','Principal')} ${fmtPct(pp)}, ${W('الفائدة','Intereses','Interest')} ${fmtPct(ip)}`)+
+    `<div class="b-lines seg-lines">${bLine(CH_P,W('الأصل','Capital','Principal'),fmtAmt(amount))}${bLine(CH_I,W('الفائدة','Intereses','Interest'),fmtAmt(interest),` <small class="b-share"><bdi dir="ltr">${fmtPct(ip)}</bdi></small>`)}
+    <div class="b-line total"><span>${W('الإجمالي','Total','Total')}</span><b><bdi dir="ltr">${fmtAmt(total)}</bdi></b></div></div>`;
+
+  // 2) الرصيد المتبقي، ومتى تسدد نصفه
+  document.getElementById('lbl-balance').textContent=W('الرصيد المتبقي','Saldo pendiente','Remaining balance');
+  document.getElementById('sub-balance').textContent=W('ما يبقى عليك من القرض مع مرور السنوات','Lo que aún debes con el paso de los años','What you still owe as the years pass');
+  const hm=halfMonth(d);
+  document.getElementById('chart-balance').innerHTML=(amount>0?balanceSvg(d):'')+
+    `<p class="ch-note">${W(`تسدد نصف المبلغ بعد <b>${durWords(hm)}</b> من أصل ${durWords(months)}.`,`Pagas la mitad del monto tras <b>${durWords(hm)}</b> de ${durWords(months)}.`,`You repay half the amount after <b>${durWords(hm)}</b> of ${durWords(months)}.`)}</p>`;
+
+  // 3) أين يذهب قسطك: الأصل والفائدة في كل فترة
+  const st=stackSvg(d), B=st.B, first=B.out[0], last=B.out[B.out.length-1];
+  const unit=B.k===1?W('شهر','1 mes','1 month'):B.k===3?W('3 أشهر','3 meses','3 months'):W('سنة','1 año','1 year');
+  document.getElementById('lbl-stack').textContent=W('أين يذهب قسطك؟','A dónde va tu cuota','Where your payment goes');
+  document.getElementById('sub-stack').textContent=W(`كل عمود = ${unit} من الأقساط`,`Cada columna = ${unit} de cuotas`,`Each column = ${unit} of payments`);
+  const fN=B.k===12?W('السنة الأولى','el primer año','the first year'):B.k===3?W('أول 3 أشهر','los primeros 3 meses','the first 3 months'):W('الشهر الأول','el primer mes','the first month');
+  const lN=B.k===12?W('الأخيرة','el último','the last'):B.k===3?W('آخر 3 أشهر','los últimos 3 meses','the last 3 months'):W('الشهر الأخير','el último mes','the last month');
+  const note=interest>0.005
+    ?W(`الفائدة تنقص مع الوقت: <b><bdi dir="ltr">${fmtAmt(first.it)}</bdi></b> في ${fN}، و<b><bdi dir="ltr">${fmtAmt(last.it)}</bdi></b> في ${lN}.`,
+       `Los intereses bajan con el tiempo: <b><bdi dir="ltr">${fmtAmt(first.it)}</bdi></b> en ${fN}, <b><bdi dir="ltr">${fmtAmt(last.it)}</bdi></b> en ${lN}.`,
+       `Interest falls over time: <b><bdi dir="ltr">${fmtAmt(first.it)}</bdi></b> in ${fN}, <b><bdi dir="ltr">${fmtAmt(last.it)}</bdi></b> in ${lN}.`)
+    :W('لا فوائد على هذا القرض: كل القسط يذهب إلى الأصل.','Este préstamo no tiene intereses: toda la cuota va al capital.','This loan has no interest: every payment goes to the principal.');
+  document.getElementById('chart-stack').innerHTML=(amount>0?st.html:'')+
+    `<div class="ch-key"><span><i style="background:${CH_P}"></i>${W('أصل','Capital','Principal')}</span><span><i style="background:${CH_I}"></i>${W('فائدة','Intereses','Interest')}</span></div><p class="ch-note">${note}</p>`;
+
+  // 4) توزيع دخلك الشهري (مع الملف الظاهر فقط): نفس الشريط والسطور
+  const gross=(+profile.salary||0)+(+profile.income||0);
+  const expAmt=(r.expenses||0)+(r.variable||0), loanAmt=r.monthly||0, otherAmt=r.existing||0;
+  const remAmt=gross-expAmt-loanAmt-otherAmt, deficit=remAmt<0;
+  const pct=v=>gross>0?v/gross*100:0;
+  const spend=pct(expAmt)+pct(loanAmt)+pct(otherAmt), sc=spend>100?100/spend:1;
+  const C_EXP='#b45309',C_PAY='#be123c',C_OTH='#6d28d9',C_REM='#15803d';
+  const parts=[[pct(expAmt)*sc,C_EXP,fmtPct(pct(expAmt))],[pct(loanAmt)*sc,C_PAY,fmtPct(pct(loanAmt))]];
+  if(otherAmt>0) parts.push([pct(otherAmt)*sc,C_OTH,fmtPct(pct(otherAmt))]);
+  if(!deficit) parts.push([Math.max(0,100-spend),C_REM,fmtPct(pct(remAmt))]);
+  const inc=document.getElementById('chart-income-dist');
+  if(inc) inc.innerHTML=segBar(parts,W('توزيع دخلك الشهري','Distribución de tus ingresos','Monthly income split'))+
+    `<div class="b-lines seg-lines">${bLine(C_EXP,W('المصروفات','Gastos','Expenses'),fmtAmt(expAmt))}${bLine(C_PAY,W('قسط هذا القرض','Esta cuota','This payment'),fmtPay(loanAmt))}
+    ${otherAmt>0?bLine(C_OTH,W('أقساط أخرى قائمة','Otras cuotas','Other payments'),fmtAmt(otherAmt)):''}
+    ${deficit?bLine('var(--risk)',W('عجز شهري','Déficit mensual','Monthly deficit'),fmtAmt(-remAmt)):bLine(C_REM,W('يتبقى لك','Te queda','What is left'),fmtAmt(remAmt))}
+    <div class="b-line total"><span>${W('إجمالي الدخل','Ingreso total','Total income')}</span><b><bdi dir="ltr">${fmtAmt(gross)}</bdi></b></div></div>
+    ${deficit?`<div class="ch-warn">${W('التزاماتك تتجاوز دخلك بـ','Tus obligaciones superan tu ingreso en','Your commitments exceed your income by')} <bdi dir="ltr">${fmtPct(spend-100)}</bdi></div>`:''}`;
+  wireCharts(d);
+}
+// لمس الرسم: خط وقيمة على الرصيد، وعمود مضاء مع قيمته على الأعمدة. كل قيمة موجودة أيضا في الجدول
+function wireCharts(d){
+  document.querySelectorAll('#tc-charts .ch').forEach(box=>{
+    const svg=box.querySelector('svg'),tip=box.querySelector('.ch-tip'),kind=box.dataset.chart;
+    if(!svg||!tip) return;
+    const show=(html,xSvg)=>{tip.innerHTML=html;tip.style.display='block';const r=svg.getBoundingClientRect(),px=xSvg/CW*r.width,tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(r.width-tw,px-tw/2))+'px';};
+    const hide=()=>{tip.style.display='none';box.querySelectorAll('.xh,.xd').forEach(e=>e.style.display='none');box.querySelectorAll('.hit').forEach(e=>e.setAttribute('fill','transparent'));};
+    const move=ev=>{
+      const r=svg.getBoundingClientRect(),xs=(ev.clientX-r.left)/r.width*CW;
+      if(kind==='bal'){
+        const mo=Math.max(0,Math.min(d.n,Math.round((xs-XL)/(XR-XL)*d.n))),b=mo?d.rows[mo-1].b:d.P,X=XL+(mo/d.n)*(XR-XL),Y=YT+(1-b/(d.P||1))*(YB-YT);
+        const xh=box.querySelector('.xh'),xd=box.querySelector('.xd');
+        xh.setAttribute('x1',X);xh.setAttribute('x2',X);xh.style.display='';xd.setAttribute('cx',X);xd.setAttribute('cy',Y);xd.style.display='';
+        show(`<bdi dir="ltr">${fmtAmt(b)}</bdi> · ${mo?(lang==='ar'?'بعد ':lang==='es'?'tras ':'after ')+durWords(mo):(lang==='ar'?'البداية':lang==='es'?'inicio':'start')}`,X);
+      }else{
+        const B=chartBuckets(d),g=B.out.length,slot=(XR-XL)/g,i=Math.max(0,Math.min(g-1,Math.floor((xs-XL)/slot))),b=B.out[i];
+        box.querySelectorAll('.hit').forEach((e,j)=>e.setAttribute('fill',j===i?'color-mix(in srgb,var(--txt) 7%,transparent)':'transparent'));
+        const per=lang==='ar'?(B.k===12?'السنة '+(i+1):B.k===1?'الشهر '+b.from:'الأشهر '+b.from+' إلى '+b.to):lang==='es'?(B.k===12?'Año '+(i+1):B.k===1?'Mes '+b.from:'Meses '+b.from+' a '+b.to):(B.k===12?'Year '+(i+1):B.k===1?'Month '+b.from:'Months '+b.from+' to '+b.to);
+        show(`${per}: ${lang==='ar'?'أصل':lang==='es'?'capital':'principal'} <bdi dir="ltr">${fmtAmt(b.pr)}</bdi> · ${lang==='ar'?'فائدة':lang==='es'?'intereses':'interest'} <bdi dir="ltr">${fmtAmt(b.it)}</bdi>`,XL+(i+0.5)*slot);
+      }
+    };
+    svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',hide);svg.addEventListener('pointercancel',hide);
+  });
+}
 
 // ── TABS ──────────────────────────────────────────────────────────────────────
 function switchTab(id,btn){
@@ -3430,6 +3501,25 @@ function initRestructure(){
 }
 
 // ── AMORTIZATION SCHEDULE TABLE ───────────────────────────────────────────────
+// فوائد سنة في الجدول: من الشهر from إلى نهاية سنته، بنفس طريقة حساب الصفوف
+function yearInterest(amount,rate,monthly,from,months){
+  let b=amount,sum=0;
+  const to=Math.min(months,from+11);
+  for(let i=1;i<=to;i++){const ip=b*rate;b=Math.max(0,b-(monthly-ip));if(i>=from) sum+=ip;}
+  return sum;
+}
+// الجدول يمتد إلى أسفل الشاشة على أي هاتف: صندوق الصفوف ينتهي فوق الأسفل بـ 14px (والمساحة الآمنة)
+function fitScheduleRows(){
+  const tab=document.getElementById('tc-schedule'),rows=document.getElementById('sched-rows');
+  if(!tab||!rows||!tab.classList.contains('active')) return;
+  const scr=document.getElementById('results-screen');
+  if(scr) scr.scrollTop=0;
+  const gap=parseFloat(getComputedStyle(tab).paddingBottom)||14;
+  const h=Math.floor(window.innerHeight-rows.getBoundingClientRect().top-gap);
+  rows.style.maxHeight=Math.max(240,h)+'px';
+}
+window.addEventListener('resize',function(){try{fitScheduleRows();}catch(e){}});
+window.addEventListener('orientationchange',function(){setTimeout(function(){try{fitScheduleRows();}catch(e){}},250);});
 function renderSchedule(){
   const tc=t(),r=results;if(!r)return;
   const amount=+form.amount||0;
@@ -3440,13 +3530,14 @@ function renderSchedule(){
 
   // labels
   const lbl=document.getElementById('lbl-schedule');
-  if(lbl)lbl.textContent=isAr?'جدول الأقساط التفصيلي':isEs?'TABLA DE AMORTIZACIÓN':'AMORTIZATION SCHEDULE';
-  document.getElementById('sh-install').textContent=isAr?'القسط':isEs?'Cuota':'Install.';
+  if(lbl)lbl.textContent=isAr?'جدول الأقساط':isEs?'Tabla de cuotas':'Payment schedule';
+  document.getElementById('sh-install').textContent=isAr?'القسط':isEs?'Cuota':'Payment';
   document.getElementById('sh-principal').textContent=isAr?'الأصل':isEs?'Capital':'Principal';
   document.getElementById('sh-interest').textContent=isAr?'الفائدة':isEs?'Interés':'Interest';
   document.getElementById('sh-balance').textContent=isAr?'الرصيد':isEs?'Saldo':'Balance';
   const sumEl=document.getElementById('sched-summary');
-  if(sumEl)sumEl.textContent=`${months} ${tc.months} · ${fmtPay(monthly)}/${isAr?'شهر':isEs?'mes':'mo'}`;
+  const monthsTxt=isAr?(months===1?'شهر واحد':months===2?'شهران':months<=10?`${months} أشهر`:`${months} شهرا`):isEs?`${months} ${months===1?'mes':'meses'}`:`${months} ${months===1?'month':'months'}`;
+  if(sumEl)sumEl.innerHTML=`${monthsTxt} · <bdi dir="ltr">${fmtPay(monthly)}</bdi> ${isAr?'شهريا':isEs?'al mes':'a month'}`;
 
   // ── حساب الشهر الحالي في القرض ──────────────────────────────────────────
   const startM=form.startMonth??new Date().getMonth();
@@ -3462,12 +3553,12 @@ function renderSchedule(){
     st.textContent=`
       .sched-row.past{opacity:.95}
       .sched-row.sched-current{
-        background:linear-gradient(90deg,color-mix(in srgb,var(--safe) 16%,transparent),color-mix(in srgb,var(--safe) 4%,transparent))!important;
-        border-inline-end:4px solid var(--safe);
-        box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--safe) 20%,transparent);
+        background:color-mix(in srgb,var(--safe) 11%,transparent)!important;
+        box-shadow:inset 3px 0 0 var(--safe);
         opacity:1!important;
       }
-      .sched-row.sched-current .sched-cell{color:var(--safe)!important;font-weight:700!important}
+      [dir="rtl"] .sched-row.sched-current{box-shadow:inset -3px 0 0 var(--safe)}
+      .sched-row.sched-current .sched-cell{font-weight:700!important}
       .sched-current-tooltip{
         display:none;position:absolute;
         top:calc(100% + 4px);inset-inline-end:8px;
@@ -3508,14 +3599,13 @@ function renderSchedule(){
     const d=new Date(startY,startM+idx,1);
     const dateStr=d.toLocaleDateString(isAr?'ar-u-ca-gregory':isEs?'es-ES':'en-US',{year:'numeric',month:'short'});
 
-    // فاصل سنوي
+    // شريط السنة يلتصق بأعلى الجدول أثناء التمرير، وفي طرفه فوائد تلك السنة
     if((i-1)%12===0){
       const yr=Math.ceil(i/12);
-      html+=`<div class="sched-row"><div class="sched-year" style="grid-column:1/-1">${isAr?'السنة':isEs?'Año':'Year'} ${yr}</div></div>`;
+      html+=`<div class="sched-year"><b>${isAr?'السنة':isEs?'Año':'Year'} ${yr}</b><span>${isAr?'فوائد السنة':isEs?'Intereses del año':'Interest this year'} <bdi dir="ltr">${fmtAmt(yearInterest(amount,rate,monthly,i,months))}</bdi></span></div>`;
     }
 
-    const rowBg=(!isCur&&i%2===0)?`style="background:color-mix(in srgb,var(--acc) 3%,transparent)"`:'';
-    html+=`<div class="sched-row ${rowCls}" ${rowBg} id="srow-${idx}"
+    html+=`<div class="sched-row ${rowCls}" id="srow-${idx}"
       ${isCur?`onclick="this.classList.toggle('tip-open')" style="position:relative;cursor:pointer"`:'style="position:relative"'}>
       ${isCur?`<span class="pin-blink" style="position:absolute;inset-inline-start:2px;top:50%;transform:translateY(-50%);font-size:12px"></span>`:''}
       <div class="sched-cell num" style="${isPast?'':''}padding-inline-start:${isCur?'16px':'4px'}">${i}</div>
@@ -3537,6 +3627,7 @@ function renderSchedule(){
   </div>`;
 
   document.getElementById('sched-rows').innerHTML=html;
+  fitScheduleRows();
 
   // تمرير للشهر الحالي
   setTimeout(()=>{
@@ -3722,12 +3813,9 @@ function saveScenario(){
   else saved.unshift(plan);
   _editingLoanIdx=null;
   setPlanLabelInput('');
-  setHomeOpen('plans',true);
 
   persistState();
   renderHome();renderHomeSaved();renderSavedTab();
-  const cmpBtn=document.getElementById('home-compare-btn');
-  if(cmpBtn)cmpBtn.style.display=saved.length>=2?'block':'none';
   // tab-saved removed
   const btn=document.getElementById('btn-save');
   btn.textContent=''+(lang==='ar'?'تم الحفظ!':lang==='es'?'Guardado!':'Saved!');
@@ -4080,18 +4168,19 @@ function cmpWords(){
 }
 function compareQ1(f){
   const {L,names,pct}=cmpWords(), tc=t();
-  // «ثابتة» وحدها تفهم «لا تتغير»، فنشرح طريقة الحساب. ولا تظهر إذا كتب المستخدم قسط البنك لكل الخطط
-  const flat=f.plans.some(s=>!planBankPay(s))?`<p class="cmp-hint">${L(`إذا كان البنك يحسب الفائدة على المبلغ كاملا طوال المدة (Flat)، فهي أغلى مما تبدو. اكتب قسط البنك في «${tc.bpCmpTitle}» داخل الخطة ليحسب التطبيق فائدتها الحقيقية.`,`Si el banco calcula el interés sobre el monto completo durante todo el plazo (flat), cuesta más de lo que parece. Escribe la cuota del banco en «${tc.bpCmpTitle}» dentro del plan para que la app calcule su tasa real.`,`If the bank charges interest on the full amount for the whole term (flat), it costs more than it looks. Enter the bank payment in “${tc.bpCmpTitle}” inside the plan, and the app works out its real rate.`)}</p>`:'';
-  const badBank=f.plans.filter(s=>+s.bankMonthly>0&&!planBankPay(s)).map(s=>`<p class="cmp-warn" style="margin:6px 0 0">${L(`قسط البنك المكتوب في <bdi>${escapeHtml(planTitle(s))}</bdi> لا يغطي المبلغ أو غير منطقي، فلم يستخدم.`,`La cuota del banco de <bdi>${escapeHtml(planTitle(s))}</bdi> no cubre el monto o no es realista, así que no se usó.`,`The bank payment entered for <bdi>${escapeHtml(planTitle(s))}</bdi> does not cover the amount or is not realistic, so it was not used.`)}</p>`).join('');
-  const bankNotes=badBank+f.plans.filter((s,i)=>f.rates[i].fromBank).map(s=>`<p class="cmp-hint">${L(`<bdi>${escapeHtml(planTitle(s))}</bdi>: فائدته الفعلية ${pct(planRate(s).rate)} محسوبة من قسط البنك الذي كتبته.`,`<bdi>${escapeHtml(planTitle(s))}</bdi>: su tasa real ${pct(planRate(s).rate)} sale de la cuota del banco que escribiste.`,`<bdi>${escapeHtml(planTitle(s))}</bdi>: its real rate ${pct(planRate(s).rate)} comes from the bank payment you entered.`)}</p>`).join('');
-  const head=`<p class="card-label">${L('أي عرض أرخص؟','¿Qué oferta es más barata?','Which offer is cheaper?')}</p>`;
+  // الفائدة الثابتة مطوية تحت سؤال. ولا تظهر إذا كتب المستخدم قسط البنك لكل الخطط
+  const flat=f.plans.some(s=>!planBankPay(s))?`<details class="cmp-flat"><summary><span>${L('هل فائدة بنكك ثابتة (Flat)؟','¿La tasa de tu banco es fija (flat)?','Is your bank’s rate flat?')}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <p>${L(`الفائدة الثابتة تحسب على المبلغ كاملا طوال المدة، فتكلفتها أعلى مما يوحي به رقمها. اكتب قسط البنك في «${tc.bpCmpTitle}» داخل الخطة ليحسب التطبيق فائدتها الفعلية.`,`Una tasa fija se cobra sobre el monto completo todo el plazo, así que cuesta más de lo que sugiere la cifra. Escribe la cuota del banco en «${tc.bpCmpTitle}» dentro del plan y la app calcula la tasa real.`,`A flat rate is charged on the full amount for the whole term, so it costs more than the number suggests. Enter the bank’s payment under “${tc.bpCmpTitle}” inside the plan and the app works out the real rate.`)}</p></details>`:'';
+  const badBank=f.plans.filter(s=>+s.bankMonthly>0&&!planBankPay(s)).map(s=>`<p class="cmp-warn" style="margin:6px 0 0">${L(`قسط البنك المكتوب في الخطة <bdi>${escapeHtml(planTitle(s))}</bdi> لا يغطي المبلغ أو غير منطقي، فلم يستخدم.`,`La cuota del banco del plan <bdi>${escapeHtml(planTitle(s))}</bdi> no cubre el monto o no es realista, así que no se usó.`,`The bank payment entered for plan <bdi>${escapeHtml(planTitle(s))}</bdi> does not cover the amount or is not realistic, so it was not used.`)}</p>`).join('');
+  const bankNotes=badBank+f.plans.filter((s,i)=>f.rates[i].fromBank).map(s=>`<p class="cmp-hint">${L(`الخطة <bdi>${escapeHtml(planTitle(s))}</bdi>: فائدتها الفعلية ${pct(planRate(s).rate)} محسوبة من قسط البنك الذي كتبته.`,`Plan <bdi>${escapeHtml(planTitle(s))}</bdi>: su tasa real ${pct(planRate(s).rate)} sale de la cuota del banco que escribiste.`,`Plan <bdi>${escapeHtml(planTitle(s))}</bdi>: its real rate ${pct(planRate(s).rate)} comes from the bank payment you entered.`)}</p>`).join('');
+  const head=`<p class="card-label">${L('أي خطة أرخص؟','¿Qué plan es más barato?','Which plan is cheaper?')}</p>`;
   if(f.sameR){
     const text=f.sameP&&f.sameN
-      ?L('نفس المبلغ والفائدة والمدة. أي فرق عند البنك يأتي من الرسوم أو التأمين، وهذه لا يحسبها التطبيق.','Mismo monto, tasa y plazo. Cualquier diferencia en el banco viene de comisiones o seguros, que emiGo no incluye.','Same amount, rate and term. Any difference at the bank comes from fees or insurance, which emiGo does not include.')
-      :L(`كل الخطط بنفس الفائدة (${pct(f.rates[0].rate)})، فالسعر واحد. الفرق في المدة أو المبلغ فقط.`,`Todos los planes tienen la misma tasa (${pct(f.rates[0].rate)}), así que el precio es igual. Solo cambia el plazo o el monto.`,`All plans have the same rate (${pct(f.rates[0].rate)}), so the price is the same. Only the term or amount differs.`);
-    return`<div class="card">${head}<p class="cmp-q">${text}</p>${bankNotes}${flat}</div>`;
+      ?L('الخطط متطابقة في المبلغ والفائدة والمدة. أي فرق عند البنك يأتي من الرسوم أو التأمين، وهذه لا يحسبها التطبيق.','Los planes tienen el mismo monto, tasa y plazo. Cualquier diferencia en el banco viene de comisiones o seguros, que emiGo no incluye.','The plans have the same amount, rate and term. Any difference at the bank comes from fees or insurance, which emiGo does not include.')
+      :L(`لا خطة أرخص من الأخرى: كل الخطط بنفس الفائدة (${pct(f.rates[0].rate)}). الفرق في المدة أو المبلغ فقط.`,`Ningún plan es más barato: todos tienen la misma tasa (${pct(f.rates[0].rate)}). Solo cambia el plazo o el monto.`,`No plan is cheaper: all plans have the same rate (${pct(f.rates[0].rate)}). Only the term or amount differs.`);
+    return`<div class="card">${head}<p class="cmp-q cmp-lead">${text}</p>${bankNotes}${flat}</div>`;
   }
-  const many=f.plans.length>2;
+  const many=f.plans.length>2, two=f.winners.length>1;
   const n=f.termChoices.includes(_cmpTerm)?_cmpTerm:f.termChoices[0];
   const grid=fairGrid(f,n);
   const saves=+(grid[grid.length-1].interest-grid[0].interest).toFixed(Math.min(2,curDec()));
@@ -4101,11 +4190,12 @@ function compareQ1(f){
   const restR=f.plans.map((s,i)=>f.rates[i].rate).filter((r,i)=>!f.winners.includes(f.plans[i]));
   const restLo=Math.min(...restR), restOne=restLo===f.maxR;
   const vs=restOne
-    ?L(`، مقابل ${pct(f.maxR)} عند ${names(rest)}.`,`, frente al ${pct(f.maxR)} de ${names(rest)}.`,`, vs ${pct(f.maxR)} for ${names(rest)}.`)
-    :L(`. والبقية بين ${pct(restLo)} و${pct(f.maxR)}.`,`. Las demás, entre ${pct(restLo)} y ${pct(f.maxR)}.`,`. The others range from ${pct(restLo)} to ${pct(f.maxR)}.`);
-  const intro=L(`أقل فائدة عند ${winner}: ${pct(f.minR)}${vs} وبنفس المبلغ والمدة، الفائدة الأقل تعني دائما قسطا أقل وفوائد أقل.`,
-    `La tasa más baja es de ${winner}: ${pct(f.minR)}${vs} Con el mismo monto y plazo, una tasa más baja siempre da menor cuota y menos intereses.`,
-    `${winner} has the lowest rate: ${pct(f.minR)}${vs} For the same amount and term, a lower rate always means a lower payment and less interest.`);
+    ?L(` مقابل ${pct(f.maxR)} عند ${names(rest)}.`,` frente al ${pct(f.maxR)} de ${names(rest)}.`,` against ${pct(f.maxR)} for ${names(rest)}.`)
+    :L(`. والبقية بين ${pct(restLo)} و${pct(f.maxR)}.`,`. Los demás, entre ${pct(restLo)} y ${pct(f.maxR)}.`,`. The others range from ${pct(restLo)} to ${pct(f.maxR)}.`);
+  // الجواب أولا: أي خطة أرخص، وبأي فائدة
+  const lead=two
+    ?L(`${winner} أرخص: فائدة كل منها ${pct(f.minR)}${vs}`,`${winner} son más baratos: ${pct(f.minR)} cada uno${vs}`,`${winner} are cheaper: ${pct(f.minR)} each${vs}`)
+    :L(`الخطة ${winner} أرخص: فائدتها ${pct(f.minR)}${vs}`,`El plan ${winner} es más barato: ${pct(f.minR)}${vs}`,`Plan ${winner} is cheaper: ${pct(f.minR)}${vs}`);
   const chips=f.termChoices.length>1?`<div class="cmp-chips" role="group">${f.termChoices.map(x=>`<button type="button" class="cmp-chip" aria-pressed="${x===n}" onclick="setCompareTerm(${x})">${planTermText(x)}</button>`).join('')}</div>`:'';
   const month=L('شهريا','al mes','a month'), interestW=L('الفوائد','Intereses','Interest');
   const sides=grid.map(g=>{
@@ -4115,18 +4205,21 @@ function compareQ1(f){
       <p class="cmp-name">${escapeHtml(planTitle(g.s))}</p>
       <p class="cmp-sub">${pct(g.rate)} · <bdi>${planTermText(n)}</bdi></p>
       <p class="cmp-val">${fmtPay(g.pay)} ${month}</p>
-      <p class="cmp-sub">${interestW}: ${fmtAmt(g.interest)}</p>
+      <p class="cmp-sub">${interestW} ${fmtAmt(g.interest)}</p>
     </div>`;
   }).join('');
-  const savesLine=L(`بالمدة نفسها يوفر ${winner} ${many?'حتى ':''}${fmtAmt(saves)} من الفوائد${per}.`,
-    `Con el mismo plazo, ${winner} ahorra ${many?'hasta ':''}${fmtAmt(saves)} en intereses${per}.`,
-    `Over the same term, ${winner} saves ${many?'up to ':''}${fmtAmt(saves)} in interest${per}.`);
+  const helper=many
+    ?L(`للمقارنة العادلة نحسب الخطط بالمدة نفسها${per}:`,`Para comparar bien, todos los planes con el mismo plazo${per}:`,`For a fair comparison, all plans at the same term${per}:`)
+    :L(`للمقارنة العادلة نحسب الخطتين بالمدة نفسها${per}:`,`Para comparar bien, ambos planes con el mismo plazo${per}:`,`For a fair comparison, both plans at the same term${per}:`);
+  const savesLine=L(`بالمدة نفسها توفر ${winner} ${many?'حتى ':''}${fmtAmt(saves)} من الفوائد${per}`,
+    `Con el mismo plazo, ${winner} ahorra${two?'n':''} ${many?'hasta ':''}${fmtAmt(saves)} en intereses${per}`,
+    `At the same term, ${winner} save${two?'':'s'} ${many?'up to ':''}${fmtAmt(saves)} in interest${per}`);
   return`<div class="card">${head}
-    <p class="cmp-q">${intro}</p>
-    <p class="cmp-hint">${L(`لو أخذت العروض بالمدة نفسها${per}:`,`Si todas las ofertas tuvieran el mismo plazo${f.sameP?'':' (por cada 1,000)'}:`,`If every offer had the same term${f.sameP?'':' (per 1,000)'}:`)}</p>
+    <p class="cmp-q cmp-lead">${lead}</p>
+    <p class="cmp-hint">${helper}</p>
     ${chips}
     <div class="cmp-sides">${sides}</div>
-    <p class="cmp-note">${savesLine}</p>
+    <div class="cmp-save"><span class="cmp-save-ic" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><span>${savesLine}</span></div>
     ${bankNotes}${flat}
   </div>`;
 }
@@ -4138,11 +4231,11 @@ function compareQ2(f){
   const k=planTermText(T2.k);
   const byK=lang!=='ar'?k:T2.k===12?'بسنة':T2.k===24?'بسنتين':T2.k===1?'بشهر':T2.k===2?'بشهرين':'بـ '+k;
   let text;
-  if(T2.payDiff>0&&T2.intDiff>0) text=L(`خطتك ${lN} مدتها أطول ${byK}، لذلك قسطها أقل وفوائدها أكثر.`,`${lN} dura ${k} más, así que su cuota es menor y sus intereses mayores.`,`${lN} is longer by ${k}, so its payment is lower and its interest is higher.`);
-  else if(T2.payDiff>0&&T2.intDiff===0) text=L(`${lN} قسطها أقل والفوائد نفسها، لأن مدتها أطول ${byK}.`,`${lN} tiene una cuota menor y los mismos intereses, porque dura ${k} más.`,`${lN} has a lower payment and the same interest, because it is longer by ${k}.`);
-  else if(T2.payDiff===0&&T2.intDiff>0) text=L(`القسط نفسه، و${sN} فوائدها أقل لأن مدتها أقصر.`,`La misma cuota, y ${sN} tiene menos intereses porque dura menos.`,`Same payment, and ${sN} has less interest because it is shorter.`);
-  else if(T2.payDiff>0) text=L(`${lN} مدتها أطول، وأقل في القسط والفوائد.`,`${lN} dura más y tiene menor cuota e intereses.`,`${lN} is longer and lower in both payment and interest.`);
-  else text=L(`${sN} مدتها أقصر، وأقل في القسط والفوائد.`,`${sN} dura menos y tiene menor cuota e intereses.`,`${sN} is shorter and lower in both payment and interest.`);
+  if(T2.payDiff>0&&T2.intDiff>0) text=L(`الخطة ${lN} أطول ${byK}، فقسطها أقل وفوائدها أكثر.`,`El plan ${lN} dura ${k} más, así que su cuota es menor y sus intereses mayores.`,`Plan ${lN} runs ${k} longer, so its payment is lower and its interest higher.`);
+  else if(T2.payDiff>0&&T2.intDiff===0) text=L(`الخطة ${lN} قسطها أقل والفوائد نفسها، لأنها أطول ${byK}.`,`El plan ${lN} tiene una cuota menor y los mismos intereses, porque dura ${k} más.`,`Plan ${lN} has a lower payment and the same interest, because it runs ${k} longer.`);
+  else if(T2.payDiff===0&&T2.intDiff>0) text=L(`القسط نفسه، والخطة ${sN} فوائدها أقل لأنها أقصر.`,`La misma cuota, y el plan ${sN} tiene menos intereses porque dura menos.`,`The same payment, and plan ${sN} has less interest because it is shorter.`);
+  else if(T2.payDiff>0) text=L(`الخطة ${lN} أطول، وأقل في القسط والفوائد.`,`El plan ${lN} dura más y tiene menor cuota e intereses.`,`Plan ${lN} runs longer and is lower in both payment and interest.`);
+  else text=L(`الخطة ${sN} أقصر، وأقل في القسط والفوائد.`,`El plan ${sN} dura menos y tiene menor cuota e intereses.`,`Plan ${sN} is shorter and lower in both payment and interest.`);
   const pS=planPay(S), pL=planPay(Lp);
   const w1=Math.round(nS/nL*100);
   // «أول/آخر» مع العدد بصيغة صحيحة في كل لغة
@@ -4155,26 +4248,33 @@ function compareQ2(f){
     if(lang==='es') return x===1?(first?'Primer mes':'Último mes'):`${first?'Primeros':'Últimos'} ${x} meses`;
     return x===1?(first?'First month':'Last month'):`${first?'First':'Last'} ${x} months`;
   };
-  const first=T2.payDiff>0?L(`${lN} أقل بـ ${fmtPay(T2.payDiff)} شهريا`,`${lN} menor en ${fmtPay(T2.payDiff)} al mes`,`${lN} lower by ${fmtPay(T2.payDiff)} a month`)
-    :T2.payDiff<0?L(`${lN} أعلى بـ ${fmtPay(-T2.payDiff)} شهريا`,`${lN} mayor en ${fmtPay(-T2.payDiff)} al mes`,`${lN} higher by ${fmtPay(-T2.payDiff)} a month`)
+  const first=T2.payDiff>0?L(`قسط ${lN} أقل بـ ${fmtPay(T2.payDiff)} شهريا`,`La cuota de ${lN} es ${fmtPay(T2.payDiff)} menor al mes`,`${lN}’s payment is ${fmtPay(T2.payDiff)} lower a month`)
+    :T2.payDiff<0?L(`قسط ${lN} أعلى بـ ${fmtPay(-T2.payDiff)} شهريا`,`La cuota de ${lN} es ${fmtPay(-T2.payDiff)} mayor al mes`,`${lN}’s payment is ${fmtPay(-T2.payDiff)} higher a month`)
     :L('القسط نفسه','La misma cuota','The same payment');
-  const last=L(`${lN} فقط: ${fmtPay(pL)} شهريا`,`Solo ${lN}: ${fmtPay(pL)} al mes`,`${lN} only: ${fmtPay(pL)} a month`);
-  const intr=T2.intDiff>0?L(`${lN} أكثر بـ ${fmtAmt(T2.intDiff)}`,`${lN} más por ${fmtAmt(T2.intDiff)}`,`${lN} more by ${fmtAmt(T2.intDiff)}`)
-    :T2.intDiff<0?L(`${lN} أقل بـ ${fmtAmt(-T2.intDiff)}`,`${lN} menos por ${fmtAmt(-T2.intDiff)}`,`${lN} less by ${fmtAmt(-T2.intDiff)}`)
+  const last=L(`تنتهي ${sN}، وتستمر ${lN} بـ ${fmtPay(pL)} شهريا`,`${sN} termina y ${lN} sigue con ${fmtPay(pL)} al mes`,`${sN} ends, ${lN} continues at ${fmtPay(pL)} a month`);
+  const intr=T2.intDiff>0?L(`${lN} أكثر بـ ${fmtAmt(T2.intDiff)}`,`${lN} paga ${fmtAmt(T2.intDiff)} más`,`${lN} pays ${fmtAmt(T2.intDiff)} more`)
+    :T2.intDiff<0?L(`${lN} أقل بـ ${fmtAmt(-T2.intDiff)}`,`${lN} paga ${fmtAmt(-T2.intDiff)} menos`,`${lN} pays ${fmtAmt(-T2.intDiff)} less`)
     :L('لا فرق','Sin diferencia','No difference');
+  // نص الأشرطة بوحداته: القسط شهريا، ثم المدة بالأشهر
+  const mTxt=x=>L(x===1?'شهر واحد':x===2?'شهران':x<=10?`${x} أشهر`:`${x} شهرا`,`${x} ${x===1?'mes':'meses'}`,`${x} ${x===1?'month':'months'}`);
+  const barTxt=pay=>`<span class="cmp-bar-t"><bdi dir="ltr">${fmtPay(pay)}</bdi> ${L('شهريا','al mes','a month')} · ${mTxt(nS)}</span>`;
+  const choice=T2.payDiff>0&&T2.intDiff>0
+    ?L('قسط أقل كل شهر، أو فوائد أقل في المجموع. القرار لك.','Una cuota menor cada mes, o menos intereses en total. Tú decides.','A lower payment each month, or less interest in total. Your call.')
+    :L('القرار لك.','Tú decides.','Your call.');
   return`<div class="card">
     <p class="card-label">${L('أي مدة تناسبك؟','¿Qué plazo te conviene?','Which term suits you?')}</p>
-    <p class="cmp-q">${text}</p>
+    <p class="cmp-q cmp-lead">${text}</p>
     <div class="cmp-tl" aria-hidden="true">
-      <div class="cmp-tl-row"><span>${sN}</span><div class="cmp-bar"><span class="a" style="width:${w1}%" dir="ltr">${fmtPayNum(pS)} × ${nS}</span></div></div>
-      <div class="cmp-tl-row"><span>${lN}</span><div class="cmp-bar"><span class="b" style="width:${w1}%" dir="ltr">${fmtPayNum(pL)} × ${nS}</span><span class="x" style="width:${100-w1}%" dir="ltr">+ ${nL-nS}</span></div></div>
+      <div class="cmp-tl-row"><span>${sN}</span><div class="cmp-bar"><span class="a" style="width:${w1}%">${barTxt(pS)}</span></div></div>
+      <div class="cmp-tl-row"><span>${lN}</span><div class="cmp-bar"><span class="b" style="width:${w1}%">${barTxt(pL)}</span><span class="x" style="width:${100-w1}%" dir="ltr">+${nL-nS}</span></div></div>
     </div>
+    <p class="cmp-cap">${L('طول الشريط هو مدة السداد.','El largo de la barra es el plazo.','Bar length is the repayment term.')}</p>
     <div style="margin-top:6px">
       <div class="cmp-kv"><span>${span(nS,true)}</span><b>${first}</b></div>
       <div class="cmp-kv"><span>${span(nL-nS,false)}</span><b>${last}</b></div>
-      <div class="cmp-kv"><span>${L('فرق الفوائد','Diferencia de intereses','Interest difference')}</span><b>${intr}</b></div>
+      <div class="cmp-kv"><span>${L('إجمالي الفوائد','Intereses totales','Total interest')}</span><b>${intr}</b></div>
     </div>
-    <p class="cmp-hint">${L('القرار لك.','Tú decides.','The choice is yours.')}</p>
+    <p class="cmp-end">${choice}</p>
   </div>`;
 }
 function renderCompare(){
@@ -4223,15 +4323,13 @@ function renderCompare(){
   </div>`;
   let html=`<div class="card" id="cmp-table" style="overflow-x:auto;padding:0">
     <div style="padding:14px 14px 10px;border-bottom:1px solid var(--brd)">
-      <p class="card-label" style="margin:0">${isAr?'خططك كما حفظتها':isEs?'Tus planes guardados':'Your plans as saved'}${getCurrencySymbol()?' · '+getCurrencySymbol():''}</p>
-      <p class="cmp-hint" style="margin-top:2px">${showProfile()
-        ?(isAr?'أثر كل خطة على ميزانيتك. لا يوجد فائز هنا.':isEs?'Cómo afecta cada plan a tu presupuesto. Aquí no hay ganador.':'How each plan affects your budget. There is no winner here.')
-        :(isAr?'أرقام كل خطة كما حفظتها. لا يوجد فائز هنا.':isEs?'Las cifras de cada plan tal como las guardaste. Aquí no hay ganador.':"Each plan's numbers as you saved them. There is no winner here.")}</p>
+      <div class="cp-head"><p class="card-label" style="margin:0">${isAr?'خططك كما حفظتها':isEs?'Tus planes guardados':'Your plans as saved'}</p>${getCurrencySymbol()?`<span class="cp-unit">${isAr?'المبالغ بـ':isEs?'Importes en':'Amounts in'} <bdi dir="ltr">${getCurrencySymbol()}</bdi></span>`:''}</div>
+      ${showProfile()?`<p class="cmp-hint" style="margin-top:2px">${isAr?'أثر كل خطة على ميزانيتك.':isEs?'Cómo afecta cada plan a tu presupuesto.':'How each plan affects your budget.'}</p>`:''}
     </div>
     <table style="width:100%;border-collapse:collapse;--cols:${plans.length}">
       <thead>
         <tr style="background:var(--bg3)">
-          <th style="position:sticky;inset-inline-start:0;background:var(--bg3);text-align:start;color:var(--lbl);padding:10px;font-size:13px;font-weight:800;border-bottom:2px solid var(--brd)">${isAr?'البند':isEs?'Campo':'Field'}</th>
+          <th style="position:sticky;inset-inline-start:0;background:var(--bg3);text-align:start;color:var(--lbl);padding:10px;font-size:13px;font-weight:800;border-bottom:2px solid var(--brd)"></th>
           ${headerCells}
         </tr>
       </thead>
@@ -4726,7 +4824,7 @@ function dismissBackupBanner(){
   const el=document.getElementById('backup-banner');
   if(!el) return;
   el.style.transition='opacity .25s,max-height .3s,margin .3s,padding .3s';
-  el.style.opacity='0';el.style.maxHeight='0';el.style.margin='0 16px';el.style.padding='0 14px';
+  el.style.opacity='0';el.style.maxHeight='0';el.style.marginBottom='0';el.style.paddingBlock='0';
   setTimeout(()=>{el.style.display='none';},300);
   localStorage.setItem('sla_backup_banner_dismissed','1');
 }
@@ -5184,6 +5282,7 @@ function updateDemoChrome(){
   const homeBtn=document.getElementById('home-demo-btn');
   if(homeBtn){
     homeBtn.style.display=on?'none':'';
+    const foot=document.getElementById('home-foot'); if(foot) foot.classList.toggle('one',!!on);
     homeBtn.setAttribute('aria-label', lang==='ar'?'وضع العرض':lang==='es'?'Modo demo':'Demo mode');
   }
   const demoRow=document.getElementById('settings-demo-row');
@@ -5363,7 +5462,7 @@ const GUIDE_HELP={
   loan:{en:{title:'Calculate a loan',body:'From Home tap Calculate a loan, then enter:\n\n• Loan type\n• Loan amount\n• Repayment period\n• Annual interest rate\n• Optional start date\n\nTap Calculate to open the four result pages.'},ar:{title:'حساب قرض',body:'من الرئيسية اضغط احسب قرضا ثم أدخل:\n\n• نوع القرض\n• مبلغ القرض\n• مدة السداد\n• معدل الفائدة السنوي\n• تاريخ البداية إن احتجت\n\nثم اضغط احسب قرضي لفتح صفحات النتائج الأربع.'},es:{title:'Calcular un préstamo',body:'En Inicio toca Calcula un préstamo e ingresa:\n\n• Tipo de préstamo\n• Monto\n• Plazo\n• Tasa anual\n• Fecha de inicio opcional\n\nToca Calcular para abrir las cuatro páginas de resultados.'}},
   results:{en:{title:'Understand results',body:'After you tap Calculate, you get four pages:\n\n• Report — installment, cost, interest, affordability\n• Charts — principal vs interest visually\n• Schedule — month-by-month table\n• Simulate — what-if changes instantly\n\nThe intro tour gives a short overview; open this Help topic anytime for the full list.'},ar:{title:'فهم النتائج',body:'بعد الحساب تظهر أربع صفحات:\n\n• التقرير — القسط والتكلفة والفائدة والقدرة على السداد\n• الرسوم — توزيع الأصل والفائدة بصريا\n• الجدول — أقساط شهرية ورصيد متبق\n• المحاكاة — ماذا لو تغير المبلغ أو الفائدة أو المدة\n\nالجولة التعريفية تعطي نظرة عامة قصيرة؛ افتح هذا الموضوع من الدليل في أي وقت للقائمة كاملة.'},es:{title:'Entender resultados',body:'Tras Calcular tienes cuatro páginas:\n\n• Informe — cuota, costo, interés y asequibilidad\n• Gráficos — capital frente a interés\n• Tabla — mes a mes\n• Simular — cambios al instante\n\nEl tour da un resumen breve; abre este tema de la guía cuando quieras la lista completa.'}},
   save:{en:{title:'Save & compare',body:'On the Report page you can name the plan, for example with the bank name, then tap Save as plan to keep it on Home. You can keep up to 4 plans. Use them for the same loan with different bank offers, then tap Compare to see which offer is cheaper and which term suits you. The choice is yours.\n\nA saved plan is not a debt: it never changes your payments. When you actually take out a loan, open the plan and tap I took out this loan: it moves to My loans with all its details, and its payment counts in your profile.'},ar:{title:'الحفظ والمقارنة',body:'من صفحة التقرير يمكنك تسمية الخطة، مثل اسم البنك، ثم اضغط حفظ كخطة لتظهر في الرئيسية. يمكنك الاحتفاظ بـ 4 خطط. استخدمها لنفس القرض بعروض بنوك مختلفة، ثم اضغط مقارنة لترى أي عرض أرخص وأي مدة تناسبك، والقرار لك.\n\nالخطة المحفوظة ليست دينا: لا تغير أقساطك. وعندما تأخذ قرضا فعلا افتح الخطة واضغط أخذت هذا القرض، فينتقل إلى قروضي بكل تفاصيله ويحسب قسطه من ملفك المالي.'},es:{title:'Guardar y comparar',body:'En Informe puedes poner nombre al plan, por ejemplo el del banco, y tocar Guardar como plan para dejarlo en Inicio. Puedes tener hasta 4 planes. Úsalos para el mismo préstamo con ofertas de distintos bancos y toca Comparar para ver qué oferta es más barata y qué plazo te conviene. Tú decides.\n\nUn plan guardado no es una deuda: no cambia tus cuotas. Cuando tomes un préstamo de verdad abre el plan y pulsa Tomé este préstamo: pasa a Mis préstamos con sus detalles y su cuota cuenta en tu perfil.'}},
-  demo:{en:{title:'Demo mode',body:'Demo mode protects your privacy. It opens fixed sample numbers in US dollars so you can show the app without revealing your real financial file.\n\nYour real file stays closed. You return to it after biometrics or device PIN. Find Demo on Home (screen icon) or in Settings.'},ar:{title:'وضع العرض التجريبي',body:'هدف وضع العرض التجريبي حماية خصوصيتك وخصوصية ملفك المالي. يفتح أرقاما تجريبية ثابتة بالدولار لتعرض التطبيق دون كشف ملفك الحقيقي.\n\nملفك الحقيقي يبقى مغلقا، تعود إليه بعد البصمة ورمز الجهاز. تجده من الرئيسية بأيقونة الشاشة أو من الإعدادات.'},es:{title:'Modo demo',body:'El modo demo protege tu privacidad. Abre números de muestra fijos en dólares para mostrar la app sin revelar tu archivo financiero real.\n\nTu archivo real permanece cerrado. Vuelves a él con biometría o PIN. Está en Inicio (icono de pantalla) o en Ajustes.'}}
+  demo:{en:{title:'Demo mode',body:'Demo mode protects your privacy. It opens fixed sample numbers in US dollars so you can show the app without revealing your real financial file.\n\nYour real file stays closed. You return to it after biometrics or device PIN. Find Demo at the bottom of Home or in Settings.'},ar:{title:'وضع العرض التجريبي',body:'هدف وضع العرض التجريبي حماية خصوصيتك وخصوصية ملفك المالي. يفتح أرقاما تجريبية ثابتة بالدولار لتعرض التطبيق دون كشف ملفك الحقيقي.\n\nملفك الحقيقي يبقى مغلقا، تعود إليه بعد البصمة ورمز الجهاز. تجده أسفل الرئيسية أو في الإعدادات.'},es:{title:'Modo demo',body:'El modo demo protege tu privacidad. Abre números de muestra fijos en dólares para mostrar la app sin revelar tu archivo financiero real.\n\nTu archivo real permanece cerrado. Vuelves a él con biometría o PIN. Está al final de Inicio o en Ajustes.'}}
 };
 
 const GUIDE_TOUR_STEPS=[
@@ -5397,9 +5496,9 @@ const GUIDE_FEATURES=[
     teaser:{en:'New in emiGo: Demo mode',ar:'جديد في \u2068emiGo\u2069: وضع العرض التجريبي',es:'Nuevo en emiGo: Modo demo'},
     title:{en:'Demo mode',ar:'وضع العرض التجريبي',es:'Modo demo'},
     body:{
-      en:'Demo mode is built for privacy. It opens fixed sample numbers in US dollars so you can show the app without revealing your real financial file.\n\nYour real file stays closed. You return to it after biometrics or device PIN. Find it on Home (screen icon) or in Settings.',
-      ar:'وضع العرض التجريبي مصمم لحماية خصوصيتك. يفتح أرقاما تجريبية ثابتة بالدولار لتعرض التطبيق دون كشف ملفك المالي الحقيقي.\n\nملفك الحقيقي يبقى مغلقا، تعود إليه بعد البصمة ورمز الجهاز. تجده من الرئيسية بأيقونة الشاشة أو من الإعدادات.',
-      es:'El modo demo está pensado para tu privacidad. Abre números de muestra fijos en dólares para mostrar la app sin revelar tu archivo financiero real.\n\nTu archivo real permanece cerrado. Vuelves a él con biometría o PIN. Está en Inicio (icono de pantalla) o en Ajustes.'
+      en:'Demo mode is built for privacy. It opens fixed sample numbers in US dollars so you can show the app without revealing your real financial file.\n\nYour real file stays closed. You return to it after biometrics or device PIN. Find it at the bottom of Home or in Settings.',
+      ar:'وضع العرض التجريبي مصمم لحماية خصوصيتك. يفتح أرقاما تجريبية ثابتة بالدولار لتعرض التطبيق دون كشف ملفك المالي الحقيقي.\n\nملفك الحقيقي يبقى مغلقا، تعود إليه بعد البصمة ورمز الجهاز. تجده أسفل الرئيسية أو في الإعدادات.',
+      es:'El modo demo está pensado para tu privacidad. Abre números de muestra fijos en dólares para mostrar la app sin revelar tu archivo financiero real.\n\nTu archivo real permanece cerrado. Vuelves a él con biometría o PIN. Está al final de Inicio o en Ajustes.'
     }}
 ];
 

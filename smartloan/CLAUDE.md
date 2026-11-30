@@ -13,8 +13,8 @@
 | الويب | `https://smartappsflow.net/smartloan/`، يُنشر عند الدمج إلى main |
 | المتجر | `.github/workflows/build-smartloan.yml`، والـ artifact اسمه `SmartLoanCalculator-release-aab` |
 | بصمة التوقيع | `E0:12:B5:C5:D9:85:F6:07:72:65:8B:DE:42:1F:76:64:E2:CD:FB:42:7F:BE:B7:1D:77:CB:F2:D4:9F:6B:B4:C8` |
-| الإصدار | `package.json` = **4.3.0**، `VERSION` = **4.3**، `CACHE` = **`smartloan-4.3d`** |
-| الاختبارات | `npm test`: 942 اختبارا، كلها ناجحة (data-safety 856) |
+| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4a`** |
+| الاختبارات | `npm test`: 986 اختبارا، كلها ناجحة (data-safety 900) |
 | المالك والملكية | Smart Apps Flow، والبريد `smartappsflow@gmail.com`. انظر `LICENSE.txt` |
 | سياسة الخصوصية | الرسمية: `https://smartappsflow.net/smartloan/privacy-policy.html` (`smartloan/privacy-policy.html`). القديمة في `smart-apps-legal` تبقى تعمل. **المالك يغير الرابط في Play Console** |
 
@@ -31,6 +31,8 @@
 - **وصف المتجر 4.3:** `store-graphics/play-listing/emiGo-4.3-store-listing.txt`. بلا وعد إعادة التمويل، والميزانية «اختياري».
 - **صور المتجر 4.3:** `Downloads\emiGo-store-screenshots-4.3\{en,ar}`، 7 صور لكل لغة، بدخل 1,500 ومصروفات 300 (قرار المالك 29 نوفمبر). تنتظر موافقته قبل الرفع.
 - **المصدر:** `emiGo-4.3-design-B-brief.md` و`emiGo-4.3-preview.html` في Downloads. التفاصيل في `PROJECT_LOG_AR.md` §2-يي.
+
+- **4.4 (30 نوفمبر):** إعادة تصميم الرئيسية والرسوم والجدول والمقارنة حسب `emiGo-4.4-design-brief.md`، في PR #49. التفاصيل في `PROJECT_LOG_AR.md` §2-نن. أيقونة وضع العرض تنتظر اختيار المالك من `Downloads/emiGo-demo-icon-in-app.png`. الثابت `svg.demo-ic` في الرئيسية والإعدادات.
 
 ## 3) ما تبقى
 
@@ -92,13 +94,16 @@
 
 - **الحساب:** `calcLoan`، و`analyse()`، و`impliedRate`، و`cashAfterExpenses` (قد تكون سالبة)، و`dtiPct`.
 - **الملف الاختياري:** `hasProfile()` (ملف محفوظ فيه دخل أو مصروفات) و`showProfile()` (والملف غير مخفي). كل رقم أو حكم من الدخل يتبع `showProfile()` في كل الشاشات. لا تضف فحوص `profileSaved` متفرقة.
-- **الرئيسية:**
-  - `renderHome()`: بطاقة `#home-profile-card` (حلقة `.b-ring` وشريط `.b-tri`) أو صف `#home-profile-invite`.
+- **الرئيسية (4.4):**
+  - `renderHome()`: أقسام `.hs` (عنوان وإجراء نصي `.hs-act` وبطاقة `.hs-card`). بطاقة الملف `#home-profile-card.pf` (مخفية = `.masked` بنقاط) أو صف `#home-profile-invite`.
+  - `planRow()` صف `.hr` للقروض والخطط. `renderHomeLoans()` تعرض أول 3 ثم «عرض الكل» (`emigo_home_open.loans`).
+  - الأسفل `.hm-bottom`: تنبيه النسخ ثم `#home-demo-btn` و`#home-share-btn`.
   - `inviteRowHtml()` صف الدعوة نفسه في الرئيسية والتقرير.
   - `nextLoanEnding` وسطر «بعد انتهاء القرض».
 - **التقرير:** `#res-summary` (بطاقة القرض)، و`#profile-fold` (`applyProfileFold` و`toggleProfileFold` و`toggleCalcDetails`)، و`renderBankLimitCard` داخلها، و`#profile-invite`.
 - **الخطط وقروضي:** `saved`، و`myLoans`، و`realPayments()`، و`openSavedDetail(i,fromMyLoans)`، و`planTitle`، و`MAX_SAVED_PLANS=4`.
-- **المقارنة:** `openCompare`، و`compareQ1` و`fairGrid` (أي عرض أرخص)، و`compareQ2` (أي مدة).
+- **المقارنة:** `openCompare`، و`compareQ1` و`fairGrid` (أي خطة أرخص)، و`compareQ2` (أي مدة). كلمة واحدة: «خطة».
+- **الرسوم والجدول (4.4):** `drawCharts()` من `loanRows()` (نفس حساب الجدول) و`chartBuckets()` و`halfMonth()`. `renderSchedule()` ثم `fitScheduleRows()`.
 - **التخزين:** `sla_v1` (لا تغيّر المفتاح)، والعرض التجريبي `sla_demo_v1`، و`emigo_home_open`، و`emigo_report_fold`، و`emigo_hide_on_open`، و`emigo_guide_v1`.
 - **أخرى:**
   - المشاركة `shareApp()` برابط `PLAY_URL` فقط.
