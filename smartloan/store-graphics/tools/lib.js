@@ -8,6 +8,7 @@ async function seed(page, lang) {
     const L = (en, ar, es) => ({ en, ar, es })[lang];
     const now = new Date();
     currency = 'USD';
+    currentTheme = 'light'; // M3 (2 Dec 2026): the light theme sits best inside the purple frame
     window.lang = lang;
     profile = { ...blankProfile(), salary: '1500', income: '0', expenses: '300', variable: '0', existing: '0', employment: 'full', risk: 'medium', bankLimit: '40', limitBasis: 'gross' };
     profileSaved = true;

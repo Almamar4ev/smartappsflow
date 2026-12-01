@@ -1,0 +1,111 @@
+emiGo 4.4 — Google Play listing (English and Arabic)
+=====================================================
+Paste into Play Console > Grow users > Store presence > Main store listing.
+Changes from 4.3 (only what is no longer true in 4.4):
+- Charts: the loan cost and the remaining balance (the principal-versus-interest donut is gone).
+- Budget: the profile is hidden from Settings; the report card no longer folds.
+- Release notes for 4.4.
+Everything else is the 4.3 text.
+
+App name (max 30): emiGo: EMI & Loan
+Privacy policy URL: https://smartappsflow.net/smartloan/privacy-policy.html
+
+What's new in 4.4 (release notes)
+---------------------------------
+en: A new, cleaner design on every screen. New balance and loan cost charts, and a full-height schedule.
+ar: تصميم جديد أوضح لكل الشاشات. رسوم جديدة للرصيد وتكلفة القرض، وجدول يملأ الشاشة.
+es: Un diseño nuevo y más claro en todas las pantallas. Nuevos gráficos de saldo y costo del préstamo, y una tabla a pantalla completa.
+
+
+═════════════ ENGLISH ═════════════
+
+SHORT DESCRIPTION (max 80)
+EMI & loan calculator: compare bank offers, track your loans, see the schedule
+
+FULL DESCRIPTION (max 4000)
+emiGo is a loan and EMI calculator that helps you understand a loan before you sign, compare bank offers fairly, and keep track of the loans you already pay.
+
+emiGo is an educational calculator. It is not a lender and does not offer loans, credit or financial advice. All results are estimates based on the numbers you enter.
+
+LOAN & EMI CALCULATOR
+Enter the amount, rate and term to see:
+• Monthly installment (EMI)
+• Total interest and total cost
+• A month-by-month payment schedule
+• Charts of the loan cost and the remaining balance
+No salary needed: you get the loan numbers right away.
+
+FAIR COMPARISON OF BANK OFFERS
+Save up to 4 bank offers for the same loan and compare them:
+• Which offer is cheaper: offers are compared over the same term, so a longer term never looks like a better deal
+• Which term suits you: see how much less you pay each month, and how much more interest a longer term costs
+• Different amounts are compared per 1,000
+• Enter the bank's actual payment and emiGo works out the real rate, which also reveals flat-rate offers
+
+MY LOANS
+Add the loans you already pay, with the bank's actual payment and the first payment date. emiGo counts them in your monthly budget, shows when each one ends, and what frees up when the next one ends.
+
+BUDGET & BANK LIMIT (OPTIONAL)
+Add your income, expenses and your bank's limit when you want to see whether a new installment fits, and how much is left each month. Hide it from Settings when you only want the loan numbers.
+
+WHAT IF
+Change the amount, rate or term and see the effect on the payment and the interest at once.
+
+DEMO MODE
+Show the app to someone without opening your own file. Demo Mode uses fixed sample numbers in US dollars. Your salary, expenses and loans stay in a separate file and are not shown or changed. On a phone with a screen lock, you return to your file only after biometrics or the device passcode.
+
+PRIVATE BY DESIGN
+• Works offline
+• Your data stays on your device: no account, no sign-in
+• English, Arabic and Spanish
+
+Loan types: home and mortgage, car, personal, business and education loans.
+
+Note: emiGo is a calculation tool for educational purposes only. It is not a lender and does not offer loans, credit or financial products.
+
+
+═════════════ العربية ═════════════
+
+الوصف القصير (80 حرفا كحد أقصى)
+حاسبة أقساط وقروض: قارن عروض البنوك وتابع قروضك وشاهد جدول السداد
+
+الوصف الكامل (4000 حرف كحد أقصى)
+emiGo حاسبة أقساط وقروض تساعدك على فهم القرض قبل التوقيع، ومقارنة عروض البنوك بإنصاف، ومتابعة القروض التي تدفعها الآن.
+
+emiGo حاسبة تعليمية. ليست جهة إقراض ولا تقدم قروضا أو ائتمانا أو نصائح مالية. كل النتائج تقديرات مبنية على الأرقام التي تدخلها.
+
+حاسبة الأقساط والقروض
+أدخل المبلغ والفائدة والمدة لترى:
+• القسط الشهري
+• إجمالي الفائدة وإجمالي التكلفة
+• جدول سداد شهرا بشهر
+• رسوما بيانية لتكلفة القرض والرصيد المتبقي
+لا تحتاج إلى كتابة راتبك: أرقام القرض تظهر لك مباشرة.
+
+مقارنة عادلة لعروض البنوك
+احفظ حتى 4 عروض من البنوك لنفس القرض وقارن بينها:
+• أي عرض أرخص: تقارن العروض بنفس المدة، فلا تبدو المدة الأطول صفقة أفضل
+• أي مدة تناسبك: اعرف كم يقل قسطك الشهري، وكم تزيد الفائدة مع المدة الأطول
+• المبالغ المختلفة تقارن لكل 1,000
+• اكتب قسط البنك الفعلي ويحسب emiGo الفائدة الحقيقية، وهذا يكشف أيضا عروض الفائدة الثابتة (Flat)
+
+قروضي
+أضف القروض التي تدفعها الآن مع قسط البنك الفعلي وتاريخ أول قسط. يحسبها emiGo ضمن ميزانيتك الشهرية، ويعرض متى ينتهي كل قرض، وكم يتحرر لك عند انتهاء القرض التالي.
+
+الميزانية وحد البنك (اختياري)
+أضف دخلك ومصروفاتك وحد البنك عندما تريد أن تعرف هل يناسبك القسط الجديد، وكم يتبقى لك كل شهر. وأخفها من الإعدادات عندما تريد أرقام القرض وحدها.
+
+ماذا لو
+غير المبلغ أو الفائدة أو المدة وشاهد أثرها على القسط والفائدة فورا.
+
+وضع العرض
+اعرض التطبيق على شخص آخر دون فتح ملفك الخاص. يستخدم وضع العرض أرقاما تجريبية ثابتة بالدولار الأمريكي. راتبك ومصروفاتك وقروضك تبقى في ملف منفصل ولا تظهر ولا تتغير. على الهاتف الذي فيه قفل شاشة، لا ترجع إلى ملفك إلا بالبصمة أو رمز الجهاز.
+
+خصوصية بالتصميم
+• يعمل دون إنترنت
+• بياناتك تبقى على جهازك: بلا حساب وبلا تسجيل دخول
+• متوفر بالعربية والإنجليزية والإسبانية
+
+أنواع القروض: السكن والرهن، السيارة، الشخصي، الأعمال، والتعليم.
+
+ملاحظة: emiGo أداة حساب لأغراض تعليمية فقط. ليست جهة إقراض ولا تقدم قروضا أو ائتمانا أو منتجات مالية.

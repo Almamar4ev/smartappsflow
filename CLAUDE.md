@@ -28,11 +28,9 @@
 
 1. **على المالك في Play Console:**
    - رفع حزمة 4.4.
-   - وصف المتجر من `smartloan/store-graphics/play-listing/emiGo-4.3-store-listing.txt`.
+   - وصف المتجر وملاحظات الإصدار من `smartloan/store-graphics/play-listing/emiGo-4.4-store-listing.txt`، والصور من Downloads.
    - تغيير رابط سياسة الخصوصية إلى `https://smartappsflow.net/smartloan/privacy-policy.html`.
-2. **صور المتجر:**
-   - أعد توليدها كلها بـ `smartloan/store-graphics/tools/` بدخل 1,500 ومصروفات 300، لأن الواجهة كلها تغيرت.
-   - راجع محددات `capture.js` على أسماء Material 3: `#home-profile-card` صار `.hero`، و`#res-summary` صار `.hero`، والحكم `.verdict` بدل `.b-verdict`.
+2. **صور المتجر 4.4 جاهزة** في `Downloads/emiGo-store-screenshots-4.4/{en,ar}`: 7 صور لكل لغة، بالثيم الفاتح، بدخل 1,500 ومصروفات 300. ولدت بـ `smartloan/store-graphics/tools/` بعد تحديث محددات `capture.js` لأسماء Material 3.
 3. **المرحلة 7 (تنظيف):**
    - حذف القواعد القديمة والألوان المكتوبة وثوابت الأعلام.
    - محاذاة أزرار النوافذ بالصنف.
