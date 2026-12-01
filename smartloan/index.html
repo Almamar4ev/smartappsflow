@@ -208,6 +208,9 @@ try{
 .m3 .amt-line .cu{font-size:16px;color:var(--pcm)}
 .m3 .amt::placeholder{color:var(--pcm);opacity:.6}
 .m3 .vedit{display:flex;align-items:center;gap:8px;padding:4px 0 8px}
+.m3 .vch.vin{gap:4px;cursor:text}
+.m3 .vch.vin input{all:unset;width:4.5ch;text-align:center;font-size:16px;font-weight:500;color:var(--ink)}
+.m3 .vch.vin:focus-within{box-shadow:inset 0 -2px 0 var(--pri);border-radius:8px 8px 0 0}
 .m3 .mini{color:var(--ink)}
 .m3 .mini-sel{height:40px;min-width:0;border-radius:8px;border:0;background:var(--surf2);color:var(--ink);font:inherit;font-size:16px;font-weight:500;padding-inline:12px 30px}
 .m3 .two{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
@@ -1133,9 +1136,8 @@ b,strong{font-weight:500}
       <div data-guide-id="period">
         <div class="kv" style="min-height:40px">
           <span class="lg" style="gap:0"><label class="t" for="range-period" id="lbl-period">REPAYMENT PERIOD</label><button type="button" class="ib" style="width:40px;height:40px" onclick="openGuideTip('period')" aria-label="Help"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></span>
-          <button type="button" class="vch" id="vch-per" onclick="toggleValueEdit('per')" aria-expanded="false"><bdi class="num" id="vch-per-v">3</bdi><span class="u" id="vch-per-u"></span><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         </div>
-        <div class="vedit" id="vedit-per" hidden>
+        <div class="vedit" id="vedit-per">
           <input class="mini num" type="text" id="form-inp-per" value="3" inputmode="decimal" data-digits dir="ltr" oninput="updatePeriodInput(this.value)">
           <select class="mini-sel" id="form-per-unit" onchange="updatePeriodUnit()">
             <option value="months" id="form-opt-months">Months</option>
@@ -1147,10 +1149,7 @@ b,strong{font-weight:500}
       <div data-guide-id="rate">
         <div class="kv" style="min-height:40px">
           <span class="lg" style="gap:0"><label class="t" for="range-rate" id="lbl-rate">ANNUAL INTEREST RATE</label><button type="button" class="ib" style="width:40px;height:40px" onclick="openGuideTip('rate')" aria-label="Help"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></span>
-          <button type="button" class="vch" id="vch-rate" onclick="toggleValueEdit('rate')" aria-expanded="false"><bdi class="num" id="vch-rate-v" dir="ltr">5%</bdi><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
-        </div>
-        <div class="vedit" id="vedit-rate" hidden>
-          <input class="mini num" type="text" id="form-inp-rate" value="5" inputmode="decimal" data-digits dir="ltr" oninput="updateRateInput(this.value)"><span class="u">%</span>
+          <label class="vch vin" for="form-inp-rate"><input class="num" type="text" id="form-inp-rate" value="5" inputmode="decimal" data-digits dir="ltr" oninput="updateRateInput(this.value)" onfocus="selectOnFocus(this)" aria-labelledby="lbl-rate"><span>%</span><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></label>
         </div>
         <input class="sl" type="range" min="0" max="40" step="0.01" value="5" id="range-rate" oninput="updateRateSlider(this.value)">
       </div>
@@ -3103,6 +3102,8 @@ function renderValueChips(){
   }
   updateCalcEstimate();
 }
+// الضغط على رقاقة الفائدة يحدد رقمها، فما يكتب يحل محله. التأخير لأن متصفح الهاتف يلغي التحديد عند رفع الإصبع
+function selectOnFocus(el){setTimeout(function(){try{el.select();}catch(e){}},0);}
 function toggleValueEdit(k){
   const box=document.getElementById('vedit-'+k);
   if(!box) return;
