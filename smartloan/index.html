@@ -210,7 +210,8 @@ try{
 .m3 .vedit{display:flex;align-items:center;gap:8px;padding:4px 0 8px}
 .m3 .vch.vin{gap:4px;cursor:text}
 .m3 .vch.vin input{all:unset;width:4.5ch;text-align:center;font-size:16px;font-weight:500;color:var(--ink)}
-.m3 .vch.vin:focus-within{box-shadow:inset 0 -2px 0 var(--pri);border-radius:8px 8px 0 0}
+.m3 .vch.vin:focus-within,.m3 .mini:focus{box-shadow:inset 0 -2px 0 var(--pri);border-radius:8px 8px 0 0}
+.m3 .vch.vin input.wide{width:9ch}
 .m3 .mini{color:var(--ink)}
 .m3 .mini-sel{height:40px;min-width:0;border-radius:8px;border:0;background:var(--surf2);color:var(--ink);font:inherit;font-size:16px;font-weight:500;padding-inline:12px 30px}
 .m3 .two{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
@@ -1138,7 +1139,7 @@ b,strong{font-weight:500}
           <span class="lg" style="gap:0"><label class="t" for="range-period" id="lbl-period">REPAYMENT PERIOD</label><button type="button" class="ib" style="width:40px;height:40px" onclick="openGuideTip('period')" aria-label="Help"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></span>
         </div>
         <div class="vedit" id="vedit-per">
-          <input class="mini num" type="text" id="form-inp-per" value="3" inputmode="decimal" data-digits dir="ltr" oninput="updatePeriodInput(this.value)">
+          <input class="mini num" type="text" id="form-inp-per" value="3" inputmode="decimal" data-digits dir="ltr" oninput="updatePeriodInput(this.value)" onfocus="selectOnFocus(this)" aria-labelledby="lbl-period">
           <select class="mini-sel" id="form-per-unit" onchange="updatePeriodUnit()">
             <option value="months" id="form-opt-months">Months</option>
             <option value="years" id="form-opt-years" selected>Years</option>
@@ -1255,18 +1256,16 @@ b,strong{font-weight:500}
     <section class="card col">
       <h2 class="sh" style="padding:0" id="lbl-sim">SCENARIO SIMULATOR</h2>
       <div>
-        <div class="kv" style="min-height:40px"><label class="t" for="sim-range-amt" id="sim-lbl-amt">AMOUNT</label><button type="button" class="vch" onclick="toggleManual('amt')" id="edit-btn-amt" aria-expanded="false"><bdi class="num" id="sim-amt-val" dir="ltr"></bdi><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
-        <div class="vedit" id="manual-amt" hidden><input class="mini num wide" type="text" id="manual-inp-amt" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('amt')"></div>
+        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-amt" id="sim-lbl-amt">AMOUNT</label><label class="vch vin" for="manual-inp-amt"><span class="u" id="sim-amt-pre"></span><input class="num wide" type="text" id="manual-inp-amt" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('amt')" onfocus="simFocus(this,'amt')" onblur="simUpdate()"><span class="u" id="sim-amt-cur"></span></label></div>
         <input class="sl" type="range" min="1000" max="500000" step="1000" value="50000" id="sim-range-amt" oninput="simSlide('amt',this.value)">
       </div>
       <div>
-        <div class="kv" style="min-height:40px"><label class="t" for="sim-range-per" id="sim-lbl-per">PERIOD</label><button type="button" class="vch" onclick="toggleManual('per')" id="edit-btn-per" aria-expanded="false"><bdi class="num" id="sim-per-val"></bdi><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
-        <div class="vedit" id="manual-per" hidden><input class="mini num" type="text" id="manual-inp-per" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('per')"><select class="mini-sel" id="per-unit" onchange="applyManual('per')"><option value="months" id="opt-months">Months</option><option value="years" selected id="opt-years">Years</option></select></div>
+        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-per" id="sim-lbl-per">PERIOD</label></div>
+        <div class="vedit" id="manual-per"><input class="mini num" type="text" id="manual-inp-per" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('per')" onfocus="simFocus(this,'per')" onblur="simUpdate()"><select class="mini-sel" id="per-unit" onchange="simUnitChange()"><option value="months" id="opt-months">Months</option><option value="years" selected id="opt-years">Years</option></select></div>
         <input class="sl" type="range" min="1" max="360" step="1" value="36" id="sim-range-per" oninput="simSlide('per',this.value)">
       </div>
       <div>
-        <div class="kv" style="min-height:40px"><label class="t" for="sim-range-rate" id="sim-lbl-rate">RATE</label><button type="button" class="vch" onclick="toggleManual('rate')" id="edit-btn-rate" aria-expanded="false"><bdi class="num" id="sim-rate-val" dir="ltr"></bdi><svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
-        <div class="vedit" id="manual-rate" hidden><input class="mini num" type="text" id="manual-inp-rate" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('rate')"><span class="u">%</span></div>
+        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-rate" id="sim-lbl-rate">RATE</label><label class="vch vin" for="manual-inp-rate"><input class="num" type="text" id="manual-inp-rate" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('rate')" onfocus="simFocus(this,'rate')" onblur="simUpdate()"><span>%</span></label></div>
         <input class="sl" type="range" min="0" max="40" step="0.01" value="5" id="sim-range-rate" oninput="simSlide('rate',this.value)">
       </div>
     </section>
@@ -3418,9 +3417,8 @@ function renderResults(){
   const _bal=document.getElementById('btn-add-loan');if(_bal)_bal.textContent=tc.addLoan;
   const editLbl=lang==='ar'?'اكتب':lang==='es'?'Escribir':'Type';
   [['amt',tc.sim_amt],['per',tc.sim_per],['rate',tc.sim_rate]].forEach(([f,name])=>{
-    const b=document.getElementById('edit-btn-'+f);
-    if(!b) return;
-    b.setAttribute('aria-label',editLbl+' '+name);
+    const inp=document.getElementById('manual-inp-'+f);
+    if(inp) inp.setAttribute('aria-label',editLbl+' '+name);
   });
   syncSimToForm();
   simUpdate();renderSavedTab();renderMultiLoans();
@@ -3901,20 +3899,20 @@ function simSlide(field,v){
   _sim[field]=+v;
   simUpdate();
 }
-function toggleManual(field){
-  const wrap=document.getElementById('manual-'+field);
-  const btn=document.getElementById('edit-btn-'+field);
-  const inp=document.getElementById('manual-inp-'+field);
-  const hidden=wrap.hidden;
-  wrap.hidden=!hidden;
-  btn.setAttribute('aria-expanded',hidden?'true':'false');
-  if(hidden&&inp){
-    if(field==='per'){
-      const u=document.getElementById('per-unit').value;
-      inp.value=u==='years'?parseFloat((_sim.per/12).toFixed(2)):_sim.per;
-    }else inp.value=_sim[field];
-    inp.focus();
-  }
+// المدة بالوحدة المختارة في المحاكاة: السنوات بخانتين كحد أقصى، والأشهر كما هي
+function simPerText(){
+  const u=document.getElementById('per-unit');
+  return u&&u.value==='years'?String(parseFloat((_sim.per/12).toFixed(2))):String(_sim.per);
+}
+// أول ضغطة: الرقم بلا فواصل، ومحدد كله فما يكتب يحل محله
+function simFocus(el,field){
+  el.value=field==='per'?simPerText():String(_sim[field]);
+  selectOnFocus(el);
+}
+// تغيير الوحدة يغير طريقة عرض المدة فقط، ولا يعيد قراءة الرقم بالوحدة الجديدة
+function simUnitChange(){
+  const inp=document.getElementById('manual-inp-per');
+  if(inp) inp.value=simPerText();
 }
 function applyManual(field){
   const inp=document.getElementById('manual-inp-'+field);
@@ -3937,9 +3935,15 @@ function applyManual(field){
 }
 function simUpdate(){
   const tc=t(),{amt,per,rate}=_sim;
-  document.getElementById('sim-amt-val').textContent=fmtAmt(amt);
-  document.getElementById('sim-per-val').textContent=per+' '+tc.months;
-  document.getElementById('sim-rate-val').textContent=fmtPct(rate);
+  // الحقل الذي يكتب فيه المستخدم لا يعاد كتابته تحت إصبعه
+  const show=(id,v)=>{const el=document.getElementById(id);if(el&&document.activeElement!==el) el.value=v;};
+  show('manual-inp-amt',groupAmountText(String(amt)));
+  show('manual-inp-per',simPerText());
+  show('manual-inp-rate',String(rate));
+  const sym=getCurrencySymbol(), pre=lang==='en'&&sym==='$';
+  const ap=document.getElementById('sim-amt-pre'), ac=document.getElementById('sim-amt-cur');
+  if(ap) ap.textContent=pre?sym:'';
+  if(ac) ac.textContent=pre?'':sym;
   const om=document.getElementById('opt-months');if(om)om.textContent=lang==='ar'?'شهر':lang==='es'?'Meses':'Months';
   const oy=document.getElementById('opt-years');if(oy)oy.textContent=lang==='ar'?'سنة':lang==='es'?'Años':'Years';
   const c=calcLoan(amt,rate/100,per);

@@ -3,7 +3,7 @@
 **الرد بالعربية دائما، بلا استثناء (طلب المالك، 30 نوفمبر 2026).** يشمل كل رد، والملاحظات القصيرة بين الأدوات، والملخص الأخير، والجداول، والأسئلة. أسماء الملفات والأوامر والكود والمصطلحات التقنية تبقى كما هي. تكرر الخطأ في 26 و29 و30 نوفمبر بعد سلاسل أدوات طويلة مخرجاتها إنجليزية، فراجع لغة الرد قبل إرساله.
 
 > اقرأ أولا [`../CLAUDE.md`](../CLAUDE.md) لقواعد المستودع. التاريخ الكامل في `PROJECT_LOG_AR.md`. هذا الملف ملخص يحدّث بعد كل مهمة.
-> آخر تحديث: 29 نوفمبر 2026.
+> آخر تحديث: 2 ديسمبر 2026.
 
 ## 1) هوية التطبيق
 
@@ -15,12 +15,18 @@
 | الويب | `https://smartappsflow.net/smartloan/`، يُنشر عند الدمج إلى main |
 | المتجر | `.github/workflows/build-smartloan.yml`، والـ artifact اسمه `SmartLoanCalculator-release-aab` |
 | بصمة التوقيع | `E0:12:B5:C5:D9:85:F6:07:72:65:8B:DE:42:1F:76:64:E2:CD:FB:42:7F:BE:B7:1D:77:CB:F2:D4:9F:6B:B4:C8` |
-| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4a`** |
-| الاختبارات | `npm test`: 975 اختبارا، كلها ناجحة (data-safety 889) |
+| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4g`** |
+| الاختبارات | `npm test`: 975 اختبارا، كلها ناجحة |
 | المالك والملكية | Smart Apps Flow، والبريد `smartappsflow@gmail.com`. انظر `LICENSE.txt` |
 | سياسة الخصوصية | الرسمية: `https://smartappsflow.net/smartloan/privacy-policy.html` (`smartloan/privacy-policy.html`). القديمة في `smart-apps-legal` تبقى تعمل. **المالك يغير الرابط في Play Console** |
 
-## 2) أين وصلنا (29 نوفمبر 2026)
+## 2) أين وصلنا (2 ديسمبر 2026)
+
+- **4.4 بتصميم Material 3 مدموج في main ومنشور على الويب (2 ديسمبر).** يضم 4.4 (PR #49) وإعادة التصميم كاملة. أغلقه المراجع بعد أربع جولات، وفحصه المالك على هاتفه. التفاصيل في `PROJECT_LOG_AR.md` §2-هه.
+- **التالي على المالك:**
+  - يرفع حزمة 4.4 إلى Play.
+  - يعيد توليد كل صور المتجر لأن الواجهة كلها تغيرت.
+  - يغير رابط سياسة الخصوصية في Play Console.
 
 - **في Play:** 4.2 / 380115 أرسلت للمراجعة في 9 نوفمبر مع الصور الجديدة والوصف العربي.
 - **4.3 مدموج في main (PR #45، ثم 4.3.1 في PR #46، ثم 4.3.2 في PR #47، ثم 4.3.3 في PR #48) ومنشور على الويب**، ولم يرفع للمتجر بعد. ينتظر مراجعة المالك والمراجع على الهاتف والويب.
@@ -96,12 +102,18 @@
 
 - **الحساب:** `calcLoan`، و`analyse()`، و`impliedRate`، و`cashAfterExpenses` (قد تكون سالبة)، و`dtiPct`.
 - **الملف الاختياري:** `hasProfile()` (ملف محفوظ فيه دخل أو مصروفات) و`showProfile()` (والملف غير مخفي). كل رقم أو حكم من الدخل يتبع `showProfile()` في كل الشاشات. لا تضف فحوص `profileSaved` متفرقة.
-- **الرئيسية (4.4):**
-  - `renderHome()`: أقسام `.hs` (عنوان وإجراء نصي `.hs-act` وبطاقة `.hs-card`). بطاقة الملف `#home-profile-card.pf`، أو صف `#home-profile-invite`، أو لا قسم إذا كان مخفيا.
-  - `planRow()` صف `.hr` للقروض والخطط. `renderHomeLoans()` تعرض أول 3 ثم «عرض الكل» (`emigo_home_open.loans`).
-  - الأسفل `.hm-bottom`: تنبيه النسخ ثم `#home-demo-btn` و`#home-share-btn`.
+- **Material 3 (2 ديسمبر):**
+  - التوكنز بين `/* ═══ M3:BEGIN` و`M3:END`، ولكل ثيم تعريف واحد. المكونات `.m3 …` بأسماء `m3.css` المرجعي.
+  - الأسماء القديمة (`--acc` و`--bg2`…) تشير إلى توكنز M3. قواعد الشاشات غير المصممة في آخر `<style>`.
+  - أدوات العرض: `m3i()` للأيقونات، و`curPieces()` و`moneyV()` و`payV()` و`bigMoney()` للرقم وعملته.
+- **الرئيسية:**
+  - `renderHome()`: بطاقة الملف `#home-profile-card.hero`، أو `#home-total-card` (مجموع الأقساط) حين لا يظهر الملف، أو صف `#home-profile-invite`.
+  - `planRow()` صف `.row` داخل `.grp`. `renderHomeLoans()` تعرض أول 3 ثم «عرض الكل» (`emigo_home_open.loans`).
+  - الزر العائم `#hero-card.fab` يفتح `startForm()`. وضع العرض واللغة والإعدادات أيقونات في `.bar`.
   - `inviteRowHtml()` صف الدعوة نفسه في الرئيسية والتقرير.
   - `nextLoanEnding` وسطر «بعد انتهاء القرض».
+- **نموذج القرض:** `renderValueChips()` و`updateCalcEstimate()` (القسط في `.dock`) و`selectOnFocus()`. المدة `#form-inp-per` مع `#form-per-unit`، والفائدة `#form-inp-rate` داخل رقاقتها.
+- **المحاكاة:** `simFocus()` و`simUnitChange()` و`simPerText()`. الحقول `#manual-inp-*` ظاهرة دائما.
 - **التقرير:** `#res-summary` (بطاقة القرض)، و`#profile-fold` (`applyProfileFold` و`toggleProfileFold` و`toggleCalcDetails`)، و`renderBankLimitCard` داخلها، و`#profile-invite`.
 - **الخطط وقروضي:** `saved`، و`myLoans`، و`realPayments()`، و`openSavedDetail(i,fromMyLoans)`، و`planTitle`، و`MAX_SAVED_PLANS=4`.
 - **المقارنة:** `openCompare`، و`compareQ1` و`fairGrid` (أي خطة أرخص)، و`compareQ2` (أي مدة). كلمة واحدة: «خطة».

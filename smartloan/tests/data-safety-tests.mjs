@@ -72,7 +72,7 @@ const REAL = [
   'showExistingNotice', 'closeExistingNotice', 'existingNoticeOk', 'existingNoticeReview',
   'numText', 'fmtNum', 'fmtPayNum', 'fmtPct', 'fmtAmt', 'fmtPay', 'fmtRangeDec', 'payTolerance',
   'withCurrency', 'getCurrencySymbol',
-  'niceStep', 'simAmountBounds', 'syncSimToForm', 'simSlide', 'toggleManual', 'applyManual',
+  'niceStep', 'simAmountBounds', 'syncSimToForm', 'simSlide', 'simPerText', 'simFocus', 'simUnitChange', 'selectOnFocus', 'applyManual',
   'simUpdate', 'firstSentence', 'getStartDate',
   'confirmSheet', 'closeConfirmSheet', 'isOverlayOpen', 'handleBackButton', 'registerBackButton',
   'myLoansTotal', 'realPayments', 'takePlan', 'confirmDeleteMyLoan', 'renderHomeLoans', 'loanLastPayment',
@@ -671,10 +671,13 @@ console.log('\nSimulator');
   check('dragging changes the amount', p.run('_sim.amt') === 9000);
   p.run(`currency='USD'`);
   open('1000', '36', '8.5');
-  p.el('manual-amt').hidden = true;
-  p.el('manual-inp-amt').value = '';
-  p.run(`toggleManual('amt')`);
-  check('the manual box opens on the exact value', p.el('manual-inp-amt').value === 1000);
+  check('the amount field shows the exact value', p.el('manual-inp-amt').value === '1,000');
+  p.sandbox._f = p.el('manual-inp-amt');
+  p.run(`simFocus(_f,'amt')`);
+  check('a tap shows the plain number to type over', p.el('manual-inp-amt').value === '1000');
+  p.el('per-unit').value = 'years';
+  p.run(`simUnitChange()`);
+  check('changing the unit converts the shown term, not the loan', p.el('manual-inp-per').value === '3' && p.run('_sim.per') === 36);
   p.el('manual-inp-amt').value = '7000000';
   p.run(`applyManual('amt')`);
   check('typing above the range is never clamped', p.run('_sim.amt') === 7000000);
@@ -689,7 +692,7 @@ console.log('\nSimulator');
 }
 check('no fixed 500,000 clamp remains', !/Math\.min\(500000/.test(html));
 for (const word of ["'اكتب'", "'Escribir'", "'Type'"]) check(`edit button says ${word}`, html.includes(word));
-check('edit buttons are value chips with a pencil and a name', html.includes(`class="vch" onclick="toggleManual('amt')" id="edit-btn-amt"`) && /b\.setAttribute\('aria-label'/.test(html));
+check('the simulator chips are the fields, with a name for screen readers', html.includes(`<label class="vch vin" for="manual-inp-amt">`) && html.includes(`onfocus="simFocus(this,'rate')"`) && /inp\.setAttribute\('aria-label'/.test(html));
 
 // ── Report details ─────────────────────────────────────────────────────────
 console.log('\nReport details');
@@ -776,7 +779,7 @@ const response = (ok, type) => ({ ok, type, clone() { return this; } });
   check('an offline image does not get the app as its content',
     (await w.request('https://emigo.test/a.png', 'no-cors')).isNetworkError === true);
 }
-check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4f'"));
+check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4g'"));
 check('the first visit does not reload the page', /var hadController = !!navigator\.serviceWorker\.controller/.test(html)
   && /if \(!hadController\) \{ hadController = true; return; \}/.test(html));
 
@@ -1593,15 +1596,15 @@ console.log('\nShared origin');
   const listeners = {};
   const sandbox = {
     self: { addEventListener: (n, f) => { listeners[n] = f; }, clients: { claim: async () => {} }, location: { origin: 'https://emigo.test' } },
-    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
+    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
     URL, console,
   };
   vm.runInNewContext(sw, sandbox);
   let done; listeners.activate({ waitUntil: (w) => { done = w; } });
   await done;
   check('old emiGo caches are cleared', removed.includes('smartloan-1.3e') && removed.includes('smartloan-v40'));
-  check('the current cache stays', !removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
-  check('no other app loses its cache', removed.length === 24 && removed.every((k) => k.startsWith('smartloan-')));
+  check('the current cache stays', !removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
+  check('no other app loses its cache', removed.length === 25 && removed.every((k) => k.startsWith('smartloan-')));
 }
 
 // ── Honest backup and take messages ────────────────────────────────────────
