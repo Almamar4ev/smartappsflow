@@ -71,8 +71,8 @@ check('Android runtime includes the patched Capacitor release',
   pkg.dependencies?.['@capacitor/android'] === '6.2.2');
 check('Android CI installs only locked dependencies',
   /npm ci/.test(workflow) && /smartloan\/package-lock\.json/.test(workflow));
-check('store version 4.3.0 is shown to users as 4.3',
-  pkg.version === '4.3.0' &&
+check('store version 4.4.0 is shown to users as 4.4',
+  pkg.version === '4.4.0' &&
   /require\('\.\/package\.json'\)\.version/.test(workflow) &&
   /endsWith\('\.0'\)/.test(workflow));
 check('API 36 uses a supported AGP and Gradle pair',

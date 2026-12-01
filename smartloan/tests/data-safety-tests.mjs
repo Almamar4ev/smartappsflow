@@ -72,7 +72,7 @@ const REAL = [
   'showExistingNotice', 'closeExistingNotice', 'existingNoticeOk', 'existingNoticeReview',
   'numText', 'fmtNum', 'fmtPayNum', 'fmtPct', 'fmtAmt', 'fmtPay', 'fmtRangeDec', 'payTolerance',
   'withCurrency', 'getCurrencySymbol',
-  'niceStep', 'simAmountBounds', 'syncSimToForm', 'simSlide', 'toggleManual', 'applyManual',
+  'niceStep', 'simAmountBounds', 'syncSimToForm', 'simSlide', 'simPerText', 'simFocus', 'simUnitChange', 'selectOnFocus', 'applyManual',
   'simUpdate', 'firstSentence', 'getStartDate',
   'confirmSheet', 'closeConfirmSheet', 'isOverlayOpen', 'handleBackButton', 'registerBackButton',
   'myLoansTotal', 'realPayments', 'takePlan', 'confirmDeleteMyLoan', 'renderHomeLoans', 'loanLastPayment',
@@ -89,8 +89,8 @@ const REAL = [
   'editProfileBankLimit', 's1Back', 's2Back', 's2Next', 'saveStep2Inputs',
   'syncProfileToInputs', 'goStep', 'calculate', 'openSavedDetail', 'goHome',
   'hasProfile', 'showProfile', 'readLoanOnly', 'setLoanOnly', 'addProfile', 'applyProfileFold',
-  'toggleProfileFold', 'toggleCalcDetails', 'bankVerdict', 'bankStat', 'inviteRowHtml', 'setProfileShown',
-  'toggleProfileShown', 'openProfileSettings', 'renderProfileSwitches', 'readHideOnOpen', 'setHideOnOpen', 'toggleHideOnOpen', 'hideProfileOnLeave', 'renderHideOnOpenRow',
+  'toggleCalcDetails', 'bankVerdict', 'bankStat', 'inviteRowHtml', 'setProfileShown',
+  'toggleProfileShown', 'renderProfileSwitches', 'm3i', 'curPieces', 'moneyV', 'payV', 'bigMoney', 'ringSvg', 'lastLoanEnding', 'planLetter', 'renderValueChips', 'updateCalcEstimate', 'retireHideOnOpen', 'yearInterest', 'loanRows', 'halfMonth', 'durWords',
 ];
 
 const STATE = `
@@ -108,6 +108,9 @@ const STATE = `
   const HIDE_ON_OPEN_KEY='emigo_hide_on_open';
   let loanOnly=false,_calcDetailsOpen=false;
   const WALLET_ICON='';
+  const HOME_LOANS_FIRST=3;
+  const M3I=new Proxy({},{get:()=>''});
+  let _cmpPlans=[];
   let _cmpTerm=0,_planDirty=false,_loanSheet=null,_bankOffer='',_bankOfferSig='';
   const LOAN_TYPES=['personal','car','home','business','education','other'];
   function renderBankOfferResult(){}
@@ -627,13 +630,13 @@ console.log('\nCurrency decimals');
   check('IDR: under half a unit still rounds to within', p.run('planWithinBankLimit(100.6)') === true);
 }
 for (const [needle, label] of [
-  ['const payTxt=fmtPay(r.monthly)', 'report summary'], ['<span class="saved-mini-amt">${fmtPay(s.results.monthly)}', 'plan row'],
+  ['const payTxt=fmtPayNum(r.monthly)', 'report summary'], ['<span class="end">${payV(s.results.monthly)}', 'plan row'],
   ['cell:s=>fmtPayNum(planPay(s))', 'compare row'], ['${fmtPay(reqPay)}', 'bank-limit sentence'],
-  ['· ${fmtPay(monthly)}/', 'schedule summary'], ['val:fmtPay(c.monthly)', 'simulator KPI'],
+  ['<bdi dir="ltr">${fmtPay(monthly)}</bdi>', 'schedule summary'], ['${bigMoney(fmtPayNum(c.monthly))}', 'simulator KPI'],
 ]) check(`installment decimals in: ${label}`, html.includes(needle));
 for (const [needle, label] of [
   ['${fmtAmt(r.total)}', 'total cost'], ['${fmtAmt(r.interest)}', 'total interest'], ['${fmtAmt(maxPayAvail)}', 'allowed limit'],
-  ['fmtAmt(totalLoans)', 'existing payments tile'], ['fmtAmt(r.existing)', 'existing payments row'],
+  ['const txt=fmtNum(v)', 'home profile cells'], ['fmtAmt(r.existing)', 'existing payments row'],
 ]) check(`two decimals at most in: ${label}`, html.includes(needle));
 check('the old fixed-decimals formatter is gone', !html.includes('fmtAmtDec'));
 check('no percentage keeps forced zeros', !/toFixed\(2\)\+'%'|toFixed\(2\)\}%/.test(html));
@@ -660,7 +663,7 @@ console.log('\nSimulator');
   p.run(`currency='OMR'`);
   open('8000.5', '60', '6.555');
   const shown = p.el('sim-kpi').innerHTML;
-  const exact = p.run(`fmtPay(calcLoan(8000.5,0.06555,60).monthly)`);
+  const exact = p.run(`fmtPayNum(calcLoan(8000.5,0.06555,60).monthly)`);
   check('simulator opens on the exact report payment', shown.includes(`>${exact}<`));
   check('the exact amount survives the slider step', p.run('_sim.amt') === 8000.5);
   check('the exact rate survives the slider step', p.run('_sim.rate') === 6.555);
@@ -668,10 +671,13 @@ console.log('\nSimulator');
   check('dragging changes the amount', p.run('_sim.amt') === 9000);
   p.run(`currency='USD'`);
   open('1000', '36', '8.5');
-  p.el('manual-amt').style.display = 'none';
-  p.el('manual-inp-amt').value = '';
-  p.run(`toggleManual('amt')`);
-  check('the manual box opens on the exact value', p.el('manual-inp-amt').value === 1000);
+  check('the amount field shows the exact value', p.el('manual-inp-amt').value === '1,000');
+  p.sandbox._f = p.el('manual-inp-amt');
+  p.run(`simFocus(_f,'amt')`);
+  check('a tap shows the plain number to type over', p.el('manual-inp-amt').value === '1000');
+  p.el('per-unit').value = 'years';
+  p.run(`simUnitChange()`);
+  check('changing the unit converts the shown term, not the loan', p.el('manual-inp-per').value === '3' && p.run('_sim.per') === 36);
   p.el('manual-inp-amt').value = '7000000';
   p.run(`applyManual('amt')`);
   check('typing above the range is never clamped', p.run('_sim.amt') === 7000000);
@@ -686,13 +692,13 @@ console.log('\nSimulator');
 }
 check('no fixed 500,000 clamp remains', !/Math\.min\(500000/.test(html));
 for (const word of ["'اكتب'", "'Escribir'", "'Type'"]) check(`edit button says ${word}`, html.includes(word));
-check('edit buttons get an icon and a name', /b\.innerHTML=PENCIL_ICON/.test(html) && /b\.setAttribute\('aria-label'/.test(html));
+check('the simulator chips are the fields, with a name for screen readers', html.includes(`<label class="vch vin" for="manual-inp-amt">`) && html.includes(`onfocus="simFocus(this,'rate')"`) && /inp\.setAttribute\('aria-label'/.test(html));
 
 // ── Report details ─────────────────────────────────────────────────────────
 console.log('\nReport details');
 check('the percent ring shows a whole number that fits it', html.includes('${Math.round(remPct)}%</span>'));
 check('no invalid color like var(--x)40 is built', !/\$\{[a-zA-Z_]+\}[0-9a-fA-F]{2}[;"' )]/.test(html));
-check('the Arabic question mark is Arabic only', html.includes(`\${lang==='ar'?'؟':'?'}</button>`));
+check('the ratio help is an icon button with a translated name', html.includes(`onclick="showRiskInfo()" aria-label="\${W('ما معنى هذه النسبة؟'`));
 check('the last payment is start + N-1 in report and PDF',
   (html.match(/endDate\.setMonth\(endDate\.getMonth\(\)\+months-1\)/g) || []).length === 2
   && !/endDate\.getMonth\(\)\+months\)/.test(html));
@@ -704,8 +710,8 @@ for (const label of ["'آخر قسط'", "'Última cuota'", "'Last payment'"]) {
   p.run(`form.startMonth=9;form.startYear=2026;var e=getStartDate();e.setMonth(e.getMonth()+60-1);`);
   check('60 months from Oct 2026 ends in Sep 2031', p.run('e.getMonth()') === 8 && p.run('e.getFullYear()') === 2031);
 }
-check('compare header clears the status bar', /padding:calc\(18px \+ var\(--safe-top\)\) 20px 0;flex-shrink:0">\s*<button class="back-btn" onclick="goHome\(\)" id="compare-back"/.test(html));
-check('compare body clears the home bar', /id="compare-body"[^>]*padding-bottom:calc\(30px \+ var\(--safe-bottom\)\)/.test(html));
+check('compare header clears the status bar', /<header class="bar">\s*<button type="button" class="ib" onclick="goHome\(\)" id="compare-back"/.test(html) && html.includes('.m3 .bar{height:calc(64px + var(--safe-top))'));
+check('compare body clears the home bar', /class="pg cmp-pg" id="compare-body"/.test(html) && html.includes('.m3 .cmp-pg,.m3 .set-pg{padding-bottom:calc(32px + var(--safe-bottom))}'));
 
 // ── What's new card ────────────────────────────────────────────────────────
 console.log("\nWhat's new card");
@@ -773,7 +779,7 @@ const response = (ok, type) => ({ ok, type, clone() { return this; } });
   check('an offline image does not get the app as its content',
     (await w.request('https://emigo.test/a.png', 'no-cors')).isNetworkError === true);
 }
-check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.3d'"));
+check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4g'"));
 check('the first visit does not reload the page', /var hadController = !!navigator\.serviceWorker\.controller/.test(html)
   && /if \(!hadController\) \{ hadController = true; return; \}/.test(html));
 
@@ -788,7 +794,7 @@ check('no native browser dialog remains', !/(?<![A-Za-z_.])(confirm|alert|prompt
   check('the sheet opens', p.el('confirm-sheet').style.display === 'flex');
   check('the sheet is RTL in Arabic', p.el('confirm-sheet').dir === 'rtl');
   check('the sheet names the plan', p.el('confirm-sheet-body').textContent.startsWith('p600'));
-  check('delete uses the danger color', p.el('confirm-sheet-ok').style.background === 'var(--risk)');
+  check('delete uses the danger color', p.el('confirm-sheet-ok').style.background === 'var(--errc)' && p.el('confirm-sheet-ok').style.color === 'var(--err)');
   check('cancel has a default label', p.el('confirm-sheet-cancel').textContent === 'إلغاء');
   p.run('closeConfirmSheet(false)');
   await settle();
@@ -893,7 +899,7 @@ check('the listener is registered at startup', /function initApp\(\)\{\s*registe
 console.log('\nHeader');
 check('home shows emiGo in every language', html.includes('id="home-app-name">emiGo</span>')
   && !/home-app-name'\)\.textContent=/.test(html));
-check('the tagline is still translated', html.includes("document.getElementById('home-tagline').textContent=tc.appTagline"));
+check('the tagline left home with the M3 design', !html.includes('id="home-tagline"'));
 check('the PDF keeps the translated app name', html.includes('<h1>${tc.appName}</h1>'));
 
 // ── Report layout and readable sizes ───────────────────────────────────────
@@ -901,7 +907,7 @@ console.log('\nLayout');
 {
   const start = html.indexOf('id="tc-report"');
   // 4.3: the loan summary, then one profile card (verdict, then the details behind a toggle) or its invitation, then the bank card
-  const order = ['id="res-summary"', 'id="profile-fold"', 'id="banklimit-card"', 'id="lbl-basis"', 'id="basis-rows"', 'id="profile-invite"', 'id="bankpay-card"', 'id="bankcmp-card"', 'id="btn-save"', 'id="btn-go-home"', 'id="btn-restart"']
+  const order = ['id="res-summary"', 'id="profile-fold"', 'id="banklimit-card"', 'id="lbl-basis"', 'id="basis-rows"', 'id="profile-invite"', 'id="bankpay-card"', 'id="bankcmp-card"', 'id="btn-save"', 'id="plan-actions"', 'id="btn-restart"']
     .map((id) => html.indexOf(id, start));
   check('report follows the agreed order', order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])));
 }
@@ -912,10 +918,11 @@ check('compare with a bank offer starts collapsed', html.includes(`<details clas
   const pdfStart = html.indexOf('function exportPDF(){');
   const pdfEnd = html.indexOf('function restart(){');
   const appOnly = html.slice(0, pdfStart) + html.slice(pdfEnd);
-  check('no app text is under 12px', !/font-size:(?:[0-9]|1[01])(?:\.\d+)?px/.test(appOnly));
+  // The only exception is the M3 chart axis text, 11px by the approved design (HANDOFF 7.5).
+  check('no app text is under 12px', !/font-size:(?:[0-9]|1[01])(?:\.\d+)?px/.test(appOnly.replace('.m3 .ax{font-size:11px;', '')));
 }
 check('plan rows are easy to tap', /\.plan-row\{width:100%;min-height:60px/.test(html));
-check('plan actions come after the report details', html.indexOf('id="bankcmp-card"') < html.indexOf('id="plan-actions"') && html.indexOf('id="plan-actions"') < html.indexOf('id="btn-go-home"'));
+check('plan actions come after the report details', html.indexOf('id="bankcmp-card"') < html.indexOf('id="plan-actions"') && html.indexOf('id="plan-actions"') < html.indexOf('id="btn-restart"') && !html.includes('id="btn-go-home"'));
 check('plan action buttons are at least 44px', /\.plan-act\{min-height:44px/.test(html));
 
 // ── Arabic text and guide ──────────────────────────────────────────────────
@@ -923,11 +930,11 @@ console.log('\nArabic text and guide');
 check('no Arabic diacritics in the app', !/[\u064B-\u0652\u0670]/.test(html));
 check('no Arabic diacritics in update notes', !/[\u064B-\u0652\u0670]/.test(sw));
 check('the tour teaches plans', html.includes("title:{en:'Plans, My loans & Demo'") && html.includes('احفظ حتى 4 عروض بنوك لنفس القرض') && html.includes('أي عرض أرخص وأي مدة تناسبك'));
-check('the home add button has its own style, not the old full-width one', html.includes('class="home-add-loan-btn" id="home-add-loan"') && !html.includes('.add-loan-btn{'));
+check('Add is a text action in the section header, not a dashed button', html.includes('class="tb" id="home-add-loan"') && !html.includes('id="home-add-loan-mini"') && !/class="home-add-loan-btn"/.test(html));
 check('the loan sheet arrow moves left in Arabic, away from the text', html.includes('#loan-sheet[dir="rtl"] .app-sel{background-position:left 10px center}'));
 check('sheet text isolates the plan name from its amount, even as plain text', html.includes("return '\\u2068'+planTitle(s)+'\\u2069'+(amt?' — '+fmtAmt(amt):'');"));
 check('the "date is correct" row is a 44px touch target', html.includes('cursor:pointer;min-height:44px}'));
-check('the web app bars are a light neutral, not purple', /"theme_color": "#f1f5f9"/.test(readFileSync(join(here, '..', 'manifest.json'), 'utf8')));
+check('the web app bars match the default (indigo) M3 background', /"theme_color": "#0f1220"/.test(readFileSync(join(here, '..', 'manifest.json'), 'utf8')) && html.includes('<meta name="theme-color" content="#0f1220"/>'));
 check('the tour teaches My loans', html.includes('فينتقل إلى قروضي ويحسب من ملفك المالي'));
 check('the tour mentions the payments you enter', html.includes('وأقساطك الحالية وحد القسط البنكي'));
 check('what is new announces plans first', html.indexOf("id:'plans_model'") < html.indexOf("id:'demo_mode'") && html.includes("id:'plans_model'"));
@@ -958,9 +965,9 @@ console.log('\nMy loans');
   p.run(`saved=[${plan('active', 600)},${plan('active', 300)}];renderCompare()`);
   check('compare counts it and does not list it', p.el('compare-body').innerHTML.includes('>1,450<'));
   p.run('renderHomeLoans()');
-  check('the section shows its loan', p.el('home-loans-title').textContent.includes('(1)'));
+  check('the section has no count badge (M3 design)', !html.includes('id="home-loans-count"'));
   check('the section shows the other payments', p.el('home-loans-sub').textContent.includes('Other payments: $ 100'));
-  check('the loan card shows its payment', p.el('home-loans-list').innerHTML.includes('$ 150'));
+  check('the loan card shows its payment', p.el('home-loans-list').innerHTML.includes('>150</bdi>'));
   p.run('openSavedDetail(0,true)');
   check('a loan opened from My loans does not count itself', +p.run('results.existing') === 100);
   check('the view knows where it came from', p.run('_viewingMyLoan') === true);
@@ -974,8 +981,8 @@ console.log('\nMy loans');
   await settle();
   check('deleting a finished loan lowers the total', p.run('realPayments()') === 100 && p.run('myLoans.length') === 0);
   p.run('renderHomeLoans()');
-  check('an empty section stays, to add a loan', p.el('home-loans-section').style.display !== 'none' && p.el('home-loans-sub').textContent.startsWith('Real loans you pay. None yet'));
-  check('an empty section has its own small Add button', p.el('home-add-loan-mini').style.display === '' && p.el('home-add-loan-mini').innerHTML.includes('Add') && p.el('home-add-loan-mini')['aria-label'] === 'Add a loan you already pay');
+  check('an empty section stays, to add a loan', p.el('home-loans-section').style.display !== 'none' && p.el('home-loans-sub').textContent.startsWith('Real loans you pay') && p.el('home-loans-list').innerHTML.includes('No loans yet'));
+  check('Add stays in the header, named for screen readers', p.el('home-add-loan').innerHTML.includes('Add') && p.el('home-add-loan')['aria-label'] === 'Add a loan you already pay');
 }
 {
   const p = newPage();
@@ -1024,7 +1031,7 @@ console.log('\nMy loans');
   check('a damaged section is ignored', p.run('myLoans.length') === 0);
 }
 check('the short line stays visible', html.includes('للمقارنة فقط، ليست قروضا حقيقية'));
-check('an empty plans list explains itself in one line', html.includes('احسب قرضا واحفظه كخطة لتقارن بين العروض') && html.includes("'Calculate a loan and save it to compare offers'"));
+check('an empty plans list explains itself in one row', html.includes("'احسب قرضا واحفظه كخطة'") && html.includes("'Calculate a loan and save it as a plan'"));
 check('backups include My loans', /saved, myLoans, form,/.test(html));
 check('saved state includes My loans', /saved,\s*myLoans,\s*form,/.test(html));
 check('restore puts My loans back on failure', /\(\{currency,profileSaved,saved,myLoans\}=snap\)/.test(html));
@@ -1037,7 +1044,7 @@ const offer = (monthly, interest, { amount = 10000, period = 60, rate = 5, label
   `{loanType:'car',loanAmount:${amount},loanMonthly:${monthly},name:'Car',${label ? `label:${JSON.stringify(label)},` : ''}${bank ? `bankMonthly:${bank},` : ''}
     results:{monthly:${monthly},interest:${interest},total:${amount + interest}},
     form:{amount:'${amount}',period:'${period}',rate:'${rate}',loanType:'car'}}`;
-const rowOf = (body, name) => body.slice(body.indexOf(`>${name}</td>`), body.indexOf('</tr>', body.indexOf(`>${name}</td>`)));
+const rowOf = (body, name) => body.slice(body.indexOf(`>${name}</span>`), body.indexOf('</div>', body.indexOf(`>${name}</span>`)));
 // A plan built from the app's own loan formula, as saving builds it.
 const real = (p, amount, months, rate, label, bank) => {
   const r = p.run(`calcLoan(${amount},${rate}/100,${months})`);
@@ -1061,28 +1068,30 @@ check('the word best is gone', !html.includes('الأفضل بأقل قسط') &&
   check('owner case: B more interest by 109.30', Math.abs(f.term.intDiff - 109.3) < 1e-9);
   p.run('renderCompare()');
   const body = p.el('compare-body').innerHTML;
-  check('owner case: the bank answer names B', body.includes('<b><bdi>B</bdi></b> has the lowest rate'));
-  check('owner case: two plans say who has the other rate, without "up to"', body.includes('vs <bdi dir="ltr">5%</bdi> for <bdi>A</bdi>.') && !body.includes('vs up to'));
-  check('owner case: the second sentence says what a lower rate means', body.includes('a lower rate always means a lower payment and less interest'));
+  check('owner case: the answer comes first and names B', body.includes('Plan <i class="av b">B</i> is cheaper: <bdi dir="ltr">4.5%</bdi>'));
+  check('owner case: two plans say who has the other rate, without "up to"', body.includes('against <bdi dir="ltr">5%</bdi> <span class="nw">for <i class="av a">A</i>.</span>') && !body.includes('against up to'));
+  check('owner case: the long second sentence is gone', !body.includes('a lower rate always means a lower payment and less interest') && body.includes('For a fair comparison, both plans at the same term:'));
   check('owner case: every name in a sentence is isolated from the numbers', !/[^>]B [0-9$]/.test(body) && body.includes('saves <bdi dir') === false);
-  check('the term card says longer by 1 year in plain words', body.includes('<bdi>B</bdi> is longer by 1 year'));
+  check('the term card says longer by 1 year in plain words', body.includes('Plan <i class="av b">B</i> runs 1 year longer, so its payment is lower and its interest higher.'));
   p.run(`lang='ar'`); p.run('renderCompare()');
   const ar = p.el('compare-body').innerHTML;
-  check('Arabic: longer by a year reads بسنة', ar.includes('مدتها أطول بسنة،'));
-  check('Arabic: the cheaper sentence names both plans and rates', ar.includes('أقل فائدة عند <b><bdi>B</bdi></b>: <bdi dir="ltr">4.5%</bdi>، مقابل <bdi dir="ltr">5%</bdi> عند <bdi>A</bdi>.'));
-  check('Arabic: the saving line keeps the name apart from the amount', ar.includes('يوفر <b><bdi>B</bdi></b> '));
+  check('Arabic: longer by a year reads بسنة, with the feminine plan', ar.includes('الخطة <i class="av b">ب</i> أطول بسنة، فقسطها أقل وفوائدها أكثر.'));
+  check('Arabic: the answer names both plans and rates', ar.includes('الخطة <i class="av b">ب</i> أرخص: فائدتها <bdi dir="ltr">4.5%</bdi> مقابل <bdi dir="ltr">5%</bdi> <span class="nw">عند <i class="av a">أ</i>.</span>'));
+  check('Arabic: the saving strip keeps the name apart from the amount, feminine verb', ar.includes('بالمدة نفسها توفر <i class="av b">ب</i> ') && ar.includes('class="bn ok"'));
+  check('Arabic: one noun on the screen, never «عرض» for a plan', !/أي عرض|خطتك|يوفر/.test(ar));
   p.run(`lang='en'`);
   check('owner case: same-term saving 56.45', body.includes('$ 56.45'));
-  check('owner case: the same-term grid is hypothetical', body.includes('If every offer had the same term'));
+  check('owner case: the same-term grid is explained as a fair comparison', body.includes('For a fair comparison, both plans at the same term:') && !body.includes('If every offer had the same term'));
   check('owner case: term chips for 3 and 4 years', body.includes('setCompareTerm(36)') && body.includes('setCompareTerm(48)'));
-  check('owner case: the term card speaks for 36 then 12 months', body.includes('First 36 months') && body.includes('Last 12 months') && body.includes('$ 50.18 a month') && body.includes('$ 159.62 a month'));
+  check('owner case: the term card speaks for 36 then 12 months, in full sentences', body.includes('First 36 months') && body.includes('Last 12 months') && body.includes('payment is $ 50.18 lower a month') && body.includes('<i class="av a">A</i> ends, <i class="av b">B</i> continues at $ 159.62 a month'));
+  check('owner case: the bars carry their units, with a caption', body.includes('<bdi dir="ltr">$ 209.80</bdi> a month · 36 months') && body.includes('dir="ltr">+12</span>') && body.includes('Bar length is the repayment term.') && !body.includes(' × '));
   check('owner case: money shows two decimals', body.includes('$ 209.80') || body.includes('209.80'));
-  check('owner case: the flat note explains how flat is charged', body.includes('If the bank charges interest on the full amount for the whole term (flat), it costs more than it looks.'));
+  check('owner case: the flat note is folded under a question', body.includes('<details class="cmp-flat"><summary class="kv k40"><span class="t" style="color:var(--pri)">Is your bank’s rate flat?</span>') && body.includes('A flat rate is charged on the full amount for the whole term, so it costs more than the number suggests.'));
   p.run(`lang='ar'`); p.run('renderCompare()');
   const arFlat = p.el('compare-body').innerHTML;
-  check('Arabic flat note explains the method, not only the word ثابتة', arFlat.includes('إذا كان البنك يحسب الفائدة على المبلغ كاملا طوال المدة (Flat)، فهي أغلى مما تبدو.') && !arFlat.includes('فائدة ثابتة'));
+  check('Arabic flat note explains the method, not only the word ثابتة', arFlat.includes('الفائدة الثابتة تحسب على المبلغ كاملا طوال المدة، فتكلفتها أعلى مما يوحي به رقمها.') && arFlat.includes('هل فائدة بنكك ثابتة (<bdi>Flat</bdi>)؟'));
   p.run(`lang='en'`); p.run('renderCompare()');
-  check('owner case: it is the user\'s call', body.includes('The choice is yours'));
+  check('owner case: it is the user\'s call', body.includes('A lower payment each month, or less interest in total. Your call.'));
   p.run('setCompareTerm(48)');
   check('a chip switches the grid to 4 years and B still saves 75.87', p.el('compare-body').innerHTML.includes('$ 75.87'));
 }
@@ -1102,7 +1111,7 @@ check('the word best is gone', !html.includes('الأفضل بأقل قسط') &&
   check('term only: lower by 48.59', Math.abs(f.term.payDiff - 48.59) < 1e-9);
   check('term only: interest more by 185.17', Math.abs(f.term.intDiff - 185.17) < 1e-9);
   p.run('renderCompare()');
-  check('term only: says the price is the same', p.el('compare-body').innerHTML.includes('All plans have the same rate'));
+  check('term only: says no plan is cheaper, then the rate', p.el('compare-body').innerHTML.includes('No plan is cheaper: all plans have the same rate'));
 }
 {
   // 4. Only the amount differs.
@@ -1138,8 +1147,8 @@ check('the word best is gone', !html.includes('الأفضل بأقل قسط') &&
   const f = facts(p, real(p, 7000, 36, 4.5, 'A'), real(p, 7000, 36, 4.5, 'B'), real(p, 7000, 36, 5, 'C'));
   check('tie: both 4.5% plans are winners', f.winners.length === 2);
   p.run('renderCompare()');
-  check('tie: both named, saving says up to', p.el('compare-body').innerHTML.includes('<b><bdi>A</bdi> and <bdi>B</bdi></b>') && p.el('compare-body').innerHTML.includes('saves up to'));
-  check('tie: the rest share one rate, so it is named, not "up to"', p.el('compare-body').innerHTML.includes('vs <bdi dir="ltr">5%</bdi> for <bdi>C</bdi>.'));
+  check('tie: both named, saving says up to', p.el('compare-body').innerHTML.includes('<i class="av a">A</i> and <i class="av b">B</i> are cheaper') && p.el('compare-body').innerHTML.includes('save up to'));
+  check('tie: the rest share one rate, so it is named, not "up to"', p.el('compare-body').innerHTML.includes('against <bdi dir="ltr">5%</bdi> <span class="nw">for <i class="av c">C</i>.</span>'));
 }
 {
   const p = newPage();
@@ -1159,16 +1168,16 @@ check('the word best is gone', !html.includes('الأفضل بأقل قسط') &&
   check('interest-free: lower payment and the same interest', p.el('compare-body').innerHTML.includes('has a lower payment and the same interest'));
 }
 {
-  // 9. No green anywhere in the table.
+  // 9. No winner colour in the table, except the lowest payment per 1,000 (HANDOFF 7.8).
   const p = newPage();
   facts(p, real(p, 7000, 36, 5, 'A'), real(p, 7000, 48, 4.5, 'B'), real(p, 5000, 72, 5, 'C'));
   p.run('renderCompare()');
   const body = p.el('compare-body').innerHTML;
-  const table = body.slice(body.indexOf('id="cmp-table"'), body.indexOf('</table>'));
+  const table = body.slice(body.indexOf('id="cmp-table"'), body.indexOf('</section>'));
   check('the table has no winner colour', !/color:var\(--safe\)/.test(table));
   check('the table comes first and the answers after it, as in 4.1',
-    body.indexOf('id="cmp-table"') < body.indexOf('cmp-q') && body.indexOf('</table>') < body.indexOf('Different amounts'));
-  check('the remainder states its term', /<span class="cmp-cell-sub">3 years<\/span>/.test(rowOf(body, 'Monthly Remainder')));
+    body.indexOf('id="cmp-table"') < body.indexOf('class="t lead"') && body.indexOf('</section>') < body.indexOf('Different amounts'));
+  check('the remainder states its term', /<span class="lbl" style="display:block">3 years<\/span>/.test(rowOf(body, 'Monthly Remainder')));
 }
 {
   // 10. OMR keeps three decimals on installments, two on the rest.
@@ -1200,9 +1209,9 @@ check('the word best is gone', !html.includes('الأفضل بأقل قسط') &&
   check('bank payment: the card says where the rate came from', body.includes('comes from the bank payment you entered'));
   check('bank payment: the table uses the bank payment', rowOf(body, 'Monthly').includes('>216.50<'));
   check('bank payment: the rate row marks it', rowOf(body, 'Rate').includes('from the bank payment'));
-  check('one plan without a bank payment: the flat note still shows', body.includes('(flat), it costs more than it looks'));
+  check('one plan without a bank payment: the flat note still shows', body.includes('class="cmp-flat"'));
   facts(p, A, real(p, 7000, 36, 5, 'B', 209.8)); p.run('renderCompare()');
-  check('every plan has a bank payment: the flat note is not needed', !p.el('compare-body').innerHTML.includes('(flat)'));
+  check('every plan has a bank payment: the flat note is not needed', !p.el('compare-body').innerHTML.includes('cmp-flat'));
 }
 {
   const p = newPage();
@@ -1272,7 +1281,7 @@ console.log('\nPlan rows and actions');
   p.run(`saved=[${offer(100, 900)},${offer(90, 1000, { label: 'Bank B' })}];myLoans=[${offer(80, 700)}]`);
   const row = p.run('planRow(saved[1],1,false)');
   check('a row opens its own plan', row.includes('openSavedDetail(1)'));
-  check('a row shows the payment', row.includes('$ 90'));
+  check('a row shows the payment', row.includes('>90</bdi>'));
   check('a long name can never hide the amount', row.includes('$ 10,000') && row.indexOf('$ 10,000') > row.indexOf('plan-row-sub'));
   check('a row shows the bank limit', row.includes('Within limit'));
   const loan = p.run('planRow(myLoans[0],0,true)');
@@ -1289,7 +1298,7 @@ console.log('\nPlan rows and actions');
   check('leaving clears the view', p.run('_viewingSavedLoan') === false);
   p.run('applyResultsActions()');
   check('a new report has no plan actions', !p.el('plan-actions').classList.contains('on'));
-  check('a new report offers the name field', p.el('plan-label-box').style.display === 'block');
+  check('a new report offers the name field', p.el('plan-label-box').style.display === '');
   p.run('openSavedDetail(0,true)');
   p.run('applyResultsActions()');
   check('a real loan cannot be taken again, but can be edited', p.el('btn-take-plan').style.display === 'none' && p.el('btn-edit-plan').style.display === '');
@@ -1338,40 +1347,48 @@ console.log('\nPlan rows and actions');
   check('edit opens the form', p.active() === 'step3');
 }
 
-// ── Home sections open and close ───────────────────────────────────────────
+// ── Home sections: always open; My loans shows 3, then "Show all" ──────────
 console.log('\nHome sections');
 {
   const p = newPage();
   const store = {};
   p.sandbox.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
-  p.run(`saved=[${offer(100, 900)}];myLoans=[${offer(80, 700)}]`);
-  p.run('applyHomeOpen()');
-  check('both lists start closed', p.el('home-loans-body').hidden === true && p.el('home-plans-body').hidden === true);
+  const rows = (id) => (p.el(id).innerHTML.match(/<button type="button" class="row[ "]/g) || []).length;
+  p.run(extractFunction('renderHomeSaved').replace('function renderHomeSaved(', 'function renderHomeSavedReal('));
+  p.run('function showBackupBannerIfNeeded(){}');
+  p.run(`saved=[${offer(100, 900)}];myLoans=[${offer(80, 700)},${offer(81, 700)},${offer(82, 700)},${offer(83, 700)}]`);
+  p.run('renderHomeSavedReal()');
+  check('My loans shows its first 3 loans', rows('home-loans-list') === 3);
+  check('then a row to show all of them', p.el('home-loans-more').hidden === false && p.el('home-loans-more').textContent === 'Show all loans (4)');
+  check('plans always show every plan', rows('home-saved-list') === 1);
   p.run(`toggleHomeSection('loans')`);
-  check('a tap opens a list', p.el('home-loans-body').hidden === false && p.el('home-loans-toggle')['aria-expanded'] === 'true');
-  check('the other list stays closed', p.el('home-plans-body').hidden === true);
+  check('the tap shows every loan in place', rows('home-loans-list') === 4 && p.el('home-loans-more').textContent === 'Show less');
   check('the choice is remembered', JSON.parse(store.emigo_home_open || '{}').loans === true);
   check('it is kept apart from the user data', p.sandbox.persisted === 0);
-  check('it comes back on restart', p.run('readHomeOpen().loans') === true && p.run('readHomeOpen().plans') === false);
+  check('it comes back on restart', p.run('readHomeOpen().loans') === true);
   p.run(`toggleHomeSection('loans')`);
-  check('a second tap closes it', p.el('home-loans-body').hidden === true);
+  check('a second tap shows 3 again', rows('home-loans-list') === 3);
   store.emigo_home_open = 'not json';
   check('a damaged value is ignored', p.run('readHomeOpen().loans') === false);
-  p.run(`saved=[]`);
-  p.run('applyHomeOpen()');
-  check('an empty plans list stays one closed row', p.el('home-plans-body').hidden === true);
-  check('an empty plans list has nothing to toggle', p.el('home-plans-toggle').disabled === true);
-  p.run(`saved=[${offer(100, 900)}];_homeOpen.plans=false;applyHomeOpen()`);
-  check('the plans are closed before saving', p.el('home-plans-body').hidden === true);
-  p.run(`results={monthly:9};form.amount='4321';_lastSaveClick=0`);
-  p.run('saveScenario()');
-  check('saving shows the new plan', p.el('home-plans-body').hidden === false);
-  p.run(`_homeOpen.loans=false;takePlan(0)`);
-  p.run('submitLoanSheet()');
-  await settle();
-  check('taking shows the new loan', p.el('home-loans-body').hidden === false);
+  p.run(`myLoans=[${offer(80, 700)},${offer(81, 700)}];renderHomeLoans()`);
+  check('three loans or fewer need no "Show all"', p.el('home-loans-more').hidden === true && rows('home-loans-list') === 2);
+  p.run(`saved=[];renderHomeSavedReal()`);
+  check('an empty plans list is one quiet row', p.el('home-saved-list').innerHTML.includes('class="card s"') && p.el('home-saved-count').hidden === true);
+  check('Compare needs two plans', p.el('home-compare-btn').style.display === 'none');
+  p.run(`saved=[${offer(100, 900)},${offer(90, 900)}];renderHomeSavedReal()`);
+  check('Compare is a text action once there are two', p.el('home-compare-btn').style.display === '' && p.el('home-compare-btn').innerHTML.includes('<svg') && html.includes('class="tb" id="home-compare-btn"'));
+  check('the plans count reads n of max', p.el('home-saved-count').textContent === '2 of 4');
 }
-check('the hero says calculate', html.includes("'احسب قرضا'") && html.includes("'واحفظه كخطة لتقارن بين العروض'"));
+check('My loans shows 3 loans before "Show all"', html.includes('const HOME_LOANS_FIRST=3;'));
+check('the home has no collapsing sections left', !html.includes('class="sec-toggle"') && !html.includes('home-loans-body') && !html.includes('home-plans-body'));
+check('loan and plan rows have no side arrow', !/plan-row-chev/.test(extractFunction('planRow')));
+check('saving or taking a loan opens nothing on home', !/setHomeOpen\(/.test(extractFunction('saveScenario')) && !/setHomeOpen\(/.test(extractFunction('submitLoanSheet')));
+check('the top bar has Demo, Language and Settings icons, and no Share', (() => { const a = html.indexOf('id="home"'), b = html.indexOf('<main class="pg home-pg">'); const bar = html.slice(a, b); return bar.includes('enterDemoMode') && !bar.includes('shareApp') && bar.includes('toggleLangMenu') && bar.includes('openSettings') && (bar.match(/class="ib"/g) || []).length === 3; })());
+check('Share lives in Settings only (HANDOFF 7.1)', !html.includes('id="home-share-btn"') && html.indexOf('onclick="shareApp()"') > html.indexOf('id="settings-screen"'));
+check('the floating button sits at the end, above the safe area, and the page leaves room for it', html.includes('.m3 .fab{position:fixed;z-index:40;inset-inline-end:16px;bottom:calc(24px + var(--safe-bottom))') && html.includes('.m3 .home-pg{padding-bottom:calc(96px + var(--safe-bottom))}'));
+check('in Demo Mode the Demo icon hides', extractFunction('updateDemoChrome').includes("homeBtn.style.display=on?'none':'';"));
+check('the floating button opens the loan form', html.includes('class="fab" id="hero-card" data-guide-id="hero" onclick="startForm()"'));
+check('the floating button says calculate', html.includes("'احسب قرضا'") && html.includes("W('احسب قرضا','Calcular un préstamo','Calculate a loan')"));
 check('no button promises a new loan', !html.includes('+ قرض جديد') && !html.includes('hero-btn'));
 check('the guide no longer names a missing button', !html.includes('اضغط ابدأ') && !html.includes('Get Started'));
 
@@ -1396,11 +1413,11 @@ check('thin: at the same line as the home ring', extractFunction('thinRemainder'
   check('it warns that little is left', card.includes('Within the bank limit, but little is left'));
   check('it shows all payments against the limit', card.includes('1,196.37') && card.includes('1,399.2'));
   check('it shows what is left', card.includes('25.63'));
-  check('it is amber, not green', card.includes('--mod') && !card.includes('--safe') && !card.includes('✓'));
+  check('it is amber, not green', card.includes('verdict wn') && !card.includes('verdict ok') && !card.includes('✓'));
   check('a taken loan offers no new borrowing', !card.includes('You can borrow') && !card.includes('Maximum amount'));
   p.run('leaveSavedDetail()');
   const row = p.run(`planRow(${offer(50, 900)},0,false)`);
-  check('a plan row warns too', row.includes('Little left') && row.includes('--mod'));
+  check('a plan row warns too', row.includes('Little left') && row.includes('--warn'));
 }
 {
   const p = newPage();
@@ -1408,7 +1425,7 @@ check('thin: at the same line as the home ring', extractFunction('thinRemainder'
   p.run('openSavedDetail(0)');
   p.run('renderBankLimitCard(results)');
   const card = p.el('banklimit-card').innerHTML;
-  check('plenty left stays green', card.includes('Your installment is within the limit') && card.includes('✓') && !card.includes('--mod'));
+  check('plenty left stays green', card.includes('Your installment is within the limit') && card.includes('verdict ok') && !card.includes('verdict wn'));
   check('a plan still shows the borrowing room', card.includes('You can borrow up to'));
   p.run('leaveSavedDetail()');
   check('a plan row stays plain', p.run(`planRow(saved[0],0,false)`).includes('Within limit'));
@@ -1419,7 +1436,7 @@ check('thin: at the same line as the home ring', extractFunction('thinRemainder'
   p.run('openSavedDetail(0)');
   p.run('renderBankLimitCard(results)');
   const card = p.el('banklimit-card').innerHTML;
-  check('within the limit with a deficit says so', card.includes('with a monthly deficit') && card.includes('$ 200'));
+  check('within the limit with a deficit says so', card.includes('with a monthly deficit') && card.includes('>200</bdi>'));
   p.run('leaveSavedDetail()');
   p.run(`myLoans=[${offer(600, 900)}]`);
   p.run('openSavedDetail(0,true)');
@@ -1512,14 +1529,9 @@ console.log('\nCompare width');
 {
   const p = newPage();
   p.run(`saved=[${offer(100, 900)},${offer(90, 1000)}];renderCompare()`);
-  const box = p.el('cmp-table');
-  box.scrollWidth = 341; box.clientWidth = 320;
-  p.run('fitCompareTable()');
-  check('a table that does not fit changes layout', box.classList.contains('stacked'));
-  box.scrollWidth = 320;
-  p.run('fitCompareTable()');
-  check('a table that fits stays a table', !box.classList.contains('stacked'));
-  check('the table knows its column count', p.el('compare-body').innerHTML.includes('--cols:2'));
+  // M3: the table is a grid with one equal column per plan, so it never scrolls sideways
+  check('the table gives each plan a column', p.el('compare-body').innerHTML.includes('grid-template-columns:1.3fr repeat(2,minmax(0,1fr))'));
+  check('the table has no sideways scroll', !extractFunction('renderCompare').includes('overflow-x:auto'));
 }
 
 // ── Numbers pasted from anywhere ───────────────────────────────────────────
@@ -1584,15 +1596,15 @@ console.log('\nShared origin');
   const listeners = {};
   const sandbox = {
     self: { addEventListener: (n, f) => { listeners[n] = f; }, clients: { claim: async () => {} }, location: { origin: 'https://emigo.test' } },
-    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
+    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
     URL, console,
   };
   vm.runInNewContext(sw, sandbox);
   let done; listeners.activate({ waitUntil: (w) => { done = w; } });
   await done;
   check('old emiGo caches are cleared', removed.includes('smartloan-1.3e') && removed.includes('smartloan-v40'));
-  check('the current cache stays', !removed.includes('smartloan-4.3d') && removed.includes('smartloan-4.3c'));
-  check('no other app loses its cache', removed.length === 18 && removed.every((k) => k.startsWith('smartloan-')));
+  check('the current cache stays', !removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
+  check('no other app loses its cache', removed.length === 25 && removed.every((k) => k.startsWith('smartloan-')));
 }
 
 // ── Honest backup and take messages ────────────────────────────────────────
@@ -1740,7 +1752,9 @@ console.log('\nLine direction');
   check('compare sides box the rate', p.el('compare-body').innerHTML.includes('<bdi dir="ltr">5%</bdi> · <bdi>'));
 }
 check('names break only between words', !/overflow-wrap:anywhere/.test(html));
-check('a piece never splits across lines', html.includes('.plan-row-sub bdi,.cmp-sub bdi{white-space:nowrap}'));
+check('a piece never splits across lines', html.includes('.m3 .row .s bdi{white-space:nowrap}'));
+check('compare: "no winner here" is gone in every language', !html.includes('لا يوجد فائز هنا') && !html.includes('There is no winner here') && !html.includes('Aquí no hay ganador'));
+check('compare: the table title has no dangling currency symbol', !html.includes("${getCurrencySymbol()?' · '+getCurrencySymbol():''}"));
 
 // ── Every mix of amount, term and rate: what the screen says must be true ──
 console.log('\nCompare scenarios');
@@ -1893,7 +1907,7 @@ console.log('\nMy loans 4.2');
   check('so B is the only cheapest, by its own rate', f.winners.length === 1 && f.winners[0].label === 'B' && f.minR === 4.5);
   p.run('renderCompare()');
   const body = p.el('compare-body').innerHTML;
-  check('the compare says the bank payment was not used', body.includes('The bank payment entered for <bdi>B</bdi> does not cover the amount or is not realistic, so it was not used.'));
+  check('the compare says the bank payment was not used', body.includes('The bank payment entered for plan <i class="av b">B</i> does not cover the amount or is not realistic, so it was not used.'));
   check('and never shows 0% for it', !body.includes('>0%<'));
   check('1,700 instead of 170 is not realistic', p.run('bankPayIssue(7000,48,1700)') === 'high');
   check('170 still gives 7.73%', p.run('validBankPay(7000,48,170)') === true && Math.abs(p.run('impliedRate(7000,170,48)') * 100 - 7.73) < 0.005);
@@ -1923,18 +1937,18 @@ console.log('\nMy loans 4.2');
   check('Arabic: 11 months and 2 years read correctly', spans(47).includes('<span>آخر 11 شهرا</span>') && spans(60).includes('<span>آخر سنتين</span>'));
   p.run(`lang='es'`);
   let b = spans(48);
-  check('Spanish: "dura 1 año más"', b.includes('<bdi>B</bdi> dura 1 año más, así que su cuota es menor'));
-  check('Spanish: "frente al 5%"', b.includes('frente al <bdi dir="ltr">5%</bdi> de <bdi>A</bdi>.'));
-  check('Spanish: the table says Tasa', b.includes('>Tasa</td>') && !b.includes('>Interés</td>'));
+  check('Spanish: "dura 1 año más"', b.includes('El plan <i class="av b">B</i> dura 1 año más, así que su cuota es menor'));
+  check('Spanish: "frente al 5%"', b.includes('frente al <bdi dir="ltr">5%</bdi> <span class="nw">de <i class="av a">A</i>.</span>') && b.includes('El plan <i class="av b">B</i> es más barato'));
+  check('Spanish: the table says Tasa', b.includes('>Tasa</span>') && !b.includes('>Interés</span>'));
   check('Spanish: no literal "es más largo/corto" is left', !p.run('compareQ2.toString()').includes('es más largo') && !p.run('compareQ2.toString()').includes('es más corto'));
   p.run(`lang='en'`);
   facts(p, real(p, 7000, 36, 5, 'A'), real(p, 10000, 36, 4.5, 'B')); p.run('renderCompare()');
   check('mixed amounts: per 1,000 is about the payment and interest', p.el('compare-body').innerHTML.includes('So we compare the payment and interest per 1,000.'));
   facts(p, real(p, 7000, 36, 5, 'A'), real(p, 10000, 36, 5, 'B')); p.run('renderCompare()');
   b = p.el('compare-body').innerHTML;
-  check('mixed amounts, same rate: the note stops after "not the bank"', b.includes('comes from the bigger amount, not the bank.</p>') && !b.includes('per 1,000.</p>'));
+  check('mixed amounts, same rate: the note stops after "not the bank"', b.includes('comes from the bigger amount, not the bank.</span>') && !b.includes('per 1,000.</span>'));
   facts(p, real(p, 7000, 36, 5, 'A', 230), real(p, 7000, 48, 5, 'B', 230)); p.run('renderCompare()');
-  check('equal payments: the shorter one has less interest', p.el('compare-body').innerHTML.includes('Same payment, and <bdi>A</bdi> has less interest because it is shorter.'));
+  check('equal payments: the shorter one has less interest', p.el('compare-body').innerHTML.includes('The same payment, and plan <i class="av a">A</i> has less interest because it is shorter.'));
 }
 {
   const p = newPage();
@@ -2016,7 +2030,7 @@ check('a long receipt label can wrap instead of the number', /\.b-line>span\{min
 check('a home strip cell puts the label above the number', /\.b-tri span\{display:block/.test(html) && /\.b-tri b\{display:block/.test(html));
 check('the share message has only the Google Play link', !html.includes('WEB_URL') && !html.includes('iPhone & browser') && !html.includes('آيفون والمتصفح') && !html.includes('iPhone y navegador') && html.includes("Google Play:\\n'+PLAY_URL;"));
 check('the page starts in standards mode with the ownership notice after it', html.startsWith('<!DOCTYPE html>') && html.includes('Copyright (c) 2026 Smart Apps Flow') && html.includes('<meta name="copyright"'));
-check('English uses the short Payments label on home', html.includes("lang==='es'?'Cuotas':'Payments'") && !html.includes("'Existing Payments'"));
+check('English uses the short Payments label on home', html.includes("W('الأقساط','Cuotas','Payments')") && !html.includes("'Existing Payments'"));
 
 // ── 4.3: the financial profile is optional ─────────────────────────────────
 console.log('\nOptional profile (4.3)');
@@ -2065,7 +2079,7 @@ const NO_PROFILE = `profileSaved=false;profile={salary:'',income:'0',expenses:''
   check('no profile: compare has no income ratio row', !cmp.includes('>DTI<'));
   check('no profile: compare has no remainder row', !cmp.includes('Monthly Remainder'));
   check('no profile: compare has no limit warning', !cmp.includes('exceeds the bank limit'));
-  check('no profile: compare says the numbers are as saved', cmp.includes("Each plan's numbers as you saved them."));
+  check('no profile: compare has no subtitle and no "no winner"', !cmp.includes('There is no winner') && !cmp.includes('How each plan affects your budget') && cmp.includes('Amounts in <bdi dir="ltr">$</bdi>'));
   p.run(`profileSaved=true;profile.salary='500'`);
   p.run('renderCompare()');
   const cmp2 = p.el('compare-body').innerHTML;
@@ -2085,23 +2099,23 @@ const NO_PROFILE = `profileSaved=false;profile={salary:'',income:'0',expenses:''
   check('no profile: charts have no income card', p.el('income-dist-card').style.display === 'none');
   p.run(`profileSaved=true;profile.salary='1500';profile.expenses='500'`);
   p.run('applyProfileFold()');
-  check('profile: the card is open by default', p.el('profile-fold').style.display === '' && p.el('profile-fold-body').hidden === false && p.el('profile-fold-btn')['aria-expanded'] === 'true');
+  check('profile: the card is there and has no fold', p.el('profile-fold').style.display === '' && !html.includes('toggleProfileFold') && !html.includes('id="profile-fold-btn"'));
   check('profile: no invitation row', p.el('profile-invite').style.display === 'none');
   check('profile: charts keep the income card', p.el('income-dist-card').style.display === '');
   check('profile: calculation details start closed', p.el('basis-rows').hidden === true);
   p.run('toggleCalcDetails()');
   check('profile: details open on tap', p.el('basis-rows').hidden === false && p.el('calc-details-btn')['aria-expanded'] === 'true');
-  p.run('toggleProfileFold()');
-  check('folded: the body and the details are hidden', p.el('profile-fold-body').hidden === true && p.el('basis-rows').hidden === true && p.el('profile-fold-btn')['aria-expanded'] === 'false');
-  check('folded: the income card in charts is hidden too', p.el('income-dist-card').style.display === 'none');
-  check('folded: no invitation row either', p.el('profile-invite').style.display === 'none');
-  check('folded: the choice is stored apart from the user data', store.emigo_report_fold === '1' && p.sandbox.persisted === 0);
-  check('folded: it comes back on restart', p.run('readLoanOnly()') === true);
-  p.run('toggleProfileFold()');
-  check('unfolded: stored again', store.emigo_report_fold === '0' && p.run('readLoanOnly()') === false);
+  p.run('toggleProfileShown()');
+  check('hidden in Settings: the bank limit card leaves the report', p.el('profile-fold').style.display === 'none');
+  check('hidden in Settings: the income card leaves the charts', p.el('income-dist-card').style.display === 'none');
+  check('hidden in Settings: no invitation row either', p.el('profile-invite').style.display === 'none');
+  check('hidden in Settings: stored apart from the user data', store.emigo_report_fold === '1' && p.sandbox.persisted === 0);
+  check('hidden in Settings: it comes back on restart', p.run('readLoanOnly()') === true);
+  p.run('toggleProfileShown()');
+  check('shown again: stored again', store.emigo_report_fold === '0' && p.run('readLoanOnly()') === false && p.el('profile-fold').style.display === '');
 }
 check('the fold choice is not part of the saved file or a backup', !/loanOnly/.test(extractFunction('persistState')) && !/loanOnly|REPORT_FOLD_KEY/.test(extractFunction('importBackup')) && !/loanOnly/.test(extractFunction('applyLoadedState')));
-check('folded: the income numbers live only inside the folded body',
+check('the income numbers live only inside the profile card',
   html.indexOf('id="profile-fold-body"') < html.indexOf('id="banklimit-card"') && html.indexOf('id="banklimit-card"') < html.indexOf('id="basis-rows"')
   && html.indexOf('id="basis-rows"') < html.indexOf('id="profile-invite"'));
 {
@@ -2161,33 +2175,36 @@ check('the summary lists amount, interest, then total cost', (() => {
 })());
 check('calculation details start closed every time the report opens', /_calcDetailsOpen=false;[\s\S]*applyProfileFold\(\);/.test(extractFunction('renderResults')));
 check('the split bar is the principal share of the total cost', extractFunction('renderResults').includes('(principal/r.total)*100'));
-check('a long payment gets a smaller size, not a wrap', extractFunction('renderResults').includes('payLen>16?22:payLen>13?26:32') && /\.b-pay\{[^}]*white-space:nowrap/.test(html));
+check('a long payment gets a smaller size, not a wrap', extractFunction('renderResults').includes('payLen>13?28:payLen>10?32:40') && extractFunction('renderResults').includes('bigMoney(payTxt,paySize)'));
 {
   // Home: one compact card. The ring follows the remainder share and stays inside 0-100.
   const p = newPage();
   p.run(extractFunction('renderHome').replace('function renderHome(', 'function renderHomeReal('));
   p.run(`profile.salary='1500';profile.expenses='500';profile.variable='0';profile.existing='0'`);
   p.run('renderHomeReal()');
-  const card = p.el('home-remaining-card').innerHTML;
-  check('home: the ring arc is the remainder share', card.includes('--p:66.67'));
+  const card = p.el('home-profile-card').innerHTML;
+  const cells = card.slice(card.indexOf('id="home-profile-rows"'), card.indexOf('id="home-gain-row"'));
+  check('home: the ring arc is the remainder share', card.includes('stroke-dasharray="125.7 188.5"'));
   check('home: the ring shows a whole percent', card.includes('>67%</span>'));
-  check('home: the strip has income, expenses and payments', p.el('home-profile-rows').innerHTML.includes('Payments') && p.el('home-profile-rows').innerHTML.includes('$ 1,500'));
-  check('home: the invitation row is hidden', p.el('home-profile-invite').style.display === 'none' && p.el('home-profile-card').style.display === '');
+  check('home: the cells have income, expenses and payments, without the currency', cells.includes('Payments') && cells.includes('>1,500<') && !cells.includes('$'));
+  check('home: Edit is the card action', card.includes('class="tb pcp" id="home-edit-profile-btn"'));
+  check('home: the invitation row is hidden', p.el('home-profile-invite-wrap').style.display === 'none' && p.el('home-profile-card').style.display === '');
   p.run(`profile.expenses='1700'`);
   p.run('renderHomeReal()');
-  const def = p.el('home-remaining-card').innerHTML;
-  check('home: a deficit keeps the ring at zero', def.includes('--p:0;'));
-  check('home: a deficit is named and red', def.includes('Monthly Deficit') && def.includes('color:var(--risk)'));
+  const def = p.el('home-profile-card').innerHTML;
+  check('home: a deficit keeps the ring at zero', def.includes('stroke-dasharray="0.0 188.5"'));
+  check('home: a deficit is named and red', def.includes('Monthly Deficit') && def.includes('color:var(--err)'));
   p.run(NO_PROFILE);
   p.run('renderHomeReal()');
-  check('home: no profile shows the invitation row', p.el('home-profile-invite').style.display === '' && p.el('home-profile-card').style.display === 'none');
-  check('home: no profile hero talks about the loan only', p.el('hero-sub').textContent === 'See the payment and interest in seconds');
+  check('home: no profile shows the invitation row', p.el('home-profile-invite-wrap').style.display === '' && p.el('home-profile-card').style.display === 'none');
+  check('home: the floating button says what it does', p.el('fab-calc-lbl').textContent === 'Calculate a loan');
+  check('home: no profile, no Edit action', !p.el('home-profile-card').innerHTML.includes('home-edit-profile-btn'));
 }
 check('the tour does not force step 1 for a user without a profile', !/else want='step1'/.test(html));
 check('the profile step of the tour says it is optional', html.includes('ملفك المالي (اختياري)') && html.includes('يمكنك حساب القرض بدونه'));
 check('the loan form shows the saved-profile line only while the profile is shown', extractFunction('renderStep3Dynamic').includes('if(showProfile()){'));
-check('every new button and row is at least 44px', /\.b-edit\{[^}]*min-height:44px/.test(html) && /\.b-add\{[^}]*min-height:44px/.test(html)
-  && /\.b-more\{[^}]*min-height:44px/.test(html) && /\.b-link\{[^}]*min-height:44px/.test(html) && /\.b-fold-head\{[^}]*min-height:50px/.test(html) && /\.b-row\{[^}]*min-height:58px/.test(html));
+check('every M3 button and row is at least 40px (HANDOFF 11)', /\.m3 \.tb\{[^}]*height:40px/.test(html) && /\.m3 \.ib\{width:48px;height:48px/.test(html)
+  && /\.m3 \.row\{[^}]*min-height:72px/.test(html) && /\.m3 \.fb\{[^}]*height:56px/.test(html) && /\.m3 \.vch\{[^}]*height:40px/.test(html));
 
 // ── 4.3.1: one hide switch for the whole app ───────────────────────────────
 console.log('\nOne hide switch (4.3.1)');
@@ -2199,15 +2216,15 @@ console.log('\nOne hide switch (4.3.1)');
   p.run(extractFunction('renderHome').replace('function renderHome(', 'function renderHomeReal('));
   p.run(`profile.salary='2332';profile.expenses='1050';profile.variable='0';profile.existing='0';saved=[${offer(209.8, 552.67, { amount: 7000, period: 36 })},${offer(159.62, 661.97, { amount: 7000, period: 48, rate: 4.5 })}]`);
   p.run('renderHomeReal()');
-  check('shown: the home card is there and the hidden row is not', p.el('home-profile-card').style.display === '' && p.el('home-profile-hidden').style.display === 'none');
+  check('shown: the profile card is there', p.el('home-profile-card').style.display === '' && p.el('home-profile-card').innerHTML.includes('%'));
   check('shown: plan rows keep their flag', p.run('planRow(saved[0],0,false)').includes('plan-row-flag'));
   p.run('setLoanOnly(true)');
   p.run('renderHomeReal()');
-  const row = p.el('home-profile-hidden');
-  check('hidden: the home card is gone', p.el('home-profile-card').style.display === 'none');
-  check('hidden: one row says the profile is hidden', row.style.display === '' && row.innerHTML.includes('Hidden') && row.innerHTML.includes('Show them in Settings'));
-  check('hidden: the row shows no money', !/\$\s?\d/.test(row.innerHTML));
-  check('hidden: no invitation row either', p.el('home-profile-invite').style.display === 'none');
+  const card = (p.el('home-profile-card').innerHTML + p.el('home-total-card').innerHTML).replace(/<[^>]*>/g, ' ');
+  check('hidden: the whole profile card leaves home, with no gap', p.el('home-profile-card').style.display === 'none' && p.el('home-total-card').style.display === 'none');
+  check('hidden: no number is left in the page either', !/\d/.test(card));
+  check('hidden: no Edit action', !p.el('home-profile-card').innerHTML.includes('home-edit-profile-btn'));
+  check('hidden: no invitation row either', p.el('home-profile-invite-wrap').style.display === 'none');
   check('hidden: plan rows have no limit flag', !p.run('planRow(saved[0],0,false)').includes('plan-row-flag'));
   p.run('renderCompare()');
   const cmp = p.el('compare-body').innerHTML;
@@ -2216,13 +2233,11 @@ console.log('\nOne hide switch (4.3.1)');
   p.run('setProfileShown(true)');
   check('the switch shows it again and remembers it', p.run('loanOnly') === false && store.emigo_report_fold === '0');
   p.run('renderHomeReal()');
-  check('shown again: the card is back', p.el('home-profile-card').style.display === '' && p.el('home-profile-hidden').style.display === 'none');
+  check('shown again: the card is back', p.el('home-profile-card').style.display === '' && p.el('home-profile-card').innerHTML.includes('%'));
 }
-check('folding in the report also refreshes home', extractFunction('toggleProfileFold').includes('renderHome()'));
-check('the hidden row is a tour target too', html.includes('id="home-profile-hidden" data-guide-id="profile"'));
-check('the donut is large when the income card is not shown', extractFunction('drawCharts').includes("showProfile()?'':' big'") && extractFunction('applyProfileFold').includes("dw.classList.toggle('big',!open)"));
-check('the large donut fills the card width on any phone', /\.donut-wrap\.big \.donut-svg\{align-self:center;width:min\(250px,68vw\)/.test(html));
-check('the large legend keeps each number on one line', /\.donut-wrap\.big \.donut-legend-val\{flex:none;white-space:nowrap/.test(html));
+check('the Settings switch refreshes home and the report', extractFunction('setProfileShown').includes('renderHome()') && extractFunction('setProfileShown').includes('renderProfileSwitches()'));
+check('the profile card is not a button and has no arrow', html.includes('<section class="hero" id="home-profile-card" data-guide-id="profile"') && !html.includes('home-profile-hidden') && !html.includes('openProfileSettings') && !html.includes('home-profile-hint'));
+check('charts: no donut is left, and nothing grows to fill space', !extractFunction('drawCharts').includes('donut') && !html.includes('donut-wrap big') && !html.includes(".donut-wrap.big"));
 
 // ── 4.3.2: hide from home, hide on open, new demo numbers ──────────────────
 console.log('\nPrivacy on home (4.3.2)');
@@ -2234,42 +2249,24 @@ console.log('\nPrivacy on home (4.3.2)');
   p.run('function renderHome(){renderHomeReal();}');
   p.run(`profile.salary='2332';profile.expenses='1050';profile.variable='0'`);
   p.run('renderHomeReal()');
-  const card = p.el('home-remaining-card').innerHTML;
-  check('the home card has no eye button', !card.includes('home-hide-profile-btn') && !card.includes('b-eye') && card.includes('id="home-edit-profile-btn"'));
+  const card = p.el('home-profile-card').innerHTML;
+  check('the home card has no eye button', !card.includes('home-hide-profile-btn') && !card.includes('b-eye') && !html.includes('hideProfileNow'));
   check('settings: the show switch is on while the profile is shown', p.el('settings-show-row')['aria-checked'] === 'true' || (p.run('renderProfileSwitches()'), p.el('settings-show-row')['aria-checked'] === 'true'));
   p.run('toggleProfileShown()');
-  check('settings switch off: home hides the profile at once', p.el('home-profile-card').style.display === 'none' && p.el('home-profile-hidden').style.display === '');
+  check('settings switch off: home drops the profile card at once', p.el('home-profile-card').style.display === 'none');
   check('settings switch off: stored for the next open', store.emigo_report_fold === '1' && p.sandbox.persisted === 0);
   check('settings switch off: it says so', p.el('settings-show-row')['aria-checked'] === 'false');
-  check('the hidden row is a plain row with an arrow', p.el('home-profile-hidden').innerHTML.includes('plan-row-chev') && !p.el('home-profile-hidden').innerHTML.includes('b-eye'));
-  p.run(`function openSettings(){calls.push('settings');}`);
-  p.run('openProfileSettings()');
-  check('the hidden row opens Settings, where the switch is', p.sandbox.calls.includes('settings'));
-  check('the hidden row alone does not show the numbers', p.run('loanOnly') === true);
   p.run('toggleProfileShown()');
   check('settings switch on: the card is back', p.el('home-profile-card').style.display === '' && p.el('settings-show-row')['aria-checked'] === 'true' && store.emigo_report_fold === '0');
-  p.run('toggleProfileFold()');
-  check('folding in the report moves the settings switch too', p.el('settings-show-row')['aria-checked'] === 'false');
-  p.run('toggleProfileFold()');
-  // hide on open
-  check('hide on open starts off', p.run('readHideOnOpen()') === false);
-  p.run('hideProfileOnLeave()');
-  check('leaving the app does nothing while the setting is off', p.run('loanOnly') === false);
-  p.run('toggleHideOnOpen()');
-  check('turning it on is stored apart from the user data', store.emigo_hide_on_open === '1' && p.sandbox.persisted === 0);
-  check('turning it on hides the profile now', p.run('loanOnly') === true && p.el('home-profile-card').style.display === 'none');
-  check('the switch says it is on', p.el('settings-hide-row')['aria-checked'] === 'true');
-  p.run('setProfileShown(true)');
-  check('the user can still show it while the setting is on', p.run('loanOnly') === false);
-  p.run('hideProfileOnLeave()');
-  check('leaving the app hides it again', p.run('loanOnly') === true && store.emigo_report_fold === '1');
-  store.emigo_report_fold = '0';
-  check('a fresh open starts hidden even if it was shown last time', p.run('readLoanOnly()||readHideOnOpen()') === true);
-  p.run('toggleHideOnOpen()');
-  check('turning it off is stored', store.emigo_hide_on_open === '0' && p.el('settings-hide-row')['aria-checked'] === 'false');
+  // "hide on open" from 4.3.2 is retired: whoever had it on stays hidden, once
+  p.sandbox.localStorage.removeItem = (k) => { delete store[k]; };
+  store.emigo_hide_on_open = '1';
+  check('a user who had "hide on open" stays hidden', p.run('retireHideOnOpen()') === true && store.emigo_report_fold === '1');
+  check('then the old key is removed', !('emigo_hide_on_open' in store) || store.emigo_hide_on_open === undefined);
+  check('a user who never had it is not hidden', p.run('retireHideOnOpen()') === false);
   p.run(`profileSaved=false`);
   p.run('renderProfileSwitches()');
-  check('without a profile both switches are hidden', p.el('settings-show-row').style.display === 'none' && p.el('settings-hide-row').style.display === 'none');
+  check('without a profile the switch is hidden', p.el('settings-show-row').style.display === 'none');
 }
 {
   const p = newPage();
@@ -2277,18 +2274,19 @@ console.log('\nPrivacy on home (4.3.2)');
   p.run(`currency='KWD';profile.salary='950000000';profile.expenses='500';profile.variable='0';profile.existing='0'`);
   p.run('renderHomeReal()');
   check('the home strip stays three cells, even with a 9-digit income', !html.includes('.b-tri.long') && !p.el('home-profile-rows').classList.contains('long'));
-  check('a long remainder gets a smaller size', p.el('home-remaining-card').innerHTML.includes('font-size:16px'));
+  check('a long remainder gets a smaller size', /class="num big" style="font-size:(28|32)px/.test(p.el('home-profile-card').innerHTML));
   p.run(`currency='USD';profile.salary='2332';profile.expenses='1050'`);
   p.run('renderHomeReal()');
-  check('a normal income keeps the full size', p.el('home-remaining-card').innerHTML.includes('font-size:22px'));
+  check('a normal income keeps the full 40px size', !/class="num big" style="font-size/.test(p.el('home-profile-card').innerHTML));
+  check('long cell numbers step down, never below 12px', extractFunction('renderHome').includes('size:n>11?13:n>9?14:16'));
 }
-check('a long remainder wraps at the currency instead of being cut', /\.b-big\{[^}]*overflow-wrap:break-word/.test(html) && !/\.b-big\{[^}]*text-overflow:ellipsis/.test(html));
-check('the loan-ending line has its own full-width row on home', html.includes('<p class="home-gain b-gain" id="home-gain-row" hidden></p>') && extractFunction('renderHome').includes('gainRow.hidden=!gain') && !/b-prof-txt[\s\S]{0,400}\$\{gain\}/.test(extractFunction('renderHome')));
-check('the app reads hide on open at start', html.includes('let loanOnly=readLoanOnly()||readHideOnOpen();'));
-check('leaving the app runs the hide check', /document\.addEventListener\('visibilitychange', function\(\)\{[\s\S]{0,140}else hideProfileOnLeave\(\);/.test(html));
-check('a backup never changes hide on open', !/HIDE_ON_OPEN_KEY|hide_on_open/.test(extractFunction('importBackup')) && !/hideOnOpen/i.test(extractFunction('persistState')));
-check('demo mode uses a screen icon, not an eye', /id="home-demo-btn"[^>]*>\s*<svg[^>]*><path d="M2 3h20"\/>/.test(html) && !html.includes('M2 12s3.5-6 10-6') && !html.includes('(eye icon)'));
-check('both settings switches are real switches', html.includes('id="settings-show-row" role="switch"') && html.includes('id="settings-hide-row" role="switch"') && /\.set-row\[aria-checked="true"\] \.set-switch\{/.test(html));
+check('a long remainder wraps at the currency instead of being cut', /\.m3 \.mny\{[^}]*flex-wrap:wrap/.test(html) && !/\.m3 \.mny\{[^}]*text-overflow:ellipsis/.test(html));
+check('the loan-ending line has its own full-width row on home', extractFunction('renderHome').includes(`<p class="lbl gain" id="home-gain-row"\${gain?'':' hidden'}>\${gain}</p>`));
+check('the old hide-on-open key is read once at start', html.includes('let loanOnly=readLoanOnly()||retireHideOnOpen();'));
+check('Settings has one profile switch only', html.includes('id="settings-show-row" role="switch"') && !html.includes('settings-hide-row') && !html.includes('hideProfileOnLeave'));
+check('demo mode uses one icon on home and in Settings, not an eye', (html.match(/<svg class="demo-ic[ "]/g) || []).length === 2 && !html.includes('M2 12s3.5-6 10-6') && !html.includes('(eye icon)') && !html.includes('(screen icon)'));
+check('the settings switch is a real switch', html.includes('id="settings-show-row" role="switch"') && /\.m3 \.row\[aria-checked="false"\] \.swt\{/.test(html));
+check('demo mode uses the incognito icon (owner, 30 Nov)', (html.match(/<svg class="demo-ic[^"]*"[^>]*><path d="M3 11h18"\/>/g) || []).length === 2);
 {
   const p = newPage();
   const demo = p.run(`JSON.stringify(buildDemoBundle({lang:'en',currency:'USD',currentTheme:'light'}).profile)`);
@@ -2298,6 +2296,51 @@ check('both settings switches are real switches', html.includes('id="settings-sh
   p.run(`profile=${demo};myLoans=[];saved=buildDemoBundle({lang:'en',currency:'USD',currentTheme:'light'}).saved`);
   check('both demo offers fit the demo bank limit', p.run('saved.every(s=>planWithinBankLimit(s.results.monthly))') === true);
 }
+
+// ── 4.4: the schedule fills the screen ─────────────────────────────────────
+console.log('\nSchedule (4.4)');
+check('no fixed 60vh height is left on the schedule', !/max-height:60vh/.test(html));
+check('the rows box is sized to end above the screen bottom', extractFunction('fitScheduleRows').includes('window.innerHeight-rows.getBoundingClientRect().top-gap') && extractFunction('renderSchedule').includes('fitScheduleRows()'));
+check('the measured height is what the rows box gets', extractFunction('fitScheduleRows').includes("rows.style.maxHeight=Math.max(240,h)+'px';") && !/maxHeight='60vh'|maxHeight=.60vh/.test(html));
+check('the schedule re-fits on resize and rotation', html.includes("window.addEventListener('resize',function(){try{fitScheduleRows();}catch(e){}});") && html.includes("window.addEventListener('orientationchange'"));
+check('the gap under the card is 14px plus the safe area', html.includes('#tc-schedule{padding-bottom:calc(14px + var(--safe-bottom))}'));
+check('numbers are in the text colour, with no colour dots (M3 design)', !/\.sched-cell\.principal\{[^}]*color:#6366f1/.test(html) && !/\.sched-cell\.interest\{[^}]*color:#ec4899/.test(html) && !html.includes('class="sc-dot"'));
+check('the year band is sticky and plain', /\.m3 \.sched-year\{position:sticky;top:0/.test(html) && !html.includes('<div class="sched-row"><div class="sched-year"'));
+{
+  const p = newPage();
+  for (const [a, r, n] of [[7000, 5, 36], [100000, 4.5, 192], [12000, 6.5, 48], [9000, 5.9, 60]]) {
+    const sum = p.run(`(()=>{const rate=${r}/1200,{monthly}=calcLoan(${a},${r}/100,${n});let t=0;for(let i=1;i<=${n};i+=12)t+=yearInterest(${a},rate,monthly,i,${n});return t;})()`);
+    const total = p.run(`calcLoan(${a},${r}/100,${n}).interest`);
+    check(`year bands add up to the total interest: ${a} at ${r}% for ${n}`, Math.abs(sum - total) < 0.01);
+  }
+}
+
+// ── 4.4: charts drawn from the schedule ────────────────────────────────────
+console.log('\nCharts (4.4)');
+{
+  const p = newPage();
+  for (const [a, r, n] of [[7000, 0.05, 36], [100000, 0.045, 192], [12000, 0.065, 48], [5000, 0, 24], [250000, 0.045, 300]]) {
+    const pr = p.run(`loanRows(${a},${r},${n}).rows.reduce((x,q)=>x+q.pr,0)`);
+    const it = p.run(`loanRows(${a},${r},${n}).rows.reduce((x,q)=>x+q.it,0)`);
+    const want = p.run(`calcLoan(${a},${r},${n}).interest`);
+    check(`the chart rows add up to the principal and the interest: ${a} at ${r * 100}% for ${n}`, Math.abs(pr - a) < 0.01 && Math.abs(it - want) < 0.01);
+  }
+  // the same balance as the schedule, month by month
+  const same = p.run(`(()=>{const d=loanRows(7000,0.05,36),r=0.05/12,{monthly}=calcLoan(7000,0.05,36);let b=7000;for(let i=1;i<=36;i++){const ip=b*r;b=Math.max(0,b-(monthly-ip));if(Math.abs(d.rows[i-1].b-b)>1e-9)return false;}return true;})()`);
+  check('the balance chart equals the schedule month by month', same === true);
+  check('half the amount: 7,000 at 5% over 36 months, month 19', p.run('halfMonth(loanRows(7000,0.05,36))') === 19);
+  check('half the amount: 100,000 at 5% over 240 months, month 149', p.run('halfMonth(loanRows(100000,0.05,240))') === 149);
+  p.run(`lang='ar'`);
+  check('Arabic durations read naturally', p.run('durWords(19)') === 'سنة و7 أشهر' && p.run('durWords(36)') === '3 سنوات' && p.run('durWords(149)') === '12 سنة و5 أشهر');
+  p.run(`lang='en'`);
+  check('English durations read naturally', p.run('durWords(19)') === '1 year and 7 months' && p.run('durWords(24)') === '2 years');
+}
+check('the chart is left to right in every language', (html.match(/class="ch" data-chart="bal" dir="ltr"/g) || []).length === 1);
+check('"Where your payment goes" is removed (owner, after a preview)', !html.includes('chart-stack') && !html.includes('أين يذهب قسطك'));
+check('the chart is an image with a text label', extractFunction('balanceSvg').split('role="img" aria-label=').length === 2);
+check('touch shows a value without blocking the page scroll', /\.ch\{position:relative;margin-top:10px;touch-action:pan-y\}/.test(html) && extractFunction('wireCharts').includes("addEventListener('pointerdown',move)"));
+check('the two series colours follow the theme tokens', html.includes("const CH_P='var(--pri)',CH_I='var(--int)'"));
+check('the income split appears only with the profile shown', extractFunction('applyProfileFold').includes("if(inc) inc.style.display=open?'':'none';"));
 
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);
