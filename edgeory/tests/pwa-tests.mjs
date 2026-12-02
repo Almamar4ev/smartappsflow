@@ -113,6 +113,21 @@ assert('the 3 libraries are in the repo, loaded by index.html, and listed in the
 assert('the library cache is kept when a release clears old caches',
   /key !== CACHE && key !== VENDOR_CACHE/.test(sw) && /cacheVendor\)/.test(sw));
 
+// Share App: one short link (edgeory/get) that sends Android to Google Play and
+// everyone else to the web app, so the message never shows com.tradelog.pro.
+const shareFn = (appJs.match(/function shareAppText\(\) \{[\s\S]*?\n\}/) || [''])[0];
+assert('the share message carries the one edgeory/get link and no package name',
+  /var SHARE_URL = 'https:\/\/smartappsflow\.net\/edgeory\/get';/.test(appJs) &&
+  shareFn.includes('SHARE_URL') && !/PLAY_STORE_URL|tradelog/i.test(shareFn));
+const getPage = existsSync(join(root, 'get', 'index.html')) ? readFileSync(join(root, 'get', 'index.html'), 'utf8') : '';
+assert('edgeory/get sends Android to Play and others to /edgeory/, with plain links as a fallback',
+  /^<!DOCTYPE html>/.test(getPage) && /\/Android\/i\.test/.test(getPage) &&
+  getPage.includes("'https://play.google.com/store/apps/details?id=com.tradelog.pro'") &&
+  getPage.includes("location.replace(android ? play : '/edgeory/')") &&
+  getPage.includes('href="/edgeory/"'));
+assert('the service worker lets edgeory/get through instead of serving the app shell',
+  sw.includes(String.raw`if (/\/edgeory\/get(\/|\/index\.html)?$/.test(new URL(req.url).pathname)) return;`));
+
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);
 if (failed) process.exit(1);
