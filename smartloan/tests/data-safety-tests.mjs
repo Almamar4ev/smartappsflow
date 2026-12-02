@@ -90,7 +90,7 @@ const REAL = [
   'syncProfileToInputs', 'goStep', 'calculate', 'openSavedDetail', 'goHome',
   'hasProfile', 'showProfile', 'readLoanOnly', 'setLoanOnly', 'addProfile', 'applyProfileFold',
   'toggleCalcDetails', 'bankVerdict', 'bankStat', 'inviteRowHtml', 'setProfileShown',
-  'toggleProfileShown', 'renderProfileSwitches', 'm3i', 'curPieces', 'moneyV', 'payV', 'bigMoney', 'ringSvg', 'lastLoanEnding', 'planLetter', 'renderValueChips', 'updateCalcEstimate', 'retireHideOnOpen', 'yearInterest', 'loanRows', 'halfMonth', 'durWords',
+  'toggleProfileShown', 'renderProfileSwitches', 'm3i', 'curPieces', 'moneyV', 'payV', 'bigMoney', 'ringSvg', 'lastLoanEnding', 'planLetter', 'renderValueChips', 'updateCalcEstimate', 'sanitizeProfile', 'sanitizeForm', 'cleanNumField', 'retireHideOnOpen', 'yearInterest', 'loanRows', 'halfMonth', 'durWords',
 ];
 
 const STATE = `
@@ -779,7 +779,7 @@ const response = (ok, type) => ({ ok, type, clone() { return this; } });
   check('an offline image does not get the app as its content',
     (await w.request('https://emigo.test/a.png', 'no-cors')).isNetworkError === true);
 }
-check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4g'"));
+check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4h'"));
 check('the first visit does not reload the page', /var hadController = !!navigator\.serviceWorker\.controller/.test(html)
   && /if \(!hadController\) \{ hadController = true; return; \}/.test(html));
 
@@ -1177,7 +1177,7 @@ check('the word best is gone', !html.includes('الأفضل بأقل قسط') &&
   check('the table has no winner colour', !/color:var\(--safe\)/.test(table));
   check('the table comes first and the answers after it, as in 4.1',
     body.indexOf('id="cmp-table"') < body.indexOf('class="t lead"') && body.indexOf('</section>') < body.indexOf('Different amounts'));
-  check('the remainder states its term', /<span class="lbl" style="display:block">3 years<\/span>/.test(rowOf(body, 'Monthly Remainder')));
+  check('the remainder states its term', /<span class="lbl" style="display:block">3 years<\/span>/.test(rowOf(body, 'Monthly remainder')));
 }
 {
   // 10. OMR keeps three decimals on installments, two on the rest.
@@ -1596,15 +1596,15 @@ console.log('\nShared origin');
   const listeners = {};
   const sandbox = {
     self: { addEventListener: (n, f) => { listeners[n] = f; }, clients: { claim: async () => {} }, location: { origin: 'https://emigo.test' } },
-    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
+    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'smartloan-4.4h', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
     URL, console,
   };
   vm.runInNewContext(sw, sandbox);
   let done; listeners.activate({ waitUntil: (w) => { done = w; } });
   await done;
   check('old emiGo caches are cleared', removed.includes('smartloan-1.3e') && removed.includes('smartloan-v40'));
-  check('the current cache stays', !removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
-  check('no other app loses its cache', removed.length === 25 && removed.every((k) => k.startsWith('smartloan-')));
+  check('the current cache stays', !removed.includes('smartloan-4.4h') && removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
+  check('no other app loses its cache', removed.length === 26 && removed.every((k) => k.startsWith('smartloan-')));
 }
 
 // ── Honest backup and take messages ────────────────────────────────────────
@@ -2077,13 +2077,13 @@ const NO_PROFILE = `profileSaved=false;profile={salary:'',income:'0',expenses:''
   p.run('renderCompare()');
   const cmp = p.el('compare-body').innerHTML;
   check('no profile: compare has no income ratio row', !cmp.includes('>DTI<'));
-  check('no profile: compare has no remainder row', !cmp.includes('Monthly Remainder'));
+  check('no profile: compare has no remainder row', !cmp.includes('Monthly remainder'));
   check('no profile: compare has no limit warning', !cmp.includes('exceeds the bank limit'));
   check('no profile: compare has no subtitle and no "no winner"', !cmp.includes('There is no winner') && !cmp.includes('How each plan affects your budget') && cmp.includes('Amounts in <bdi dir="ltr">$</bdi>'));
   p.run(`profileSaved=true;profile.salary='500'`);
   p.run('renderCompare()');
   const cmp2 = p.el('compare-body').innerHTML;
-  check('with a profile: compare keeps both income rows', cmp2.includes('>DTI<') && cmp2.includes('Monthly Remainder'));
+  check('with a profile: compare keeps both income rows', cmp2.includes('>DTI<') && cmp2.includes('Monthly remainder'));
   check('with a profile: compare keeps the limit warning', cmp2.includes('exceeds the bank limit'));
   check('with a profile: a plan row keeps its flag', p.run('planRow(saved[0],0,false)').includes('plan-row-flag'));
 }
@@ -2193,7 +2193,7 @@ check('a long payment gets a smaller size, not a wrap', extractFunction('renderR
   p.run('renderHomeReal()');
   const def = p.el('home-profile-card').innerHTML;
   check('home: a deficit keeps the ring at zero', def.includes('stroke-dasharray="0.0 188.5"'));
-  check('home: a deficit is named and red', def.includes('Monthly Deficit') && def.includes('color:var(--err)'));
+  check('home: a deficit is named and red', def.includes('Monthly deficit') && def.includes('color:var(--err)'));
   p.run(NO_PROFILE);
   p.run('renderHomeReal()');
   check('home: no profile shows the invitation row', p.el('home-profile-invite-wrap').style.display === '' && p.el('home-profile-card').style.display === 'none');
@@ -2228,7 +2228,7 @@ console.log('\nOne hide switch (4.3.1)');
   check('hidden: plan rows have no limit flag', !p.run('planRow(saved[0],0,false)').includes('plan-row-flag'));
   p.run('renderCompare()');
   const cmp = p.el('compare-body').innerHTML;
-  check('hidden: compare has no income rows and no limit warning', !cmp.includes('>DTI<') && !cmp.includes('Monthly Remainder') && !cmp.includes('exceeds the bank limit'));
+  check('hidden: compare has no income rows and no limit warning', !cmp.includes('>DTI<') && !cmp.includes('Monthly remainder') && !cmp.includes('exceeds the bank limit'));
   check('hidden: the profile still counts as saved', p.run('hasProfile()') === true);
   p.run('setProfileShown(true)');
   check('the switch shows it again and remembers it', p.run('loanOnly') === false && store.emigo_report_fold === '0');
@@ -2341,6 +2341,30 @@ check('the chart is an image with a text label', extractFunction('balanceSvg').s
 check('touch shows a value without blocking the page scroll', /\.ch\{position:relative;margin-top:10px;touch-action:pan-y\}/.test(html) && extractFunction('wireCharts').includes("addEventListener('pointerdown',move)"));
 check('the two series colours follow the theme tokens', html.includes("const CH_P='var(--pri)',CH_I='var(--int)'"));
 check('the income split appears only with the profile shown', extractFunction('applyProfileFold').includes("if(inc) inc.style.display=open?'':'none';"));
+
+// ── Audit (2 Dec 2026): a tampered backup or storage cannot put odd values into the profile or the form ──
+console.log('\nTampered data');
+{
+  const p = newPage();
+  const prof = p.run(`JSON.stringify(sanitizeProfile({salary:'1,500',income:{x:1},expenses:'<b>9</b>',variable:-50,existing:'100',bankLimit:'900',limitBasis:'evil',extra:'<script>',employment:'x'.repeat(99)}))`);
+  const q = JSON.parse(prof);
+  check('profile: only known keys survive', !('extra' in q) && Object.keys(q).length === 9);
+  check('profile: numbers become clean digits', q.salary === '1500' && q.income === '' && q.expenses === '9' && q.existing === '100');
+  check('profile: a bank limit outside 1-100 falls back to 40', q.bankLimit === '40');
+  check('profile: the basis is gross or net only', q.limitBasis === 'gross');
+  check('profile: text keys are cut short', q.employment.length === 20);
+  check('profile: a good profile is kept as it is', p.run(`JSON.stringify(sanitizeProfile({salary:'3000',income:'0',expenses:'500',variable:'200',existing:'0',employment:'full',risk:'medium',bankLimit:'45',limitBasis:'net'}))`) === JSON.stringify({salary:'3000',income:'0',expenses:'500',variable:'200',existing:'0',employment:'full',risk:'medium',bankLimit:'45',limitBasis:'net'}));
+  const base = `{loanType:'personal',amount:'',period:'36',rate:'5',startMonth:3,startYear:2026}`;
+  const f = JSON.parse(p.run(`JSON.stringify(sanitizeForm({loanType:'"><img>',amount:'12,000.5',period:9999,rate:'abc',startMonth:44,startYear:'x',junk:1},${base}))`));
+  check('form: an unknown loan type keeps the current one', f.loanType === 'personal' && !('junk' in f));
+  check('form: the amount is clean digits', f.amount === '12000.5');
+  check('form: impossible term, rate and dates keep the current ones', f.period === '36' && f.rate === '5' && f.startMonth === 3 && f.startYear === 2026);
+  const g = JSON.parse(p.run(`JSON.stringify(sanitizeForm({loanType:'car',amount:'7000',period:'48',rate:'4.5',startMonth:0,startYear:2025},${base}))`));
+  check('form: a good form is kept', g.loanType === 'car' && g.amount === '7000' && g.period === '48' && g.rate === '4.5' && g.startMonth === 0 && g.startYear === 2025);
+}
+check('import and start-up use the same filters', /profile=sanitizeProfile\(s\.profile\)/.test(extractFunction('importBackup')) && /form=sanitizeForm\(s\.form,form\)/.test(extractFunction('importBackup')) && /profile=sanitizeProfile\(s\.profile\)/.test(extractFunction('applyLoadedState')));
+check('the native export deletes its temporary copy', extractFunction('doExportShare').includes("Filesystem.deleteFile({path:filename, directory:'CACHE'})"));
+check('no emoji in backup messages', !/[\u2705\u274c]/.test(extractFunction('importBackup') + extractFunction('exportBackup') + extractFunction('doExportShare')));
 
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);

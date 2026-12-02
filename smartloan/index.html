@@ -449,7 +449,7 @@ html.guide-tour-on .screen{animation:none!important}
 .hero-sub{font-size:12px;color:rgba(255,255,255,.85);line-height:1.35}
 .hero-chev{flex-shrink:0}
 #app[dir="rtl"] .hero-chev{transform:scaleX(-1)}
-.home-section-title{font-size:13px;font-weight:500;color:var(--txt2);text-transform:uppercase;letter-spacing:.5px;padding:0 20px;margin-bottom:10px}
+.home-section-title{font-size:13px;font-weight:500;color:var(--txt2);letter-spacing:.5px;padding:0 20px;margin-bottom:10px}
 .home-section-sub{font-size:12px;color:var(--txt3);margin:3px 0 0;line-height:1.5}
 .saved-mini-list{padding:0 20px;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
 .saved-mini-card{background:var(--bg2);border:1px solid var(--brd);border-radius:14px;padding:13px 15px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s}
@@ -585,7 +585,7 @@ html.guide-tour-on .screen{animation:none!important}
 .step-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 20px 6px;-webkit-overflow-scrolling:touch;min-height:0}
 .step-title{font-size:23px;font-weight:500;color:var(--txt);margin-bottom:18px;letter-spacing:-.3px}
 .field-wrap{margin-bottom:18px}
-label.lbl{display:block;color:var(--lbl);font-size:13px;font-weight:500;margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase}
+label.lbl{display:block;color:var(--lbl);font-size:13px;font-weight:500;margin-bottom:8px;letter-spacing:.5px}
 .input-wrap{position:relative}
 .input-prefix{position:absolute;top:50%;transform:translateY(-50%);color:var(--acc);font-size:15px;font-weight:500;pointer-events:none;z-index:1;inset-inline-start:15px}
 .input-suffix{position:absolute;top:50%;transform:translateY(-50%);color:var(--acc);font-size:15px;font-weight:500;pointer-events:none;z-index:1;inset-inline-end:15px}
@@ -661,10 +661,10 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .tab-content.active{display:flex}
 .kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kpi-card{background:var(--bg2);border-radius:14px;padding:14px 12px;border-top:3px solid}
-.kpi-label{color:var(--lbl);font-size:12px;font-weight:500;margin:0 0 6px;text-transform:uppercase;letter-spacing:.3px}
+.kpi-label{color:var(--lbl);font-size:12px;font-weight:500;margin:0 0 6px;letter-spacing:.3px}
 .kpi-val{font-size:16px;font-weight:500;margin:0}
 .card{background:var(--bg2);border-radius:14px;padding:17px 16px}
-.card-label{color:var(--lbl);font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin:0 0 10px}
+.card-label{color:var(--lbl);font-size:13px;font-weight:500;letter-spacing:.5px;margin:0 0 10px}
 .card-big{color:var(--txt);font-size:22px;font-weight:500;margin:0 0 5px}
 .card-sub{color:var(--txt2);font-size:14px}
 .adv-card{background:var(--bg2);border-radius:14px;padding:17px 16px;border:1.5px solid}
@@ -814,7 +814,7 @@ input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;margin:6px 0
 .cmp-end{font-size:13px;color:var(--txt2);margin:10px 0 0;padding-top:10px;border-top:1px solid var(--brd)}
 .sim-field{margin-bottom:18px}
 .sim-label-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.sim-label-row .lbl{color:var(--txt);font-size:14px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+.sim-label-row .lbl{color:var(--txt);font-size:14px;font-weight:500;letter-spacing:.5px}
 .sim-val{color:var(--txt);font-weight:500;font-size:15px}
 .edit-btn{display:inline-flex;align-items:center;gap:4px;font-weight:500;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1.5px solid color-mix(in srgb,var(--acc) 35%,transparent);border-radius:7px;color:var(--acc);font-size:12px;padding:4px 9px;cursor:pointer;transition:all .2s}
 .edit-btn.active{border-color:var(--acc)}
@@ -1062,13 +1062,13 @@ b,strong{font-weight:500}
   </div>
   <div class="step-progress"><div class="step-progress-fill" style="width:50%"></div></div>
   <div class="step-body">
-    <h2 class="step-title" id="s1-title">Income Details</h2>
+    <h2 class="step-title" id="s1-title">Income details</h2>
     <div class="field-wrap" data-guide-id="salary">
-      <div class="lbl-with-tip"><label class="lbl" id="lbl-salary">MONTHLY SALARY</label><button type="button" class="guide-tip-btn" onclick="openGuideTip('salary')" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></div>
+      <div class="lbl-with-tip"><label class="lbl" id="lbl-salary">Monthly salary</label><button type="button" class="guide-tip-btn" onclick="openGuideTip('salary')" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></div>
       <div class="input-wrap"><span class="input-prefix" id="pfx1"></span><input class="inp has-prefix" id="inp-salary" type="text" inputmode="decimal" placeholder="e.g. 5000" data-money oninput="fmtAmountInput(this,'salary')"></div>
     </div>
     <div class="field-wrap">
-      <label class="lbl" id="lbl-income">ADDITIONAL INCOME</label>
+      <label class="lbl" id="lbl-income">Additional income</label>
       <div class="input-wrap"><span class="input-prefix" id="pfx2"></span><input class="inp has-prefix" id="inp-income" type="text" inputmode="decimal" placeholder="0" value="0" data-money oninput="fmtAmountInput(this,'income')"></div>
     </div>
   </div>
@@ -1084,22 +1084,22 @@ b,strong{font-weight:500}
   </div>
   <div class="step-progress"><div class="step-progress-fill" style="width:100%"></div></div>
   <div class="step-body">
-    <h2 class="step-title" id="s2-title">Monthly Expenses</h2>
+    <h2 class="step-title" id="s2-title">Monthly expenses</h2>
     <div class="field-wrap" data-guide-id="expenses">
-      <div class="lbl-with-tip"><label class="lbl" id="lbl-exp">FIXED EXPENSES</label><button type="button" class="guide-tip-btn" onclick="openGuideTip('expenses')" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></div>
+      <div class="lbl-with-tip"><label class="lbl" id="lbl-exp">Fixed expenses</label><button type="button" class="guide-tip-btn" onclick="openGuideTip('expenses')" aria-label="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></div>
       <div class="input-wrap"><span class="input-prefix" id="pfx3"></span><input class="inp has-prefix" id="inp-expenses" type="text" inputmode="decimal" placeholder="e.g. 1500" data-money oninput="fmtAmountInput(this,'expenses')"></div>
     </div>
     <div class="field-wrap">
-      <label class="lbl" id="lbl-var">VARIABLE EXPENSES</label>
+      <label class="lbl" id="lbl-var">Variable expenses</label>
       <div class="input-wrap"><span class="input-prefix" id="pfx4"></span><input class="inp has-prefix" id="inp-variable" type="text" inputmode="decimal" placeholder="e.g. 800" data-money oninput="fmtAmountInput(this,'variable')"></div>
     </div>
     <div class="field-wrap">
-      <label class="lbl" id="lbl-exist">EXISTING LOAN PAYMENTS</label>
+      <label class="lbl" id="lbl-exist">Existing loan payments</label>
       <div class="input-wrap"><span class="input-prefix" id="pfx5"></span><input class="inp has-prefix" id="inp-existing" type="text" inputmode="decimal" placeholder="0" value="0" data-money oninput="fmtAmountInput(this,'existing')"></div>
       <p style="font-size:12px;color:var(--txt3);margin-top:5px" id="lbl-exist-hint">أقساط قروض تدفعها حاليا فقط</p>
     </div>
     <div class="field-wrap">
-      <label class="lbl" id="lbl-banklimit">MAX INSTALLMENT LIMIT (BANK)</label>
+      <label class="lbl" id="lbl-banklimit">Max installment limit (bank)</label>
       <div class="input-wrap"><span class="input-suffix">%</span><input class="inp has-suffix" id="inp-banklimit" type="text" inputmode="decimal" data-digits placeholder="40" value="40"></div>
       <p style="font-size:12px;color:var(--txt3);margin-top:5px" id="lbl-banklimit-hint">أعلى نسبة من دخلك الشهري يقبلها بنكك لقسط القرض. مثال: 40% تعني ألا يتجاوز القسط 40% من دخلك.</p>
       <div style="display:flex;gap:8px;margin-top:10px" id="basis-toggle">
@@ -1115,7 +1115,7 @@ b,strong{font-weight:500}
 <div class="screen step-screen m3" id="step3">
   <header class="bar">
     <button type="button" class="ib" onclick="goStep(2)" id="s3-back" aria-label="Back"><svg class="i i24 flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-    <h1 id="s3-title">Loan Details</h1>
+    <h1 id="s3-title">Loan details</h1>
   </header>
   <main class="pg calc-pg">
     <div class="pstrip" id="s3-profile" style="display:none"></div>
@@ -1136,7 +1136,7 @@ b,strong{font-weight:500}
     <section class="card col">
       <div data-guide-id="period">
         <div class="kv" style="min-height:40px">
-          <span class="lg" style="gap:0"><label class="t" for="range-period" id="lbl-period">REPAYMENT PERIOD</label><button type="button" class="ib" style="width:40px;height:40px" onclick="openGuideTip('period')" aria-label="Help"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></span>
+          <span class="lg" style="gap:0"><label class="t" for="range-period" id="lbl-period">Repayment period</label><button type="button" class="ib" style="width:40px;height:40px" onclick="openGuideTip('period')" aria-label="Help"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 1-1 1.7M12 17h.01"/></svg></button></span>
         </div>
         <div class="vedit" id="vedit-per">
           <input class="mini num" type="text" id="form-inp-per" value="3" inputmode="decimal" data-digits dir="ltr" oninput="updatePeriodInput(this.value)" onfocus="selectOnFocus(this)" aria-labelledby="lbl-period">
@@ -1174,7 +1174,7 @@ b,strong{font-weight:500}
   </main>
   <div class="dock">
     <div class="tx"><span class="lbl" id="calc-est-lbl">Estimated payment</span><span><bdi class="num est" id="calc-est" dir="ltr">—</bdi> <span class="u" id="calc-est-u"></span></span></div>
-    <button type="button" class="fb" style="width:auto;flex:none;padding:0 28px" id="s3-next" data-guide-id="calculate" onclick="calculate()">Calculate My Loan</button>
+    <button type="button" class="fb" style="width:auto;flex:none;padding:0 28px" id="s3-next" data-guide-id="calculate" onclick="calculate()">Calculate my loan</button>
   </div>
 </div>
 
@@ -1229,7 +1229,7 @@ b,strong{font-weight:500}
   <!-- CHARTS -->
   <div class="tab-content pg res-pg" id="tc-charts">
     <section class="card col"><h2 class="sh" style="padding:0" id="lbl-breakdown">LOAN COST</h2><div class="col" id="chart-pie-html"></div></section>
-    <section class="card col"><div><h2 class="sh" style="padding:0" id="lbl-balance">REMAINING BALANCE</h2><p class="s" id="sub-balance"></p></div><div class="col" id="chart-balance"></div></section>
+    <section class="card col"><div><h2 class="sh" style="padding:0" id="lbl-balance">Remaining balance</h2><p class="s" id="sub-balance"></p></div><div class="col" id="chart-balance"></div></section>
     <section class="card col" id="income-dist-card"><h2 class="sh" style="padding:0" id="lbl-income-dist">MONTHLY INCOME SPLIT</h2><div class="col" id="chart-income-dist"></div></section>
   </div>
   <!-- SCHEDULE -->
@@ -1254,18 +1254,18 @@ b,strong{font-weight:500}
   <div class="tab-content pg res-pg" id="tc-simulate">
     <section class="hero" id="sim-kpi"></section>
     <section class="card col">
-      <h2 class="sh" style="padding:0" id="lbl-sim">SCENARIO SIMULATOR</h2>
+      <h2 class="sh" style="padding:0" id="lbl-sim">Scenario simulator</h2>
       <div>
-        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-amt" id="sim-lbl-amt">AMOUNT</label><label class="vch vin" for="manual-inp-amt"><span class="u" id="sim-amt-pre"></span><input class="num wide" type="text" id="manual-inp-amt" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('amt')" onfocus="simFocus(this,'amt')" onblur="simUpdate()"><span class="u" id="sim-amt-cur"></span></label></div>
+        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-amt" id="sim-lbl-amt">Amount</label><label class="vch vin" for="manual-inp-amt"><span class="u" id="sim-amt-pre"></span><input class="num wide" type="text" id="manual-inp-amt" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('amt')" onfocus="simFocus(this,'amt')" onblur="simUpdate()"><span class="u" id="sim-amt-cur"></span></label></div>
         <input class="sl" type="range" min="1000" max="500000" step="1000" value="50000" id="sim-range-amt" oninput="simSlide('amt',this.value)">
       </div>
       <div>
-        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-per" id="sim-lbl-per">PERIOD</label></div>
+        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-per" id="sim-lbl-per">Period</label></div>
         <div class="vedit" id="manual-per"><input class="mini num" type="text" id="manual-inp-per" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('per')" onfocus="simFocus(this,'per')" onblur="simUpdate()"><select class="mini-sel" id="per-unit" onchange="simUnitChange()"><option value="months" id="opt-months">Months</option><option value="years" selected id="opt-years">Years</option></select></div>
         <input class="sl" type="range" min="1" max="360" step="1" value="36" id="sim-range-per" oninput="simSlide('per',this.value)">
       </div>
       <div>
-        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-rate" id="sim-lbl-rate">RATE</label><label class="vch vin" for="manual-inp-rate"><input class="num" type="text" id="manual-inp-rate" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('rate')" onfocus="simFocus(this,'rate')" onblur="simUpdate()"><span>%</span></label></div>
+        <div class="kv" style="min-height:40px"><label class="t" for="manual-inp-rate" id="sim-lbl-rate">Rate</label><label class="vch vin" for="manual-inp-rate"><input class="num" type="text" id="manual-inp-rate" inputmode="decimal" data-digits dir="ltr" oninput="applyManual('rate')" onfocus="simFocus(this,'rate')" onblur="simUpdate()"><span>%</span></label></div>
         <input class="sl" type="range" min="0" max="40" step="0.01" value="5" id="sim-range-rate" oninput="simSlide('rate',this.value)">
       </div>
     </section>
@@ -1293,11 +1293,11 @@ b,strong{font-weight:500}
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg3);border-radius:12px;padding:4px;margin-bottom:12px">
         <button id="rst-tab-rate" onclick="switchRstTab('rate')"
           style="padding:9px;border-radius:9px;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;background:var(--fab);color:var(--onfab);box-shadow:0 2px 8px rgba(99,102,241,.4);transition:all .2s">
-          <span id="rst-tab-rate-lbl">Change Rate</span>
+          <span id="rst-tab-rate-lbl">Change rate</span>
         </button>
         <button id="rst-tab-pay" onclick="switchRstTab('pay')"
           style="padding:9px;border-radius:9px;border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;background:transparent;color:var(--txt3);transition:all .2s">
-          <span id="rst-tab-pay-lbl">Change Payment</span>
+          <span id="rst-tab-pay-lbl">Change payment</span>
         </button>
       </div>
       <div id="rst-section-rate">
@@ -1308,7 +1308,7 @@ b,strong{font-weight:500}
         <p style="font-size:12px;color:var(--txt3);text-align:center" id="rst-rate-hint">Same duration — payment changes automatically</p>
       </div>
       <div id="rst-section-pay" style="display:none">
-        <p class="lbl" style="margin-bottom:6px;text-align:center" id="lbl-rst-new-pay">New Monthly Payment</p>
+        <p class="lbl" style="margin-bottom:6px;text-align:center" id="lbl-rst-new-pay">New monthly payment</p>
         <input type="number" id="rst-new-pay" value="" min="1" step="10"
           inputmode="numeric" oninput="calcRestructure()"
           style="width:100%;background:var(--bg3);border:1.5px solid var(--brd);border-radius:12px;padding:12px;color:var(--txt);font-size:18px;font-weight:500;text-align:center;outline:none;font-family:inherit;margin-bottom:6px"/>
@@ -1618,19 +1618,19 @@ const T={
     appName:'Smart Loan Calculator',appTagline:'Loan calculation & estimation tool',
     heroTitle:'Start your loan calculation',heroSub:'Enter your details once and they stay saved',
     currency:'SAR',months:'mo',years:'yrs',
-    s1:'Income Details',s2:'Monthly Expenses',s3:'Loan Details',s4:'Your Profile',
-    step:'Step',of:'of',back:'←',next:'Next',calculate:'Calculate My Loan',
-    q_salary:'MONTHLY SALARY',q_income:'ADDITIONAL INCOME',q_expenses:'FIXED EXPENSES',
-    q_variable:'VARIABLE EXPENSES',q_existing:'EXISTING LOAN PAYMENTS',q_bankLimit:'MAX INSTALLMENT LIMIT (BANK)',q_loanType:'Loan type',
-    q_amount:'Loan amount',q_period:'REPAYMENT PERIOD',q_employment:'EMPLOYMENT STATUS',q_risk:'RISK TOLERANCE',
+    s1:'Income details',s2:'Monthly expenses',s3:'Loan details',s4:'Your profile',
+    step:'Step',of:'of',back:'←',next:'Next',calculate:'Calculate my loan',
+    q_salary:'Monthly salary',q_income:'Additional income',q_expenses:'Fixed expenses',
+    q_variable:'Variable expenses',q_existing:'Existing loan payments',q_bankLimit:'Max installment limit (bank)',q_loanType:'Loan type',
+    q_amount:'Loan amount',q_period:'Repayment period',q_employment:'Employment status',q_risk:'Risk tolerance',
     lt_car:'Car',lt_home:'Home',lt_personal:'Personal',lt_business:'Business',lt_education:'Education',lt_other:'Other',
     emp_full:'Full-time Employed',emp_part:'Part-time Employed',emp_self:'Self-Employed',emp_retired:'Retired',emp_none:'Unemployed',
     risk_low:'Low — I prefer safety',risk_medium:'Medium — Balanced',risk_high:'High — Maximize opportunity',
-    results:'Your Loan Summary',recommended:'ESTIMATED LOAN',suggestedRange:'Calculated Range',
-    monthlyInstallment:'Monthly Payment',dtiRatio:'Payments / gross income',netDti:'DTI Net',riskLevel:'Risk Level',
-    affordabilityScore:'Affordability',totalCost:'Total Cost',totalInterest:'Total Interest',
-    recommendation:'CALCULATION SUMMARY',advice:'THINGS TO CONSIDER',breakdown:'REPAYMENT BREAKDOWN',
-    amortization:'PAYOFF JOURNEY',loanTypes:'LOAN TYPE SUITABILITY',scenarioSim:'SCENARIO SIMULATOR',balance:'REMAINING BALANCE',
+    results:'Your loan summary',recommended:'Estimated loan',suggestedRange:'Calculated range',
+    monthlyInstallment:'Monthly payment',dtiRatio:'Payments / gross income',netDti:'DTI Net',riskLevel:'Risk level',
+    affordabilityScore:'Affordability',totalCost:'Total cost',totalInterest:'Total interest',
+    recommendation:'Calculation summary',advice:'Things to consider',breakdown:'Repayment breakdown',
+    amortization:'Payoff journey',loanTypes:'Loan type suitability',scenarioSim:'Scenario simulator',balance:'Remaining balance',
     risk_safe:'Safe',risk_moderate:'Moderate',risk_risky:'Risky',
     adv_reduce:'Consider reducing the loan amount by 15–20%',
     adv_down:'Increase your down payment to lower monthly costs',
@@ -1640,20 +1640,20 @@ const T={
     adv_moderate:'This loan is feasible but monitor your budget closely',
     rec_safe:'This loan is suitable for your income',rec_mod:'Feasible with careful budgeting',rec_moderate:'Feasible with careful budgeting',rec_risky:'This loan may put financial pressure on your budget',
     saveScenario:'Save as plan',goHome:'Home',restart:'New calculation',
-    profileTitle:'Financial Profile',editProfile:'Edit',
-    profileIncome:'Income',profileExpenses:'Expenses',profileExisting:'Existing Loans',
+    profileTitle:'Financial profile',editProfile:'Edit',
+    profileIncome:'Income',profileExpenses:'Expenses',profileExisting:'Existing loans',
     noSavedHome:'No saved plans yet.\nCalculate a loan and tap Save as plan.',
-    noSaved:'No saved plans yet.',clearAll:'Clear All',
+    noSaved:'No saved plans yet.',clearAll:'Clear all',
     tab_report:'Report',tab_charts:'Charts',tab_simulate:'Simulate',tab_restructure:'Refinance',tab_loans:'Loans',tab_saved:'Saved',
-    principal:'Principal',interest:'Interest',month:'Month',sim_amt:'AMOUNT',sim_per:'PERIOD',sim_rate:'RATE',
-    basisTitle:'HOW YOUR LOAN IS CALCULATED',
-    grossIncome:'Total Gross Income',netIncome:'Net (after expenses)',
-    newInstall:'New Loan Installment',existingLoans:'Existing Loan Payments',
+    principal:'Principal',interest:'Interest',month:'Month',sim_amt:'Amount',sim_per:'Period',sim_rate:'Rate',
+    basisTitle:'How your loan is calculated',
+    grossIncome:'Total gross income',netIncome:'Net (after expenses)',
+    newInstall:'New loan installment',existingLoans:'Existing loan payments',
     dtiGrossLbl:'DTI % of Gross Income',dtiNetLbl:'Debt % of Net (after expenses)',
-    addLoan:'Add Another Loan',mainLoan:'Main Loan',loanN:'Loan',
-    totalInstall:'Total Monthly Payments',totalPctGross:'% of Gross Income',totalPctNet:'% of Net Income',
-    settings:'Settings',themes:'CHOOSE THEME',langSet:'LANGUAGE',
-    savedScenarios:'MY SAVED PLANS',detailTitle:'Loan Details',
+    addLoan:'Add another loan',mainLoan:'Main loan',loanN:'Loan',
+    totalInstall:'Total monthly payments',totalPctGross:'% of Gross Income',totalPctNet:'% of Net Income',
+    settings:'Settings',themes:'Choose theme',langSet:'Language',
+    savedScenarios:'My saved plans',detailTitle:'Loan details',
     compareBtnHome:'Compare',compareTitle:'Compare plans',
     features:['Instant loan calculation','Detailed estimates','Risk indicators','Scenario simulation'],
     riskInfoTitle:'What is Debt-to-Income (DTI)?',
@@ -1683,7 +1683,7 @@ const T={
     bpExApp:'App calculation',
     bpExBank:'Bank with insurance and fees',
     bpGotIt:'Got it',
-    fbSet:'FEEDBACK & SUPPORT',
+    fbSet:'Feedback & support',
     fbHint:'Found something off, or have an idea? Send us a note — your email app opens with the message ready.',
     fbBtn:'Send feedback',
     fbSubject:'emiGo — feedback',
@@ -1770,17 +1770,17 @@ const T={
     currency:'USD',months:'mes',years:'años',
     s1:'Ingresos',s2:'Gastos mensuales',s3:'Detalles del préstamo',s4:'Tu perfil',
     step:'Paso',of:'de',back:'←',next:'Siguiente',calculate:'Calcular mi préstamo',
-    q_salary:'SALARIO MENSUAL',q_income:'INGRESOS ADICIONALES',q_expenses:'GASTOS FIJOS',
-    q_variable:'GASTOS VARIABLES',q_existing:'CUOTAS ACTUALES',q_bankLimit:'LÍMITE MÁXIMO DE CUOTA (BANCO)',q_loanType:'Tipo de préstamo',
-    q_amount:'Monto del préstamo',q_period:'PLAZO DE PAGO',q_employment:'SITUACIÓN LABORAL',q_risk:'TOLERANCIA AL RIESGO',
+    q_salary:'Salario mensual',q_income:'Ingresos adicionales',q_expenses:'Gastos fijos',
+    q_variable:'Gastos variables',q_existing:'Cuotas actuales',q_bankLimit:'Límite máximo de cuota (banco)',q_loanType:'Tipo de préstamo',
+    q_amount:'Monto del préstamo',q_period:'Plazo de pago',q_employment:'Situación laboral',q_risk:'Tolerancia al riesgo',
     lt_car:'Auto',lt_home:'Vivienda',lt_personal:'Personal',lt_business:'Negocio',lt_education:'Educación',lt_other:'Otro',
     emp_full:'Empleado tiempo completo',emp_part:'Empleado tiempo parcial',emp_self:'Autónomo',emp_retired:'Jubilado',emp_none:'Desempleado',
     risk_low:'Bajo — Prefiero la seguridad',risk_medium:'Medio — Equilibrio riesgo/beneficio',risk_high:'Alto — Maximizar oportunidades',
-    results:'Resumen de tu préstamo',recommended:'PRÉSTAMO ESTIMADO',suggestedRange:'Rango calculado',
+    results:'Resumen de tu préstamo',recommended:'Préstamo estimado',suggestedRange:'Rango calculado',
     monthlyInstallment:'Cuota mensual',dtiRatio:'Cuotas / ingreso bruto',netDti:'Ratio neto',riskLevel:'Nivel de riesgo',
     affordabilityScore:'Capacidad de pago',totalCost:'Costo total',totalInterest:'Total intereses',
-    recommendation:'RESUMEN DEL CÁLCULO',advice:'ASPECTOS A CONSIDERAR',breakdown:'DESGLOSE DE PAGOS',
-    amortization:'RUTA DE PAGO',loanTypes:'IDONEIDAD DEL PRÉSTAMO',scenarioSim:'SIMULADOR',balance:'SALDO PENDIENTE',
+    recommendation:'Resumen del cálculo',advice:'Aspectos a considerar',breakdown:'Desglose de pagos',
+    amortization:'Ruta de pago',loanTypes:'Idoneidad del préstamo',scenarioSim:'Simulador',balance:'Saldo pendiente',
     risk_safe:'Seguro',risk_moderate:'Moderado',risk_risky:'Arriesgado',
     adv_reduce:'Considera reducir el monto un 15–20%',adv_down:'Aumenta el pago inicial para reducir las cuotas',adv_extend:'Amplía el plazo para aligerar la carga mensual',
     adv_avoid:'Evita este préstamo — el riesgo financiero es muy alto',adv_great:'Este préstamo se adapta perfectamente a tu perfil',adv_moderate:'Es viable, pero controla tu presupuesto de cerca',
@@ -1789,11 +1789,11 @@ const T={
     profileTitle:'Perfil financiero',editProfile:'Editar',profileIncome:'Ingresos',profileExpenses:'Gastos',profileExisting:'Cuotas actuales',
     noSavedHome:'Aún no tienes planes guardados.\nCalcula uno y pulsa Guardar como plan.',noSaved:'Sin planes guardados.',clearAll:'Borrar todo',
     tab_report:'Informe',tab_charts:'Gráficos',tab_simulate:'Simular',tab_restructure:'Refinanciar',tab_loans:'Préstamos',tab_saved:'Guardados',
-    principal:'Capital',interest:'Intereses',month:'Mes',sim_amt:'MONTO',sim_per:'PLAZO',sim_rate:'TASA',
-    basisTitle:'CÓMO SE CALCULA TU PRÉSTAMO',grossIncome:'Ingresos brutos totales',netIncome:'Neto (tras gastos)',
+    principal:'Capital',interest:'Intereses',month:'Mes',sim_amt:'Monto',sim_per:'Plazo',sim_rate:'Tasa',
+    basisTitle:'Cómo se calcula tu préstamo',grossIncome:'Ingresos brutos totales',netIncome:'Neto (tras gastos)',
     newInstall:'Nueva cuota',existingLoans:'Cuotas vigentes',dtiGrossLbl:'% Deuda sobre ingreso bruto',dtiNetLbl:'% Deuda sobre neto (tras gastos)',
     addLoan:'Añadir préstamo',mainLoan:'Préstamo principal',loanN:'Préstamo',totalInstall:'Total mensual',totalPctGross:'% del ingreso bruto',totalPctNet:'% del ingreso neto',
-    settings:'Ajustes',themes:'ELEGIR TEMA',langSet:'IDIOMA',savedScenarios:'MIS PLANES GUARDADOS',detailTitle:'Detalles del préstamo',
+    settings:'Ajustes',themes:'Elegir tema',langSet:'Idioma',savedScenarios:'Mis planes guardados',detailTitle:'Detalles del préstamo',
     compareBtnHome:'Comparar',compareTitle:'Comparar planes',features:['Cálculo instantáneo','Estimaciones detalladas','Indicadores de riesgo','Simulación de escenarios'],
     riskInfoTitle:'¿Qué es la relación deuda-ingreso (DTI)?',
     riskInfoBody:'La relación deuda-ingreso (DTI) es la parte de tu ingreso mensual que se destina a pagos de préstamos. Cuanto menor sea esta relación, más margen tendrás en tu presupuesto y más fácil será asumir la cuota.\n\nPara el veredicto real sobre cuánto puedes pedir prestado, consulta la tarjeta «Límite máximo de cuota (banco)».',
@@ -1822,7 +1822,7 @@ const T={
     bpExApp:'Cálculo de la app',
     bpExBank:'Banco con seguro y comisiones',
     bpGotIt:'Entendido',
-    fbSet:'COMENTARIOS Y SOPORTE',
+    fbSet:'Comentarios y soporte',
     fbHint:'¿Viste algo raro o tienes una idea? Envíanos tu comentario — se abrirá tu app de correo con el mensaje listo.',
     fbBtn:'Enviar comentario',
     fbSubject:'emiGo — comentario',
@@ -2058,7 +2058,7 @@ function renderBankLimitCard(r){
   }
   // المتبقي تحت الحكم. لونه يتبع الحكم: الخطر للعجز، والتحذير للقليل، والنجاح غير ذلك
   const remTone=deficit?'var(--err)':(thin||!within)?'var(--warn)':'var(--ok)';
-  const rem=bankStat(deficit?(isAr?'عجز شهري':isEs?'Déficit mensual':'Monthly Deficit'):(isAr?'يتبقى لك شهريا':isEs?'Te queda al mes':'Monthly Remainder'),Math.abs(r.remaining),remTone);
+  const rem=bankStat(deficit?(isAr?'عجز شهري':isEs?'Déficit mensual':'Monthly deficit'):(isAr?'يتبقى لك شهريا':isEs?'Te queda al mes':'Monthly remainder'),Math.abs(r.remaining),remTone);
   el.innerHTML=`${bankVerdict(tone,tone==='ok'?'check':'alert',h1,h2,usedPct)}${rem}${key}${sugg}`;
 }
 // صندوق الحكم: عنوان بأيقونة، وشريط حصة الحد المستهلكة (ارتفاع 6)، وسطر الأرقام
@@ -2541,8 +2541,8 @@ function renderHome(){
   const remIsDeficit=rem<0;
   const remColor=remIsDeficit?'var(--err)':remPct>30?'var(--ok)':remPct>15?'var(--warn)':'var(--err)';
   const remLabel=remIsDeficit
-    ? W('عجز شهري','Déficit mensual','Monthly Deficit')
-    : W('يتبقى لك شهريا','Te queda al mes','Monthly Remainder');
+    ? W('عجز شهري','Déficit mensual','Monthly deficit')
+    : W('يتبقى لك شهريا','Te queda al mes','Monthly remainder');
   const arc=Math.max(0,Math.min(100,remPct));
   // الرقم الطويل يصغر بدل أن ينكسر أو يقص
   const remTxt=fmtNum(Math.abs(rem)), remLen=remTxt.length;
@@ -3409,7 +3409,7 @@ function renderResults(){
   }
   document.getElementById('lbl-breakdown').textContent=lang==='ar'?'تكلفة القرض':lang==='es'?'Costo del préstamo':'Loan cost';
   const ldEl=document.getElementById('lbl-income-dist');
-  if(ldEl) ldEl.textContent=lang==='ar'?'توزيع دخلك الشهري':lang==='es'?'Distribución mensual':'Monthly Income Split';
+  if(ldEl) ldEl.textContent=lang==='ar'?'توزيع دخلك الشهري':lang==='es'?'Distribución mensual':'Monthly income split';
   const _ls=document.getElementById('lbl-sim');if(_ls)_ls.textContent=tc.scenarioSim;
   document.getElementById('sim-lbl-amt').textContent=tc.sim_amt;
   document.getElementById('sim-lbl-per').textContent=tc.sim_per;
@@ -3571,7 +3571,7 @@ function wireCharts(d){
 function switchTab(id,btn){
   // تحقق Premium قبل فتح إعادة الجدولة
   if(id==='restructure'&&!isPremium){
-    showUpgradeDialog('إعادة الجدولة','Loan Restructuring','احسب توفيرك عند تغيير نسبة الفائدة أو القسط','Calculate your savings by changing the interest rate or payment');
+    showUpgradeDialog('إعادة الجدولة','Loan restructuring','احسب توفيرك عند تغيير نسبة الفائدة أو القسط','Calculate your savings by changing the interest rate or payment');
     return;
   }
   document.querySelectorAll('#results-screen .tabs>button').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-selected','false');});
@@ -3624,7 +3624,7 @@ function rstRow(label,val,color){
 }
 
 function calcRestructure(){
-  if(!isPremium){ showUpgradeDialog('إعادة الجدولة','Loan Restructuring','احسب توفيرك عند تغيير نسبة الفائدة أو القسط','Calculate your savings by changing the interest rate or payment'); return; }
+  if(!isPremium){ showUpgradeDialog('إعادة الجدولة','Loan restructuring','احسب توفيرك عند تغيير نسبة الفائدة أو القسط','Calculate your savings by changing the interest rate or payment'); return; }
   const r=results; if(!r) return;
   const isAr=lang==='ar', isEs=lang==='es';
   const cur=getCurrencySymbol();
@@ -3644,13 +3644,13 @@ function calcRestructure(){
   document.getElementById('rst-month-input').max=totalN-1;
 
   // Labels
-  document.getElementById('lbl-rst-details').textContent=isAr?'تفاصيل إعادة الجدولة':isEs?'Detalles':'Restructuring Details';
+  document.getElementById('lbl-rst-details').textContent=isAr?'تفاصيل إعادة الجدولة':isEs?'Detalles':'Restructuring details';
   document.getElementById('lbl-rst-after').textContent=isAr?'بعد القسط رقم':isEs?'Después de la cuota N':'After payment number';
   document.getElementById('lbl-rst-balance').textContent=isAr?'الرصيد المتبقي':isEs?'Saldo restante':'Remaining balance';
   document.getElementById('lbl-rst-what').textContent=isAr?'ماذا تريد تعديله؟':isEs?'¿Qué deseas cambiar?':'What do you want to change?';
-  document.getElementById('rst-tab-rate-lbl').textContent=isAr?'تغيير الفائدة':isEs?'Cambiar tasa':'Change Rate';
-  document.getElementById('rst-tab-pay-lbl').textContent=isAr?'تغيير القسط':isEs?'Cambiar cuota':'Change Payment';
-  document.getElementById('lbl-rst-result').textContent=isAr?'نتيجة إعادة الجدولة':isEs?'Resultado':'Restructuring Result';
+  document.getElementById('rst-tab-rate-lbl').textContent=isAr?'تغيير الفائدة':isEs?'Cambiar tasa':'Change rate';
+  document.getElementById('rst-tab-pay-lbl').textContent=isAr?'تغيير القسط':isEs?'Cambiar cuota':'Change payment';
+  document.getElementById('lbl-rst-result').textContent=isAr?'نتيجة إعادة الجدولة':isEs?'Resultado':'Restructuring result';
   document.getElementById('rst-warning').textContent=isAr?
     'الرصيد يحسب بعد دفع القسط المحدد — إعادة الجدولة تبدأ من الشهر التالي.':
     isEs?'El saldo se calcula después del pago — la reestructuración comienza el mes siguiente.':
@@ -3679,7 +3679,7 @@ function calcRestructure(){
     newRemInterest=newMonths<9999?Math.max(0,newPmt*newMonths-balance):0;
     saving=oldRemInterest-newRemInterest;
     monthsSaved=remN-newMonths;
-    document.getElementById('lbl-rst-new-pay').textContent=isAr?'القسط الشهري الجديد':isEs?'Nueva cuota mensual':'New Monthly Payment';
+    document.getElementById('lbl-rst-new-pay').textContent=isAr?'القسط الشهري الجديد':isEs?'Nueva cuota mensual':'New monthly payment';
     document.getElementById('rst-pay-hint').textContent=isAr?'الفائدة تبقى كما هي — تتغير مدة السداد تلقائيا':isEs?'La tasa no cambia':'Same rate — duration changes automatically';
   }
 
@@ -3984,7 +3984,7 @@ function renderMultiLoans(){
   const pG=r.grossIncome>0?(totalMonthly/r.grossIncome)*100:100,pN=r.netIncome>0?(totalMonthly/r.netIncome)*100:100;
   const tc2=pG<35?'var(--safe)':pG<50?'#f59e0b':'var(--risk)';
   const totalCard=extraLoans.length?`<div class="total-block">
-    <p class="card-label">${lang==='ar'?'ملخص كل القروض':lang==='es'?'Resumen de préstamos':'All Loans Summary'}</p>
+    <p class="card-label">${lang==='ar'?'ملخص كل القروض':lang==='es'?'Resumen de préstamos':'All loans summary'}</p>
     <div class="total-row"><span class="total-lbl">${tc.totalInstall}</span><span class="total-val" style="color:${tc2};font-size:17px">${fmtAmt(totalMonthly)}</span></div>
     <div class="total-row"><span class="total-lbl">${tc.totalPctGross}</span><span class="total-val" style="color:${tc2}">${fmtPct(pG)}</span></div>
     <div class="total-row"><span class="total-lbl">${tc.totalPctNet}</span><span class="total-val" style="color:${tc2}">${fmtPct(pN)}</span></div>
@@ -4026,7 +4026,7 @@ function saveScenario(){
   if(_editingLoanIdx===null && isDuplicatePlan()){
     const btn0=document.getElementById('btn-save');
     if(btn0){
-      btn0.textContent=isAr?'محفوظ مسبقا ✓':isEs?'Ya guardado ✓':'Already saved ✓';
+      btn0.textContent=isAr?'محفوظ مسبقا':isEs?'Ya guardado':'Already saved';
       btn0.style.background='var(--ok)';btn0.style.color='var(--okt)';
       setTimeout(()=>{btn0.textContent=tc.saveScenario;btn0.style.background='';btn0.style.color='';},2200);
     }
@@ -4105,7 +4105,7 @@ function renderSavedTab(){
       <div class="saved-row"><span class="saved-lbl">${tc.dtiRatio}</span><span class="saved-val" style="color:${dtiCol}">${fmtDti(s.results.dtiGross)}</span></div>
       <div style="display:flex;gap:8px;margin-top:10px;border-top:1px solid var(--brd);padding-top:10px">
         <button onclick="openSavedDetail(${i})" style="flex:1;padding:9px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1.5px solid var(--acc);color:var(--acc);font-size:13px;font-weight:500;cursor:pointer">
-          ${lang==='ar'?'عرض التفاصيل':lang==='es'?'Ver detalles':'View Details'}
+          ${lang==='ar'?'عرض التفاصيل':lang==='es'?'Ver detalles':'View details'}
         </button>
         <button onclick="confirmDeleteSavedFromTab(${i})" style="padding:9px 14px;border-radius:10px;background:color-mix(in srgb,var(--risk) 12%,transparent);border:1.5px solid color-mix(in srgb,var(--risk) 38%,transparent);color:var(--risk);font-size:13px;font-weight:500;cursor:pointer"></button>
       </div>
@@ -4517,7 +4517,7 @@ function renderCompare(){
   const isAr=lang==='ar', isEs=lang==='es';
   const tc=t();
   if(saved.length<2){document.getElementById('compare-body').innerHTML=`<div class="card s">${tc.noSaved}</div>`;return;}
-  const remLbl=isAr?'يتبقى شهريا':isEs?'Te queda al mes':'Monthly Remainder';
+  const remLbl=isAr?'يتبقى شهريا':isEs?'Te queda al mes':'Monthly remainder';
   const cmpCurGross=(+profile.salary||0)+(+profile.income||0);
   // كل خطة تقاس وحدها مقابل الملف الحقيقي، بدون بقية الخطط
   const cmpExisting=realPayments();
@@ -4585,10 +4585,10 @@ function showUpgradeDialog(featureAr, featureEn, subtitleAr, subtitleEn){
   // ترجمة عنوان الميزة للإسبانية (المستدعون يمررون عربي/إنجليزي فقط)
   const esTitleMap={
     'PDF Export':'Exportar PDF',
-    'Unlimited Saves':'Guardado ilimitado',
-    'Advanced Compare':'Comparación avanzada',
+    'Unlimited saves':'Guardado ilimitado',
+    'Advanced compare':'Comparación avanzada',
     'Compare More Than 2 Loans':'Comparar más de 2 préstamos',
-    'Loan Restructuring':'Reestructuración'
+    'Loan restructuring':'Reestructuración'
   };
   const title = isAr?featureAr:isEs?(esTitleMap[featureEn]||featureEn):featureEn;
   const sub = isAr
@@ -4624,9 +4624,9 @@ function showUpgradeDialog(featureAr, featureEn, subtitleAr, subtitleEn){
     ['refi','Reestructuración','Cambia la tasa o cuota y calcula tu ahorro'],
   ]:[
     ['pdf','PDF Export','Save your full financial report'],
-    ['save','Unlimited Saves','Save more than 2 loans'],
-    ['compare','Advanced Compare','Compare up to 4 loans'],
-    ['refi','Loan Restructuring','Change rate or payment & calculate savings'],
+    ['save','Unlimited saves','Save more than 2 loans'],
+    ['compare','Advanced compare','Compare up to 4 loans'],
+    ['refi','Loan restructuring','Change rate or payment & calculate savings'],
   ];
   document.getElementById('prem-features').innerHTML=features.map(([icon,name,desc],i,arr)=>`
     <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;${i<arr.length-1?'border-bottom:1px solid var(--brd)':''}">
@@ -5098,14 +5098,14 @@ function exportBackup(){
     const loansLbl=isAr?(n+' '+(n===1?'خطة':'خطط')):isEs?(n+' '+(n===1?'plan':'planes')):(n+' '+(n===1?'plan':'plans'));
     document.getElementById('export-file-meta').innerHTML='<bdi dir="ltr">'+escapeHtml(sizeStr)+'</bdi> · <bdi>'+escapeHtml(loansLbl)+'</bdi>';
     document.getElementById('export-file-note').textContent=isAr?'الملف يحتوي بياناتك المالية بنص مقروء، فاحفظه في مكان خاص.':isEs?'El archivo contiene tus datos financieros en texto legible. Guárdalo en un lugar privado.':'This file holds your financial data in readable text. Keep it somewhere private.';
-    document.getElementById('export-share-btn').textContent=isAr?'مشاركة وحفظ':isEs?'Compartir y guardar':'Share & Save';
+    document.getElementById('export-share-btn').textContent=isAr?'مشاركة وحفظ':isEs?'Compartir y guardar':'Share & save';
     document.getElementById('export-close-btn').textContent=isAr?'إغلاق':isEs?'Cerrar':'Close';
     hideGuideChrome();
     const es=document.getElementById('export-sheet');
     es.dir=lang==='ar'?'rtl':'ltr';
     es.style.display='flex';
   }catch(e){
-    showToast(lang==='ar'?'❌ فشل التصدير':lang==='es'?'❌ Error al exportar':'❌ Export failed');
+    showToast(lang==='ar'?'فشل التصدير':lang==='es'?'Error al exportar':'Export failed');
   }
 }
 function hideExportSheet(ev){
@@ -5115,7 +5115,7 @@ function hideExportSheet(ev){
 async function doExportShare(){
   if(!_pendingBackup) return;
   const {json, filename, sizeStr}=_pendingBackup;
-  const okMsg=(lang==='ar'?'✅ تم الحفظ':lang==='es'?'✅ Guardado':'✅ Saved')+' · '+sizeStr;
+  const okMsg=(lang==='ar'?'تم الحفظ':lang==='es'?'Guardado':'Saved')+' · '+sizeStr;
   const sharedMsg=lang==='ar'?'تمت المشاركة. تأكد أن الملف محفوظ في مكان آمن':lang==='es'?'Compartido. Comprueba que el archivo quede en un lugar seguro':'Shared. Make sure the file is kept somewhere safe';
   hideExportSheet();
   try{
@@ -5131,6 +5131,8 @@ async function doExportShare(){
           dialogTitle:(lang==='ar'?'احفظ أو شارك النسخة':lang==='es'?'Guardar o compartir':'Save or share your backup')});
         showToast(sharedMsg);
       }catch(err){ showToast(lang==='ar'?'لم تكتمل المشاركة، فلا توجد نسخة محفوظة':lang==='es'?'No se compartió, así que no hay copia guardada':'Not shared, so no backup was saved'); }
+      // النسخة المؤقتة في ذاكرة التطبيق لا تبقى بعد المشاركة: ما يحفظه المستخدم هو نسخته وحدها
+      try{ await Filesystem.deleteFile({path:filename, directory:'CACHE'}); }catch(_){}
       return;
     }
     // 2) Web / PWA (iPhone Safari, desktop) → share file, else download
@@ -5152,7 +5154,7 @@ async function doExportShare(){
     setTimeout(()=>URL.revokeObjectURL(url),4000);
     showToast(okMsg);
   }catch(e){
-    showToast(lang==='ar'?'❌ فشل التصدير':lang==='es'?'❌ Error al exportar':'❌ Export failed');
+    showToast(lang==='ar'?'فشل التصدير':lang==='es'?'Error al exportar':'Export failed');
   }
 }
 
@@ -5160,7 +5162,7 @@ function importBackup(input){
   if(isDemoMode()){ if(input) input.value=''; showToast(lang==='ar'?'الاستيراد غير متاح في وضع العرض':lang==='es'?'La importación no está disponible en el modo demo':'Import is unavailable in demo mode'); return; }
   const file=input.files[0]; if(!file) return;
   if(file.size>2*1024*1024){
-    showToast(lang==='ar'?'❌ ملف النسخة الاحتياطية كبير جدا':lang==='es'?'❌ El archivo es demasiado grande':'❌ Backup file is too large');
+    showToast(lang==='ar'?'ملف النسخة الاحتياطية كبير جدا':lang==='es'?'El archivo es demasiado grande':'Backup file is too large');
     input.value='';
     return;
   }
@@ -5185,11 +5187,11 @@ function importBackup(input){
         // ملاحظة: لا نغير اللغة ولا الثيم عند الاستيراد — كلاهما تفضيل عرض للجهاز الحالي
         // ويبقى كما اختاره المستخدم، بينما العملة جزء من بيانات القرض فتستورد
         if(isKnownCurrency(s.currency)) currency=s.currency;
-        if(s.profile&&typeof s.profile==='object') profile={...profile,...s.profile};
+        if(s.profile&&typeof s.profile==='object') profile=sanitizeProfile(s.profile);
         if(typeof s.profileSaved==='boolean') profileSaved=s.profileSaved;
         if(Array.isArray(s.saved)) saved=sanitizeSaved(s.saved);
         myLoans=sanitizeSaved(s.myLoans);
-        if(s.form&&typeof s.form==='object') form={...form,...s.form};
+        if(s.form&&typeof s.form==='object') form=sanitizeForm(s.form,form);
         migrateToPlans(s);
         applyTheme(currentTheme);
         applyDir();
@@ -5202,9 +5204,9 @@ function importBackup(input){
         throw renderErr;
       }
       persistState(); // لا نكتب في التخزين إلا بعد أن نجح الرسم بالبيانات الجديدة
-      showToast(lang==='ar'?'✅ تمت الاستعادة بنجاح':lang==='es'?'✅ Datos restaurados':'✅ Backup restored successfully');
+      showToast(lang==='ar'?'تمت الاستعادة بنجاح':lang==='es'?'Datos restaurados':'Backup restored successfully');
     }catch(err){
-      showToast(lang==='ar'?'❌ الملف غير صالح':lang==='es'?'❌ Archivo inválido':'❌ Invalid backup file');
+      showToast(lang==='ar'?'الملف غير صالح':lang==='es'?'Archivo inválido':'Invalid backup file');
     }
     setGuideBlocked(false);
     input.value='';
@@ -5584,16 +5586,43 @@ function migrateToPlans(s){
   profile.existing=String(+oldSum.toFixed(curDec()));
   if(oldSum>0) _existingNotice=true;
 }
+// الملف المالي ونموذج القرض من التخزين أو من ملف نسخة: المفاتيح المعروفة فقط، وكل رقم نص رقمي في حدوده.
+// ملف معدل لا يدخل قيما غريبة، والقيم السليمة تبقى كما هي
+function cleanNumField(v){return cleanNum(v==null?'':String(v));}
+function sanitizeProfile(p){
+  const out=blankProfile();
+  if(!p||typeof p!=='object') return out;
+  ['salary','income','expenses','variable','existing'].forEach(k=>{if(k in p) out[k]=cleanNumField(p[k]);});
+  const bl=+p.bankLimit;
+  out.bankLimit=Number.isFinite(bl)&&bl>=1&&bl<=100?String(bl):'40';
+  out.limitBasis=p.limitBasis==='net'?'net':'gross';
+  ['employment','risk'].forEach(k=>{if(typeof p[k]==='string') out[k]=p[k].slice(0,20);});
+  return out;
+}
+function sanitizeForm(f,base){
+  const out={...base};
+  if(!f||typeof f!=='object') return out;
+  if(LOAN_TYPES.includes(f.loanType)) out.loanType=f.loanType;
+  if('amount' in f) out.amount=cleanNumField(f.amount);
+  const per=Math.round(+f.period);
+  if(Number.isFinite(per)&&per>=1&&per<=360) out.period=String(per);
+  if(f.rate===''||f.rate==null) out.rate=f.rate===''?'':out.rate;
+  else{const r=+f.rate;if(Number.isFinite(r)&&r>=0&&r<=40) out.rate=String(r);}
+  const m=Math.round(+f.startMonth), y=Math.round(+f.startYear);
+  if(Number.isFinite(m)&&m>=0&&m<=11) out.startMonth=m;
+  if(Number.isFinite(y)&&y>=1950&&y<=2150) out.startYear=y;
+  return out;
+}
 function applyLoadedState(s){
   if(!s||typeof s!=='object') return false;
   if(isKnownLang(s.lang))         lang=s.lang;
   if(isKnownCurrency(s.currency)) currency=s.currency;
   if(isKnownTheme(s.currentTheme)) currentTheme=s.currentTheme;
-  if(s.profile&&typeof s.profile==='object') profile={...blankProfile(),...s.profile};
+  if(s.profile&&typeof s.profile==='object') profile=sanitizeProfile(s.profile);
   if(typeof s.profileSaved==='boolean') profileSaved=s.profileSaved;
   if(Array.isArray(s.saved)) saved=sanitizeSaved(s.saved);
   myLoans=sanitizeSaved(s.myLoans);
-  if(s.form&&typeof s.form==='object') form={...form,...s.form};
+  if(s.form&&typeof s.form==='object') form=sanitizeForm(s.form,form);
   _existingNotice=!!s.existingNotice;
   migrateToPlans(s);
   return true;
@@ -6307,7 +6336,7 @@ if ('serviceWorker' in navigator && !window.Capacitor && location.protocol.start
     box.innerHTML =
       '<div class="card" style="border:1.5px solid var(--acc);padding:14px 16px">'
       + '<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'
-      + '<span style="font-size:15px">✨</span>'
+      + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 15v4h16v-4"/></svg>'
       + '<span style="font-size:14px;font-weight:500;color:var(--acc)">'+uT('ready')+ver+'</span></div>'
       + '<p style="font-size:12.5px;color:var(--txt2);line-height:1.7;margin-bottom:12px;white-space:pre-line;text-align:start">'+desc+'</p>'
       + '<button onclick="applyPendingUpdate()" style="width:100%;background:var(--fab);color:var(--onfab);border:none;border-radius:10px;padding:11px;font-weight:500;font-size:13px;font-family:inherit;cursor:pointer">'+uT('now')+'</button></div>';
@@ -6442,7 +6471,7 @@ if ('serviceWorker' in navigator && !window.Capacitor && location.protocol.start
   <div style="width:100%;max-width:430px;background:var(--bg2);border:1.5px solid var(--acc);border-radius:18px;padding:15px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.45)">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:11px">
       <div id="ios-install-title" style="font-size:14px;font-weight:500;color:var(--txt)">How to install this app</div>
-      <button onclick="dismissIosInstall()" aria-label="close" style="font-size:17px;color:var(--txt3);background:none;border:none;cursor:pointer;padding:2px 4px;line-height:1;flex-shrink:0">✕</button>
+      <button onclick="dismissIosInstall()" aria-label="close" style="font-size:17px;color:var(--txt3);background:none;border:none;cursor:pointer;padding:2px 4px;line-height:1;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div style="display:flex;flex-direction:column;gap:9px">
       <div style="display:flex;align-items:center;gap:10px">

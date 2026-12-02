@@ -15,8 +15,8 @@
 | الويب | `https://smartappsflow.net/smartloan/`، يُنشر عند الدمج إلى main |
 | المتجر | `.github/workflows/build-smartloan.yml`، والـ artifact اسمه `SmartLoanCalculator-release-aab` |
 | بصمة التوقيع | `E0:12:B5:C5:D9:85:F6:07:72:65:8B:DE:42:1F:76:64:E2:CD:FB:42:7F:BE:B7:1D:77:CB:F2:D4:9F:6B:B4:C8` |
-| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4g`** |
-| الاختبارات | `npm test`: 975 اختبارا، كلها ناجحة |
+| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4h`** |
+| الاختبارات | `npm test`: 988 اختبارا، كلها ناجحة |
 | المالك والملكية | Smart Apps Flow، والبريد `smartappsflow@gmail.com`. انظر `LICENSE.txt` |
 | سياسة الخصوصية | الرسمية: `https://smartappsflow.net/smartloan/privacy-policy.html` (`smartloan/privacy-policy.html`). القديمة في `smart-apps-legal` تبقى تعمل. **المالك يغير الرابط في Play Console** |
 
@@ -117,6 +117,7 @@
 - **الخطط وقروضي:** `saved`، و`myLoans`، و`realPayments()`، و`openSavedDetail(i,fromMyLoans)`، و`planTitle`، و`MAX_SAVED_PLANS=4`.
 - **المقارنة:** `openCompare`، و`compareQ1` و`fairGrid` (أي خطة أرخص)، و`compareQ2` (أي مدة). كلمة واحدة: «خطة».
 - **الرسوم والجدول (4.4):** `drawCharts()` من `loanRows()` (نفس حساب الجدول) و`halfMonth()`: تكلفة القرض، والرصيد المتبقي، وتوزيع الدخل. `renderSchedule()` ثم `fitScheduleRows()`.
+- **الاستيراد والتحميل:** `sanitizeProfile()` و`sanitizeForm()` و`sanitizeSaved()`. لا تدمج كائنا من الملف أو التخزين مباشرة.
 - **التخزين:** `sla_v1` (لا تغيّر المفتاح)، والعرض التجريبي `sla_demo_v1`، و`emigo_home_open`، و`emigo_report_fold`، و`emigo_hide_on_open`، و`emigo_guide_v1`.
 - **أخرى:**
   - المشاركة `shareApp()` برابط `PLAY_URL` فقط.
