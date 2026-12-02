@@ -32,7 +32,7 @@ Read in this order, then you have the full picture:
      repo, a code map of `index.html`, and the fixed rules. This is the single
      source of truth for continuing Smart Loan.
    - Smart Loan also has `smartloan/CHANGES_COMPLETED_AR.txt` and
-     `smartloan/STATUS_AR.md` (current status: done, left, risk and sessions; read it first).
+     `smartloan/STATUS_AR.txt` (current status: done, left, risk and sessions; read it first).
 3. **The app shell** — Smart Loan remains a single `index.html`. Trade Log Pro
    phase A splits to `index.html` + `css/app.css` + `js/app.js` (classic scripts;
    still the source of truth for web and store builds).
