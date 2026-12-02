@@ -4382,15 +4382,15 @@ function submitFeedback() {
 // ==========================================================================
 // SHARE APP
 // ==========================================================================
-// Both links live inside the text. A separate `url` field makes Android share
+// The link lives inside the text. A separate `url` field makes Android share
 // a link card and drop the rest of the message (emiGo does the same).
+// SHARE_URL is one short link: edgeory/get/ opens Google Play on Android and the
+// web app everywhere else, so the old package name (com.tradelog.pro) never shows.
 var PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=' + APP_PACKAGE_ID;
-var WEB_APP_URL = 'https://smartappsflow.net/edgeory/';
+var SHARE_URL = 'https://smartappsflow.net/edgeory/get';
 
 function shareAppText() {
-  return 'Try ' + APP_NAME + ' to log trades and track your P&L.\n\n'
-    + 'Android — Google Play:\n' + PLAY_STORE_URL + '\n\n'
-    + 'iPhone & browser:\n' + WEB_APP_URL;
+  return 'Try ' + APP_NAME + ' to log trades and track your P&L.\n' + SHARE_URL;
 }
 
 function copyShareText(text) {

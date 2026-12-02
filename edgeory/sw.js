@@ -9,8 +9,8 @@
 //   - A new release installs and waits. The page shows "Update available" and
 //     sends SKIP_WAITING when the user taps Update.
 
-const CACHE = 'edgeory-v44';
-const UPDATE_NOTE = 'The web app has a new address, smartappsflow.net/edgeory. Your trades are unchanged.';
+const CACHE = 'edgeory-v45';
+const UPDATE_NOTE = 'Share App now sends one short link that works on Android, iPhone and computers.';
 
 const ASSETS = [
   './',
@@ -112,6 +112,9 @@ self.addEventListener('fetch', function (event) {
 
   if (req.url.indexOf(self.registration.scope) !== 0) return;
   if (new URL(req.url).pathname.endsWith('/sw.js')) return;
+  // The share link (edgeory/get) is a redirect page: always from the network,
+  // never answered with the app shell.
+  if (/\/edgeory\/get(\/|\/index\.html)?$/.test(new URL(req.url).pathname)) return;
 
   const isNavigation =
     req.mode === 'navigate' ||
