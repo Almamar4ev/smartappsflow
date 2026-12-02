@@ -5,11 +5,11 @@
 
 **الرد بالعربية دائما، بلا استثناء (طلب المالك، 30 نوفمبر 2026).** يشمل كل رد، والملاحظات القصيرة بين الأدوات، والملخص الأخير، والجداول، والأسئلة. أسماء الملفات والأوامر والكود والمصطلحات التقنية تبقى كما هي. تكرر الخطأ في 26 و29 و30 نوفمبر بعد سلاسل أدوات طويلة مخرجاتها إنجليزية، فراجع لغة الرد قبل إرساله.
 
-**أول كل رد سطر الوقت (طلب المالك، 2 ديسمبر 2026):** وقت هذه المهمة، والوقت الكلي للجلسة، من `python -I C:/Users/DELL/.claude/session_time.py`. **وأول كل جلسة اقرأ `smartloan/docs/STATUS_AR.txt`** (ما تم وما بقي بالخطورة والجلسات)، وحدثه بعد كل مهمة.
+**أول كل رد سطر الوقت (طلب المالك، 2 ديسمبر 2026):** وقت هذه المهمة، والوقت الكلي للجلسة، من `python -I C:/Users/DELL/.claude/session_time.py`. **وأول كل جلسة اقرأ `smartloan/docs/STATUS_AR.txt`** (على الكمبيوتر `emiGo/حالة المشروع.txt`) (ما تم وما بقي بالخطورة والجلسات)، وحدثه بعد كل مهمة.
 
 ## ★ أين وقفنا (آخر جلسة: 2 ديسمبر 2026). ابدأ من هنا
 
-**ملخص emiGo الكامل في [`smartloan/docs/STATUS_AR.txt`](smartloan/docs/STATUS_AR.txt)** (على الكمبيوتر `emiGo/docs/STATUS_AR.txt`).
+**ملخص emiGo الكامل في [`smartloan/docs/STATUS_AR.txt`](smartloan/docs/STATUS_AR.txt)** (على الكمبيوتر `emiGo/حالة المشروع.txt` في أول مجلد emiGo، باسم عربي بطلب المالك).
 
 **ابدأ بسؤال المالك: هل رفع حزمة 4.4 إلى Play، وأي رقم؟** الصحيحة 380144، و380141 حذفت لأنها لم ترفع (أكد المالك في 2 ديسمبر أنه لم يرفع شيئا منذ بدء إعادة التصميم). لا تبدأ عملا جديدا قبل أن تعرف.
 
@@ -113,6 +113,12 @@
 
 - **النسخة الصحيحة الوحيدة:** `C:\Users\DELL\Documents\GitHub\smartappsflow`. افتح Cursor على هذا المجلد.
 - `C:\Users\DELL\FlutterApps\smartappsflow` **نسخة قديمة** من نفس المستودع، متأخرة عنه بأسابيع. جلسة فتحت عليها في 9 نوفمبر قرأت سجلا من 3 أكتوبر وظنته الحالي. لا تعمل فيها.
+- **في `FlutterApps` مجلدا مصدر حقيقيان، لا تخلطهما بالنسخة القديمة:**
+  - `trading_calculators`: مصدر Basis. المستودع الخاص `Almamar4ev/basis-source`.
+  - `compound_interest_calculator`: مصدر Compound Calculator. المستودع الخاص `Almamar4ev/compound-calculator-source`.
+  - أنشئ المستودعان في 3 ديسمبر 2026 نسخة احتياطية **خاصة**، وActions متوقف فيهما عمدا (في الحاسبة `deploy-web.yml` قديم ينشر Pages). لا تشغله.
+  - مفاتيح التوقيع وكلمات المرور وملفات AAB **خارج Git** (`signing/` و`release/` و`android/key.properties` و`*.jks`)، فلا تضفها أبدا.
+  - `core.autocrlf=false` في المستودعين، حتى لا يغير Git نهايات الأسطر في ملفات العمل.
 - ذاكرة Claude Code تحفظ لكل مسار مجلد على حدة، لذلك المجلد الخطأ يعني ذاكرة فارغة أو قديمة. هذا الملف موجود داخل المستودع حتى يعمل في أي مسار.
 - **المستودع على GitHub:** `Almamar4ev/smartappsflow`، وهو **عام (Public)**. لا تضع أرقام المالك أو بياناته الشخصية في commit أو سجل أو اختبار.
 
@@ -127,7 +133,9 @@
 | `smartloan/` | **emiGo: EMI & Loan** (`com.smartapps.smartloanadvisor`) | ويب PWA + أندرويد (Capacitor) | **ابدأ من [`smartloan/CLAUDE.md`](smartloan/CLAUDE.md)**، ثم `smartloan/docs/PROJECT_LOG_AR.md` |
 | `edgeory/` | **Edgeory** (كان Trade Log Pro، `com.tradelog.pro`) | ويب + أندرويد | **ابدأ من [`edgeory/CLAUDE.md`](edgeory/CLAUDE.md)** ثم `PROJECT_LOG_AR.md`. لها قيود خاصة: لا دمج إلى main إلا بطلب المالك. كان اسم المجلد `tradelogpro/` حتى 2 ديسمبر 2026 |
 | `tradelogpro/` | تحويل فقط إلى `/edgeory/` (3 ملفات) | ويب فقط | **لا تحذفه أبدا:** الروابط القديمة في الهواتف وسياسة الخصوصية في Play تشير إليه. انظر `tradelogpro/لا-تحذف-هذا-المجلد.txt` |
-| `basis/`، `carmaintenance/`، `compoundcalc/` | تطبيقات ويب PWA | ويب فقط | انظر §4 (تذكير الكاش) |
+| `basis/` | **Basis** (`com.smartapps.basis`) | ويب + أندرويد (Capacitor) | **هنا النسخة المنشورة على الويب فقط.** المصدر في `C:\Users\DELL\FlutterApps\trading_calculators` (ملف الحالة `حالة_المشروع.txt`)، ومستودعه الخاص `Almamar4ev/basis-source`. انظر §4 (تذكير الكاش) |
+| `compoundcalc/` | **Compound Calculator** (`com.compoundcalc.compound_interest_calculator`) | ويب + أندرويد (Flutter) | **هنا ناتج بناء الويب فقط، لا يعدل يدويا.** المصدر في `C:\Users\DELL\FlutterApps\compound_interest_calculator` (ملخصه `ملخص-مختصر-وخطة-Pro.txt`)، ومستودعه الخاص `Almamar4ev/compound-calculator-source`. البناء بـ `scripts\build_for_smartappsflow.ps1`. انظر §4 |
+| `carmaintenance/` | Car Maintenance | ويب فقط | انظر §4 (تذكير الكاش) |
 | `index.html`، `CNAME` | الصفحة الرئيسية `smartappsflow.net` | — | لا تلمسها إلا بطلب |
 
 المرجع العام للبنية والإصدارات: [`REPO_STRUCTURE.md`](REPO_STRUCTURE.md)، وخاصة §4 و§4a.
