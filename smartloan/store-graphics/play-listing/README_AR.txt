@@ -19,4 +19,4 @@ emiGo: ملفات بطاقة المتجر في Google Play
 - على المالك: تغيير الرابط في Play Console (App content > Privacy policy).
 - الرابط القديم في smart-apps-legal يبقى حتى يتغير الرابط في Play، ثم يمكن حذف ذلك المستودع.
 
-الحالة الكاملة للتطبيق: smartloan/STATUS_AR.txt
+الحالة الكاملة للتطبيق: smartloan/docs/STATUS_AR.txt

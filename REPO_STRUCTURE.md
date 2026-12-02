@@ -26,13 +26,13 @@ Read in this order, then you have the full picture:
      refactor (phases A/B), store polish gaps, and the deferred paid track. This is
      the single source of truth for continuing Trade Log Pro. Also see
      `tradelogpro/CHANGES_COMPLETED_AR.txt` and `tradelogpro/README_NEXT_STEPS_AR.txt`.
-   - **Smart Loan → [`smartloan/PROJECT_LOG_AR.md`](smartloan/PROJECT_LOG_AR.md)**
+   - **Smart Loan → [`smartloan/docs/PROJECT_LOG_AR.md`](smartloan/docs/PROJECT_LOG_AR.md)**
      (Arabic): everything done, what remains (TODOs), the safe-area history and
      final fix, the calc/precision rules, the PWA update notifier, the privacy-policy
      repo, a code map of `index.html`, and the fixed rules. This is the single
      source of truth for continuing Smart Loan.
-   - Smart Loan also has `smartloan/CHANGES_COMPLETED_AR.txt` and
-     `smartloan/STATUS_AR.txt` (current status: done, left, risk and sessions; read it first).
+   - Smart Loan also has `smartloan/docs/CHANGES_COMPLETED_AR.txt` and
+     `smartloan/docs/STATUS_AR.txt` (current status: done, left, risk and sessions; read it first).
 3. **The app shell** — Smart Loan remains a single `index.html`. Trade Log Pro
    phase A splits to `index.html` + `css/app.css` + `js/app.js` (classic scripts;
    still the source of truth for web and store builds).
@@ -75,7 +75,7 @@ to `main` as `51a3d72`; Play upload confirmed later):
 4. Play Console: this build uploaded; listing is live / satisfactory.
 
 **Do next for Smart Loan** (each in its own focused session — details in
-`smartloan/PROJECT_LOG_AR.md` §4):
+`smartloan/docs/PROJECT_LOG_AR.md` §4):
 
 1. Finish API 36 store release: Actions build → device APK QA → Production AAB
    (`versionCode` **32** / `versionName` **3.2**, `targetSdk` **36**).
@@ -291,7 +291,7 @@ The 12-tester closed test finished and the app was first published on 12 October
 - Deferred Premium: build real features first; **no Coming Soon** placeholders.
 
 ### Smart Loan (next sessions — store already live)
-See also the checkbox list in [`smartloan/PROJECT_LOG_AR.md`](smartloan/PROJECT_LOG_AR.md) §4:
+See also the checkbox list in [`smartloan/docs/PROJECT_LOG_AR.md`](smartloan/docs/PROJECT_LOG_AR.md) §4:
 
 - Finish Play policy fix: ship `targetSdk` **36** / version **3.2 (32)** to Production.
 - Bump store `versionCode` / `versionName` before any *later* Play upload.
