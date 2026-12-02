@@ -6,7 +6,7 @@
 
 **أول كل جلسة اقرأ `ملخص-مختصر-وخطة-Pro.txt` في هذا المجلد** (الحالة، وما أنجز، وما بقي بالأهمية والخطورة والتأثير والجلسات، وخطة Pro). حدّثه بعد كل مهمة. الملف محلي على جهاز المالك ومستثنى من Git.
 
-- **المجلد انتقل من `tradelogpro/` إلى `edgeory/` في 2 ديسمبر 2026 بطلب المالك.** الويب الآن `smartappsflow.net/edgeory/`. مجلد `../tradelogpro/` بقي فيه 3 ملفات تحويل، و**لا يحذف أبدا** (انظر `../tradelogpro/CLAUDE.md`).
+- **المجلد انتقل من `tradelogpro/` إلى `edgeory/` في 2 ديسمبر 2026 بطلب المالك.** الويب الآن `smartappsflow.net/edgeory/`. مجلد `../tradelogpro/` بقي فيه 3 ملفات تحويل، و**لا يحذف أبدا** (انظر `../tradelogpro/لا-تحذف-هذا-المجلد.txt`).
 - ملف البناء ما زال اسمه `.github/workflows/build-tradelogpro.yml` عمدا: رقم تشغيله يحدد versionCode، وتغيير اسمه يعيد العد.
 - اعمل داخل `edgeory/` فقط، وشغّل `npm test` في آخر الجلسة قبل إنهائها.
 - اقرأ أولا [`../CLAUDE.md`](../CLAUDE.md) لقواعد المستودع، ثم `PROJECT_LOG_AR.md` للتفاصيل. `EDGEORY_HANDOFF.md` و`README_NEXT_STEPS_AR.txt` قديمان. لا دمج إلى main إلا بطلب المالك.
