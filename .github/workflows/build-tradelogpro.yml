@@ -6,13 +6,13 @@ on:
     branches:
       - main
     paths:
-      - 'tradelogpro/**'
+      - 'edgeory/**'
       - '.github/workflows/build-tradelogpro.yml'
   # PR runs only test and build unsigned artifacts; they never touch secrets.
   pull_request:
     branches: [ main ]
     paths:
-      - 'tradelogpro/**'
+      - 'edgeory/**'
       - '.github/workflows/build-tradelogpro.yml'
   workflow_dispatch:
 
@@ -20,13 +20,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    # All `run:` steps execute inside the tradelogpro/ project folder so that
+    # All `run:` steps execute inside the edgeory/ project folder (until Dec 2026: tradelogpro/) so that
     # npm, Capacitor, and Gradle operate on this app only. Steps that use
     # `uses:` (checkout, setup-*, signing, upload) ignore this and take paths
-    # relative to the workspace root, so those are written as tradelogpro/... .
+    # relative to the workspace root, so those are written as edgeory/... .
     defaults:
       run:
-        working-directory: tradelogpro
+        working-directory: edgeory
 
     steps:
       - name: Checkout code
@@ -400,11 +400,11 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Edgeory-release
-          path: tradelogpro/android/app/build/outputs/bundle/release/app-release.aab
+          path: edgeory/android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Upload APK
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: Edgeory-apk
-          path: tradelogpro/android/app/build/outputs/apk/release/app-release-signed.apk
+          path: edgeory/android/app/build/outputs/apk/release/app-release-signed.apk

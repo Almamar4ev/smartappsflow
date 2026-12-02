@@ -10,8 +10,8 @@ var APP_PACKAGE_ID = 'com.tradelog.pro'; // Play package — never rename
 // Shown once after each web release, whether the user tapped Update or the new
 // version applied by itself after the app was closed (Later). Must equal sw.js
 // CACHE / UPDATE_NOTE — tests/pwa-tests.mjs enforces it.
-var WHATS_NEW_ID = 'edgeory-v43';
-var WHATS_NEW_TEXT = 'Accounts explain a negative cash figure in plain words.';
+var WHATS_NEW_ID = 'edgeory-v44';
+var WHATS_NEW_TEXT = 'The web app has a new address, smartappsflow.net/edgeory. Your trades are unchanged.';
 
 // ==========================================================================
 // STATE + INDEXEDDB STORAGE

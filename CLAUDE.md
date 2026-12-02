@@ -125,8 +125,9 @@
 | المجلد | التطبيق | النوع | الحالة والتفاصيل |
 |---|---|---|---|
 | `smartloan/` | **emiGo: EMI & Loan** (`com.smartapps.smartloanadvisor`) | ويب PWA + أندرويد (Capacitor) | **ابدأ من [`smartloan/CLAUDE.md`](smartloan/CLAUDE.md)**، ثم `smartloan/docs/PROJECT_LOG_AR.md` |
-| `tradelogpro/` | **Edgeory** (كان Trade Log Pro، `com.tradelog.pro`) | ويب + أندرويد | `tradelogpro/EDGEORY_HANDOFF.md` ثم `PROJECT_LOG_AR.md`. لها قيود خاصة: لا دمج إلى main إلا بطلب المالك |
-| `edgeory/`، `trademory/` | صفحات تعريف وسياسة خصوصية | ويب فقط | — |
+| `edgeory/` | **Edgeory** (كان Trade Log Pro، `com.tradelog.pro`) | ويب + أندرويد | **ابدأ من [`edgeory/CLAUDE.md`](edgeory/CLAUDE.md)** ثم `PROJECT_LOG_AR.md`. لها قيود خاصة: لا دمج إلى main إلا بطلب المالك. كان اسم المجلد `tradelogpro/` حتى 2 ديسمبر 2026 |
+| `tradelogpro/` | تحويل فقط إلى `/edgeory/` (3 ملفات) | ويب فقط | **لا تحذفه أبدا:** الروابط القديمة في الهواتف وسياسة الخصوصية في Play تشير إليه. انظر `tradelogpro/CLAUDE.md` |
+| `trademory/` | تحويل الاسم القديم إلى `/edgeory/` | ويب فقط | — |
 | `basis/`، `carmaintenance/`، `compoundcalc/` | تطبيقات ويب PWA | ويب فقط | انظر §4 (تذكير الكاش) |
 | `index.html`، `CNAME` | الصفحة الرئيسية `smartappsflow.net` | — | لا تلمسها إلا بطلب |
 
@@ -170,7 +171,7 @@
 
 ## 4) أخطاء وقعت ولا تتكرر
 
-- **الكاش المشترك:** كل التطبيقات على نفس النطاق `smartappsflow.net`، فذاكرة الكاش مشتركة. `basis` و`carmaintenance` و`compoundcalc` (وربما `tradelogpro`) تحذف كاش كل التطبيقات عند التفعيل.
+- **الكاش المشترك:** كل التطبيقات على نفس النطاق `smartappsflow.net`، فذاكرة الكاش مشتركة. `basis` و`carmaintenance` و`compoundcalc` تحذف كاش كل التطبيقات عند التفعيل.
   - **ذكّر المالك** عند أي عمل على هذه التطبيقات، واقترح التعديل الذي يحذف مفاتيح التطبيق نفسه فقط.
   - لا تصلحها بدون طلب. emiGo يحذف `smartloan-` فقط.
 - **بيانات هاتف المالك:** قبل أي تشغيل آلي على الهاتف خذ نسخة احتياطية، وأوقف التشغيل إن فشلت.

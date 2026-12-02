@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=/edgeory/">
+<link rel="canonical" href="https://smartappsflow.net/edgeory/">
+<title>Edgeory has moved</title>
+<script>
+// Edgeory moved from /tradelogpro/ to /edgeory/ in December 2026.
+// DO NOT DELETE this folder: old links (share messages in installed apps,
+// Home Screen icons, the Play privacy link) still point here.
+// Data is kept: localStorage and IndexedDB belong to the whole origin.
+(function () {
+  var target = location.pathname.replace(/^\/tradelogpro(\/|$)/, '/edgeory/');
+  if (target.indexOf('/edgeory/') !== 0) target = '/edgeory/';
+  if (target === '/edgeory/index.html') target = '/edgeory/';
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(function (regs) {
+      regs.forEach(function (r) { if (/\/tradelogpro\/$/.test(r.scope)) r.unregister(); });
+    }).catch(function () {});
+  }
+  location.replace(target + location.search + location.hash);
+})();
+</script>
+</head>
+<body>
+<p>Edgeory has moved to <a href="/edgeory/">smartappsflow.net/edgeory</a>. Your trades are unchanged.</p>
+</body>
+</html>

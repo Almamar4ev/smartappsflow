@@ -1,16 +1,16 @@
 // Service Worker — Edgeory ONLY.
 //
-// Registered from ./sw.js inside /tradelogpro/. Scope is that directory only.
+// Registered from ./sw.js inside /edgeory/ (until Dec 2026 the app lived in /tradelogpro/). Scope is that directory only.
 // It must never cache or intercept the site root or other SmartAppsFlow apps.
 //
 // Caching strategy:
-//   - Cache First for the shell and static files inside /tradelogpro/, so the
+//   - Cache First for the shell and static files inside /edgeory/, so the
 //     HTML, CSS and JS on screen always come from the same release.
 //   - A new release installs and waits. The page shows "Update available" and
 //     sends SKIP_WAITING when the user taps Update.
 
-const CACHE = 'edgeory-v43';
-const UPDATE_NOTE = 'Accounts explain a negative cash figure in plain words.';
+const CACHE = 'edgeory-v44';
+const UPDATE_NOTE = 'The web app has a new address, smartappsflow.net/edgeory. Your trades are unchanged.';
 
 const ASSETS = [
   './',
@@ -38,7 +38,7 @@ const ASSETS = [
 // files and SRI hashes as index.html. They never change between releases, so they
 // live in their own cache: fetched once, kept across updates, and the chart and
 // PDF/Excel export keep working offline on the web.
-const VENDOR_CACHE = 'edgeory-vendor-1';
+const VENDOR_CACHE = 'edgeory-vendor-2';
 const VENDOR = ['./chart.umd.min.js', './xlsx.full.min.js', './jspdf.umd.min.js'];
 function cacheVendor() {
   return caches.open(VENDOR_CACHE).then(function (cache) {
