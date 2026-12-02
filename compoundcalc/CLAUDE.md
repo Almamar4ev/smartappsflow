@@ -13,7 +13,7 @@
 - **عامل الخدمة** يترك `/compoundcalc/get` للشبكة، وإلا رد بالتطبيق نفسه عند من ثبت الويب. وارفع رقم الكاش.
 - **الفائدة:** وجهة الرابط تتغير من صفحة الموقع بلا حزمة جديدة ولا مراجعة Google (مثلا إخفاء الويب يوم إطلاق Pro).
 - **المرجع:** `edgeory/get/index.html`، و`shareAppText` في `edgeory/js/app.js`، والاختبارات الثلاثة في آخر `edgeory/tests/pwa-tests.mjs`. جرب في Chrome بثلاثة user agents (أندرويد وآيفون وكمبيوتر) ومع عامل خدمة مثبت.
-- **مصدر التطبيق Flutter** في `C:\Users\DELL\FlutterApps\compound_interest_calculator` (خارج Git، وملخصه `ملخص-مختصر-وخطة-Pro.txt` فيه الملاحظة نفسها). مجلد `compoundcalc/` هنا ناتج بناء الويب فقط، فلا تعدله يدويا.
+- **مصدر التطبيق Flutter** في `C:\Users\DELL\FlutterApps\compound_interest_calculator` (مستودعه الخاص `Almamar4ev/compound-calculator-source`، وملخصه `ملخص-مختصر-وخطة-Pro.txt` فيه الملاحظة نفسها). مجلد `compoundcalc/` هنا ناتج بناء الويب فقط، فلا تعدله يدويا.
 - **وضع الحاسبة الآن:** `shareWebApp()` في `lib/utils/app_share.dart` يرسل رابطين (Play والويب) داخل `shareAppMessage` بأربع لغات، ومعهما حقل `url` منفصل (راجعه: في Edgeory كان يجعل أندرويد يرسل بطاقة الرابط ويسقط باقي النص). مشاركة النتيجة (`resultShareUrl`) ترسل Play من أندرويد والويب من الويب، فاسأل المالك هل تصير `/compoundcalc/get`.
 - **صفحة التحويل في Flutter** توضع في `web/get/index.html` حتى تنسخ مع البناء إلى `compoundcalc/get/`. تأكد أن `flutter_service_worker.js` لا يرد عليها بالتطبيق.
 - **ذكر المالك بالكاش المشترك** (انظر `../CLAUDE.md` §4).
