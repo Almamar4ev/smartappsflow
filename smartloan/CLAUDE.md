@@ -15,7 +15,7 @@
 | الويب | `https://smartappsflow.net/smartloan/`، يُنشر عند الدمج إلى main |
 | المتجر | `.github/workflows/build-smartloan.yml`، والـ artifact اسمه `SmartLoanCalculator-release-aab` |
 | بصمة التوقيع | `E0:12:B5:C5:D9:85:F6:07:72:65:8B:DE:42:1F:76:64:E2:CD:FB:42:7F:BE:B7:1D:77:CB:F2:D4:9F:6B:B4:C8` |
-| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4h`** |
+| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4i`** |
 | الاختبارات | `npm test`: 988 اختبارا، كلها ناجحة |
 | المالك والملكية | Smart Apps Flow، والبريد `smartappsflow@gmail.com`. انظر `LICENSE.txt` |
 | سياسة الخصوصية | الرسمية: `https://smartappsflow.net/smartloan/privacy-policy.html` (`smartloan/privacy-policy.html`). القديمة في `smart-apps-legal` تبقى تعمل. **المالك يغير الرابط في Play Console** |
@@ -104,6 +104,7 @@
 - **Material 3 (2 ديسمبر):**
   - التوكنز بين `/* ═══ M3:BEGIN` و`M3:END`، ولكل ثيم تعريف واحد. المكونات `.m3 …` بأسماء `m3.css` المرجعي.
   - الأسماء القديمة (`--acc` و`--bg2`…) تشير إلى توكنز M3. قواعد الشاشات غير المصممة في آخر `<style>`.
+  - المرحلة 7 (§2-سس): CSS التصميم القديم حذف. خلفية النوافذ `var(--scrim)`، وأزرار النوافذ `.sheet-btn` مع `.sb-fill` أو `.sb-text`. لا تكتب لونا مباشرة ولا قاعدة بقائمة معرفات.
   - أدوات العرض: `m3i()` للأيقونات، و`curPieces()` و`moneyV()` و`payV()` و`bigMoney()` للرقم وعملته.
 - **الرئيسية:**
   - `renderHome()`: بطاقة الملف `#home-profile-card.hero`، أو `#home-total-card` (مجموع الأقساط) حين لا يظهر الملف، أو صف `#home-profile-invite`.

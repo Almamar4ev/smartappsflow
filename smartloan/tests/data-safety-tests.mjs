@@ -779,7 +779,7 @@ const response = (ok, type) => ({ ok, type, clone() { return this; } });
   check('an offline image does not get the app as its content',
     (await w.request('https://emigo.test/a.png', 'no-cors')).isNetworkError === true);
 }
-check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4h'"));
+check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4i'"));
 check('the first visit does not reload the page', /var hadController = !!navigator\.serviceWorker\.controller/.test(html)
   && /if \(!hadController\) \{ hadController = true; return; \}/.test(html));
 
@@ -921,9 +921,9 @@ check('compare with a bank offer starts collapsed', html.includes(`<details clas
   // The only exception is the M3 chart axis text, 11px by the approved design (HANDOFF 7.5).
   check('no app text is under 12px', !/font-size:(?:[0-9]|1[01])(?:\.\d+)?px/.test(appOnly.replace('.m3 .ax{font-size:11px;', '')));
 }
-check('plan rows are easy to tap', /\.plan-row\{width:100%;min-height:60px/.test(html));
+check('plan rows are easy to tap', /\.m3 \.row\{[^}]*width:100%;min-height:72px/.test(html));
 check('plan actions come after the report details', html.indexOf('id="bankcmp-card"') < html.indexOf('id="plan-actions"') && html.indexOf('id="plan-actions"') < html.indexOf('id="btn-restart"') && !html.includes('id="btn-go-home"'));
-check('plan action buttons are at least 44px', /\.plan-act\{min-height:44px/.test(html));
+check('plan action buttons are M3 text buttons, 40px high', /\.m3 \.tb\{[^}]*height:40px/.test(html) && html.includes('class=\"tb\" id=\"btn-take-plan\"') && html.includes('class=\"tb\" id=\"btn-end-loan\"'));
 
 // ── Arabic text and guide ──────────────────────────────────────────────────
 console.log('\nArabic text and guide');
@@ -1596,15 +1596,15 @@ console.log('\nShared origin');
   const listeners = {};
   const sandbox = {
     self: { addEventListener: (n, f) => { listeners[n] = f; }, clients: { claim: async () => {} }, location: { origin: 'https://emigo.test' } },
-    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'smartloan-4.4h', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
+    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'smartloan-4.4h', 'smartloan-4.4i', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
     URL, console,
   };
   vm.runInNewContext(sw, sandbox);
   let done; listeners.activate({ waitUntil: (w) => { done = w; } });
   await done;
   check('old emiGo caches are cleared', removed.includes('smartloan-1.3e') && removed.includes('smartloan-v40'));
-  check('the current cache stays', !removed.includes('smartloan-4.4h') && removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
-  check('no other app loses its cache', removed.length === 26 && removed.every((k) => k.startsWith('smartloan-')));
+  check('the current cache stays', !removed.includes('smartloan-4.4i') && removed.includes('smartloan-4.4h') && removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
+  check('no other app loses its cache', removed.length === 27 && removed.every((k) => k.startsWith('smartloan-')));
 }
 
 // ── Honest backup and take messages ────────────────────────────────────────
@@ -2025,9 +2025,9 @@ check('a migrated number is cut with the currency decimals', html.includes("prof
 check('the loan sheet answers the back button', html.includes("['loan-sheet',()=>closeLoanSheet()]"));
 
 // ── Numbers keep their line; labels wrap instead ───────────────────────────
-check('a receipt line never wraps its number', /\.b-line b\{flex:none;white-space:nowrap/.test(html));
-check('a long receipt label can wrap instead of the number', /\.b-line>span\{min-width:0\}/.test(html));
-check('a home strip cell puts the label above the number', /\.b-tri span\{display:block/.test(html) && /\.b-tri b\{display:block/.test(html));
+check('a money value never wraps its number', /\.m3 \.mv\{white-space:nowrap\}/.test(html) && html.includes('function moneyV(n){return `<span class=\"mv\">'));
+check('a long label can wrap instead of the number', /\.m3 \.tx\{flex:1;min-width:0/.test(html));
+check('a tile puts the label above the number', /\.m3 \.tile\{display:flex;flex-direction:column/.test(html));
 check('the share message has only the Google Play link', !html.includes('WEB_URL') && !html.includes('iPhone & browser') && !html.includes('آيفون والمتصفح') && !html.includes('iPhone y navegador') && html.includes("Google Play:\\n'+PLAY_URL;"));
 check('the page starts in standards mode with the ownership notice after it', html.startsWith('<!DOCTYPE html>') && html.includes('Copyright (c) 2026 Smart Apps Flow') && html.includes('<meta name="copyright"'));
 check('English uses the short Payments label on home', html.includes("W('الأقساط','Cuotas','Payments')") && !html.includes("'Existing Payments'"));
