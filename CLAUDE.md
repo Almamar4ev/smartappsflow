@@ -127,7 +127,6 @@
 | `smartloan/` | **emiGo: EMI & Loan** (`com.smartapps.smartloanadvisor`) | ويب PWA + أندرويد (Capacitor) | **ابدأ من [`smartloan/CLAUDE.md`](smartloan/CLAUDE.md)**، ثم `smartloan/docs/PROJECT_LOG_AR.md` |
 | `edgeory/` | **Edgeory** (كان Trade Log Pro، `com.tradelog.pro`) | ويب + أندرويد | **ابدأ من [`edgeory/CLAUDE.md`](edgeory/CLAUDE.md)** ثم `PROJECT_LOG_AR.md`. لها قيود خاصة: لا دمج إلى main إلا بطلب المالك. كان اسم المجلد `tradelogpro/` حتى 2 ديسمبر 2026 |
 | `tradelogpro/` | تحويل فقط إلى `/edgeory/` (3 ملفات) | ويب فقط | **لا تحذفه أبدا:** الروابط القديمة في الهواتف وسياسة الخصوصية في Play تشير إليه. انظر `tradelogpro/لا-تحذف-هذا-المجلد.txt` |
-| `trademory/` | تحويل الاسم القديم إلى `/edgeory/` | ويب فقط | — |
 | `basis/`، `carmaintenance/`، `compoundcalc/` | تطبيقات ويب PWA | ويب فقط | انظر §4 (تذكير الكاش) |
 | `index.html`، `CNAME` | الصفحة الرئيسية `smartappsflow.net` | — | لا تلمسها إلا بطلب |
 
