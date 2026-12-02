@@ -5799,22 +5799,62 @@ const BACK_LAYERS=[
   ['guide-whatsnew',()=>dismissWhatsNew()]
 ];
 const BACK_ARROWS={step1:'s1-back',step2:'s2-back',step3:'s3-back','results-screen':'res-back','settings-screen':'settings-back-btn','compare-screen':'compare-back','saved-detail':'detail-back'};
-function handleBackButton(){
+// ضغطة واحدة لا تخرج من التطبيق أبدا (طلب المالك، 2 ديسمبر 2026):
+// - الرجوع إلى الرئيسية (من شاشة أو نافذة) هو الضغطة الأولى، والتالية تخرج.
+// - في الرئيسية مباشرة: الضغطة الأولى رسالة «اضغط مرة أخرى»، والثانية تخرج.
+// - أي لمسة على الشاشة بينهما تعيد العد.
+let _backHome=false,_backToastAt=0;
+function activeScreenId(){const sc=document.querySelector('.screen.active');return sc?sc.id:'';}
+// خطوة رجوع واحدة داخل التطبيق. false: لا شيء يرجع إليه (الرئيسية أو شاشة البداية)
+function backStep(){
   const layer=BACK_LAYERS.find(([id])=>isOverlayOpen(id));
-  if(layer){layer[1]();return;}
   const menu=document.getElementById('lang-dd-menu');
-  if(menu&&menu.classList.contains('open')){closeLangMenu();return;}
-  const arrow=document.getElementById(BACK_ARROWS[document.querySelector('.screen.active')?.id]);
-  if(arrow){arrow.click();return;}
-  window.Capacitor.Plugins.App.exitApp();
+  if(layer) layer[1]();
+  else if(menu&&menu.classList.contains('open')) closeLangMenu();
+  else{
+    const arrow=document.getElementById(BACK_ARROWS[activeScreenId()]);
+    if(!arrow) return false;
+    arrow.click();
+  }
+  _backHome=activeScreenId()==='home';
+  return true;
+}
+// true: هذه الضغطة تخرج. false: ظهرت رسالة تطلب ضغطة أخرى
+function backExitReady(){
+  if(_backHome||Date.now()-_backToastAt<2500){_backHome=false;_backToastAt=0;return true;}
+  _backToastAt=Date.now();
+  showToast(lang==='ar'?'اضغط رجوع مرة أخرى للخروج':lang==='es'?'Pulsa atrás otra vez para salir':'Press back again to exit');
+  return false;
+}
+function backTouched(){_backHome=false;}
+function handleBackButton(){
+  if(backStep()) return;
+  if(backExitReady()) window.Capacitor.Plugins.App.exitApp();
 }
 function registerBackButton(){
   if(!window.Capacitor) return;
   const app=window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(app&&app.addListener) app.addListener('backButton',handleBackButton);
+  if(app&&app.addListener){
+    app.addListener('backButton',handleBackButton);
+    document.addEventListener('pointerdown',backTouched,true);
+  }
+}
+// الويب: زر الرجوع في المتصفح أو تطبيق الويب المثبت. الصفحة واحدة، فنضيف خطوة في السجل
+// عند اللمس (Chrome يتخطى الخطوات التي تضاف بلا لمس)، وزر الرجوع يستهلكها هنا بدل الخروج.
+function webBackGuard(){
+  const Cap=window.Capacitor;
+  if(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform()) return;
+  if(!window.history||!history.pushState) return;
+  const arm=()=>{if(!(history.state&&history.state.emigoBack)) history.pushState({emigoBack:1},'');};
+  document.addEventListener('pointerdown',()=>{backTouched();arm();},true);
+  window.addEventListener('popstate',()=>{
+    if(backStep()){if(!_backHome) arm();return;}
+    if(backExitReady()) history.back();
+  });
 }
 function initApp(){
   registerBackButton();
+  webBackGuard();
   // ── V20: تتبع تاريخ التثبيت لمنح Premium مجانا لمستخدمي Coming Soon لاحقا ──
   try{
     if(!localStorage.getItem('install_date')){

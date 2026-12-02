@@ -159,7 +159,9 @@ function newPage() {
       getElementById: (id) => (id === undefined ? null : el(id)),
       querySelector: (q) => (q === '.screen.active' ? { id: activeRef.value } : null),
       querySelectorAll: () => [],
+      addEventListener: (e) => { sandbox.docListeners.push(e); },
     },
+    docListeners: [],
     persisted: 0,
     upgraded: 0,
     renderCalls: [],
@@ -838,11 +840,43 @@ for (const [screen, arrow] of [['step1', 's1-back'], ['step2', 's2-back'], ['ste
   check(`${screen} uses its own back arrow`, p.el(arrow).clicks === 1 && !p.sandbox.exits);
   check(`${arrow} exists on the page`, html.includes(`id="${arrow}"`));
 }
+// One press never closes the app: on home the first press asks, the second leaves
 for (const screen of ['home', 'splash']) {
   const p = nativePage(screen);
   p.run('handleBackButton()');
-  check(`${screen} leaves the app`, p.sandbox.exits === 1);
+  check(`${screen}: the first press stays and asks for one more`, !p.sandbox.exits && p.sandbox.toasts.length === 1);
+  p.run('handleBackButton()');
+  check(`${screen}: the second press leaves the app`, p.sandbox.exits === 1);
 }
+{
+  // back to home from a screen counts as the first press
+  const p = nativePage('step3');
+  p.el('s3-back').click = () => p.setActive('home');
+  p.run('handleBackButton()');
+  check('back from a screen goes home and stays', p.active() === 'home' && !p.sandbox.exits && p.sandbox.toasts.length === 0);
+  p.run('handleBackButton()');
+  check('the next press leaves the app', p.sandbox.exits === 1 && p.sandbox.toasts.length === 0);
+}
+{
+  // a tap between the presses starts over
+  const p = nativePage('step3');
+  p.el('s3-back').click = () => p.setActive('home');
+  p.run('handleBackButton(); backTouched(); handleBackButton()');
+  check('a tap in between means the next press only asks', !p.sandbox.exits && p.sandbox.toasts.length === 1);
+}
+{
+  // closing a sheet on home is a return to home too
+  const p = nativePage('home');
+  p.el('export-sheet').style.display = 'block';
+  p.run('handleBackButton()');
+  p.el('export-sheet').style.display = 'none';
+  check('a sheet on home closes first', p.sandbox.calls.includes('export') && !p.sandbox.exits);
+  p.run('handleBackButton()');
+  check('then the next press leaves', p.sandbox.exits === 1);
+}
+check('the web keeps one history step for the back button', html.includes("history.pushState({emigoBack:1},'')") && html.includes("window.addEventListener('popstate'") && html.includes('webBackGuard();'));
+check('the web guard is added on a tap, not at load', /addEventListener\('pointerdown',\(\)=>\{backTouched\(\);arm\(\);\},true\)/.test(html));
+check('the Android app does not use the web guard', html.includes('if(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform()) return;'));
 for (const [layer, call] of [['guide-sheet', 'guide-sheet'], ['bankpay-overlay', 'bankpay'], ['risk-info-overlay', 'risk'],
   ['premium-overlay', 'premium'], ['export-sheet', 'export'], ['guide-welcome', 'skip-tour'], ['guide-tour-card', 'skip-tour'],
   ['guide-nudge', 'nudge'], ['guide-whatsnew', 'whatsnew']]) {
@@ -885,6 +919,7 @@ for (const [layer, call] of [['guide-sheet', 'guide-sheet'], ['bankpay-overlay',
   p.sandbox.window.Capacitor = { Plugins: { App: { addListener: (e, f) => seen.push([e, f]) } } };
   p.run('registerBackButton()');
   check('the Android app registers the listener', seen.length === 1 && seen[0][0] === 'backButton');
+  check('a tap on the screen resets the back count', p.sandbox.docListeners.includes('pointerdown'));
   p.sandbox.window.Capacitor = { Plugins: {} };
   p.run('registerBackButton()');
   check('a missing plugin does not crash', seen.length === 1);
