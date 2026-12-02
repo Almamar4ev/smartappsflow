@@ -3,9 +3,9 @@ emiGo: الحالة الحالية (ما تم وما بقي)
 
 هذا الملف هو الملخص الوحيد الذي يكفي للبدء.
 يقرأه المالك، ويقرأه Claude أول كل جلسة، ويحدث بعد كل مهمة.
-مكانه على الكمبيوتر: Documents\GitHub\smartappsflow\emiGo\STATUS_AR.txt
-ومكانه في المستودع: smartloan/STATUS_AR.txt
-التفاصيل الكاملة في PROJECT_LOG_AR.md، والقواعد وخريطة الكود في CLAUDE.md.
+مكانه على الكمبيوتر: Documents\GitHub\smartappsflow\emiGo\docs\STATUS_AR.txt
+ومكانه في المستودع: smartloan/docs/STATUS_AR.txt
+التفاصيل الكاملة في PROJECT_LOG_AR.md (في المجلد نفسه)، والقواعد وخريطة الكود في CLAUDE.md (في مجلد التطبيق).
 
 
 ==============================================================
