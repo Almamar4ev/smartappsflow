@@ -65,7 +65,7 @@ smartloan/
 ├── .gitignore
 ├── tests/                ← اختبارات تُبوّب البناء (financial + pwa)
 ├── CHANGES_COMPLETED_AR.txt   ← سجل التوحيد الأول
-├── README_NEXT_STEPS_AR.txt   ← خطوات النشر
+├── STATUS_AR.md             ← الحالة: ما تم وما بقي (اقرأه أولا)
 └── PROJECT_LOG_AR.md          ← هذا الملف
 ```
 
