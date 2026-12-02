@@ -1,51 +1,22 @@
-# emiGo — ملفات جاهزة للنسخ إلى Google Play / سياسة الخصوصية
+emiGo: ملفات بطاقة المتجر في Google Play
+آخر تحديث: 2 ديسمبر 2026
 
-انسخ من هذا المجلد ما تحتاجه إلى Play Console أو إلى مستودع `smart-apps-legal`.
+ما في هذا المجلد:
+- emiGo-4.4-store-listing.txt: الاسم والوصف القصير والطويل وملاحظات الإصدار، بالإنجليزية والعربية. انسخه كما هو.
+- feature-graphic-1024x500.png: صورة Feature graphic في بطاقة المتجر.
 
-## محتوى المجلد
+ملفات أخرى للرفع (ليست هنا، حتى لا تتكرر):
+- أيقونة المتجر 512: smartloan/icon-512.png (نفس الملف الذي يستعمله الويب).
+- صور المتجر 4.4: على كمبيوتر المالك في emiGo\releases\4.4\store-screenshots\en و ar.
+  تولد من جديد بأدوات store-graphics/tools (انظر README.md هناك).
+- الحزمة: emiGo\releases\4.4\emiGo-4.4-380144.aab على كمبيوتر المالك.
 
-| الملف | الاستخدام |
-|---|---|
-| `icon-512.png` | أيقونة المتجر (High-res icon) |
-| `icon-192.png` | اختياري / ويب |
-| `feature-graphic-1024x500.png` | Feature graphic في بطاقة المتجر |
-| `privacy-policy.html` | نسخة مطابقة للسياسة المنشورة، للمراجعة فقط |
+معرف الحزمة (لا تغيره): com.smartapps.smartloanadvisor
 
-## نصوص المتجر (انسخها كما هي)
+سياسة الخصوصية:
+- الرابط الرسمي: https://smartappsflow.net/smartloan/privacy-policy.html
+- الملف: smartloan/privacy-policy.html، وينشر مع الويب عند الدمج.
+- على المالك: تغيير الرابط في Play Console (App content > Privacy policy).
+- الرابط القديم في smart-apps-legal يبقى حتى يتغير الرابط في Play، ثم يمكن حذف ذلك المستودع.
 
-النصوص الكاملة (الاسم، الوصف القصير، الوصف الطويل، ملاحظات الإصدار بالعربية والإنجليزية والإسبانية) في:
-
-`PLAY_LISTING_COPY.txt`
-
-**App name (30 chars max)**
-```
-emiGo: EMI & Loan
-```
-
-**Short description (80 chars max)**
-```
-EMI, loan & mortgage calculator with bank comparison & payment schedule
-```
-
-**Package ID (لا تغيّره)**
-```
-com.smartapps.smartloanadvisor
-```
-
-## سياسة الخصوصية المنشورة (من 29 نوفمبر 2026)
-
-الرابط الرسمي الجديد، بلا اسم حساب GitHub:
-```
-https://smartappsflow.net/smartloan/privacy-policy.html
-```
-
-- الملف هو `smartloan/privacy-policy.html` في هذا المستودع، ويُنشر مع الويب عند الدمج إلى main.
-- يطابق النسخة القديمة المسجلة في Play حرفا بحرف (تاريخ التحديث 4 أكتوبر 2026).
-- **على المالك:** تغيير الرابط في Play Console (App content > Privacy policy، وفي بطاقة المتجر).
-- الرابط القديم `almamar4ev.github.io/smart-apps-legal/...` يبقى يعمل ولا يحذف، لأن إصدارات قديمة وصفحات مراجعة قد تشير إليه.
-- أي تعديل لاحق على السياسة: عدّل الملف هنا، وانسخه إلى `smart-apps-legal` حتى لا تختلف النسختان.
-- `privacy-policy.html` في هذا المجلد نسخة مطابقة للمراجعة فقط.
-
-## نصوص المتجر الحالية
-
-`emiGo-4.3-store-listing.txt` (الإنجليزية والعربية وملاحظات الإصدار). `PLAY_LISTING_COPY.txt` قديم (4.0).
+الحالة الكاملة للتطبيق: smartloan/STATUS_AR.txt
