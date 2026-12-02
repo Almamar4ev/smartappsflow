@@ -214,7 +214,8 @@ https://smartappsflow.net/tradelogpro/
 - **`tradelogpro/` يبقى للأبد بثلاثة ملفات:** `index.html` يحول إلى `/edgeory/` (مع البحث والـ hash)، و`privacy-policy.html` يحول إلى `/edgeory/privacy-policy.html`، و`sw.js` بديل لعامل الخدمة القديم: `skipWaiting`، ثم ينقل النوافذ المفتوحة إلى `/edgeory/`، ثم يزيل نفسه. لا يحذف أي كاش، فلا يمس التطبيقات الأخرى. ومعها ملف تنبيه نصي `لا-تحذف-هذا-المجلد.txt` (كان `CLAUDE.md`، وحُوّل إلى txt بطلب يوسف في 3 ديسمبر). التنبيه لا يمنع الحذف تقنيا، والقاعدة نفسها في `CLAUDE.md` الرئيسي فتقرؤها كل جلسة.
 - البيانات لا تضيع: `localStorage` (`tl_v3` وغيره) وIndexedDB لكل النطاق لا لكل مجلد.
 - `manifest.json`: `start_url` و`scope` = `/edgeory/`. `WEB_APP_URL` في رسالة المشاركة = `/edgeory/`. الكاش **edgeory-v44**، ومكتبات الويب في **edgeory-vendor-2** (القديم يحذفه activate). رسالة «Edgeory updated» تذكر العنوان الجديد.
-- `trademory/` يحول مباشرة إلى `/edgeory/`. الصفحة الرئيسية `path:'./edgeory/'`.
+- الصفحة الرئيسية `path:'./edgeory/'`.
+- **حذف `trademory/` (3 ديسمبر، بطلب يوسف، PR #65):** اسم TradeMory استعمل 5 أيام فقط قبل النشر في Play. رابط الخصوصية في صفحة المتجر العامة هو `/tradelogpro/privacy-policy.html` لا `/trademory/`. أسماء الكاش `trademory-` داخل الكود تبقى (تنظيف كاش قديم).
 - ملف البناء بقي باسمه `build-tradelogpro.yml` عمدا (رقم التشغيل يحدد versionCode)، ومساراته صارت `edgeory/`.
 - تطبيق المتجر لا يتأثر: ملفاته داخل الحزمة. نسخه الحالية تشارك الرابط القديم، والتحويل يكفيه.
 - لاحقا (المالك): تغيير رابط سياسة الخصوصية في Play إلى `https://smartappsflow.net/edgeory/privacy-policy.html` (القديم يبقى يعمل).
