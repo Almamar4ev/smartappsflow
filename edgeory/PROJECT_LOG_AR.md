@@ -206,6 +206,19 @@ https://smartappsflow.net/tradelogpro/
 3. يوسف يسجّل إيداعات XTB الحقيقية ليطابق الكاش رقم الوسيط.
 4. اختياري لاحقًا: ترجمة عربية لصفحة المتجر (مع ذكر أن الواجهة إنجليزية).
 
+### نقل المجلد من `tradelogpro/` إلى `edgeory/` (2 ديسمبر 2026)
+
+بطلب يوسف. القبول في Play: 1.2.0 (55) حي منذ 2 نوفمبر، 17 تثبيتا.
+
+- `git mv tradelogpro edgeory`. حذف صفحتي التحويل القديمتين في `edgeory/`.
+- **`tradelogpro/` يبقى للأبد بثلاثة ملفات:** `index.html` يحول إلى `/edgeory/` (مع البحث والـ hash)، و`privacy-policy.html` يحول إلى `/edgeory/privacy-policy.html`، و`sw.js` بديل لعامل الخدمة القديم: `skipWaiting`، ثم ينقل النوافذ المفتوحة إلى `/edgeory/`، ثم يزيل نفسه. لا يحذف أي كاش، فلا يمس التطبيقات الأخرى. ومعها `CLAUDE.md` يمنع الحذف.
+- البيانات لا تضيع: `localStorage` (`tl_v3` وغيره) وIndexedDB لكل النطاق لا لكل مجلد.
+- `manifest.json`: `start_url` و`scope` = `/edgeory/`. `WEB_APP_URL` في رسالة المشاركة = `/edgeory/`. الكاش **edgeory-v44**، ومكتبات الويب في **edgeory-vendor-2** (القديم يحذفه activate). رسالة «Edgeory updated» تذكر العنوان الجديد.
+- `trademory/` يحول مباشرة إلى `/edgeory/`. الصفحة الرئيسية `path:'./edgeory/'`.
+- ملف البناء بقي باسمه `build-tradelogpro.yml` عمدا (رقم التشغيل يحدد versionCode)، ومساراته صارت `edgeory/`.
+- تطبيق المتجر لا يتأثر: ملفاته داخل الحزمة. نسخه الحالية تشارك الرابط القديم، والتحويل يكفيه.
+- لاحقا (المالك): تغيير رابط سياسة الخصوصية في Play إلى `https://smartappsflow.net/edgeory/privacy-policy.html` (القديم يبقى يعمل).
+
 ### حالة المرحلة الحالية (7 أغسطس 2026)
 
 | المسار | الحالة |

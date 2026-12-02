@@ -42,9 +42,9 @@ assert('phase-B domains are split across js files',
   shippedJs.includes('function sanitizeState') &&
   appJs.includes('function initApp'));
 
-// 2. manifest start_url and scope are exactly /tradelogpro/
-assert("manifest start_url is '/tradelogpro/'", manifest.start_url === '/tradelogpro/');
-assert("manifest scope is '/tradelogpro/'", manifest.scope === '/tradelogpro/');
+// 2. manifest start_url and scope are exactly /edgeory/
+assert("manifest start_url is '/edgeory/'", manifest.start_url === '/edgeory/');
+assert("manifest scope is '/edgeory/'", manifest.scope === '/edgeory/');
 
 // 2b. PWA icons exist on disk and are referenced by the manifest + apple-touch
 assert('icon-192.png and icon-512.png exist',

@@ -4385,7 +4385,7 @@ function submitFeedback() {
 // Both links live inside the text. A separate `url` field makes Android share
 // a link card and drop the rest of the message (emiGo does the same).
 var PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=' + APP_PACKAGE_ID;
-var WEB_APP_URL = 'https://smartappsflow.net/tradelogpro/';
+var WEB_APP_URL = 'https://smartappsflow.net/edgeory/';
 
 function shareAppText() {
   return 'Try ' + APP_NAME + ' to log trades and track your P&L.\n\n'

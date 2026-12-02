@@ -21,11 +21,11 @@ Read in this order, then you have the full picture:
    model, milestones, and remaining work. Applies to every app.
 2. **The app's own deep log** — each app that has had real work keeps a detailed
    archive inside its folder. For the app you're touching, read it fully:
-   - **Trade Log Pro → [`tradelogpro/PROJECT_LOG_AR.md`](tradelogpro/PROJECT_LOG_AR.md)**
+   - **Trade Log Pro → [`edgeory/PROJECT_LOG_AR.md`](edgeory/PROJECT_LOG_AR.md)**
      (Arabic): baseline hardening, storage map, test gate, remaining structure
      refactor (phases A/B), store polish gaps, and the deferred paid track. This is
      the single source of truth for continuing Trade Log Pro. Also see
-     `tradelogpro/CHANGES_COMPLETED_AR.txt` and `tradelogpro/README_NEXT_STEPS_AR.txt`.
+     `edgeory/CHANGES_COMPLETED_AR.txt` and `edgeory/README_NEXT_STEPS_AR.txt`.
    - **Smart Loan → [`smartloan/docs/PROJECT_LOG_AR.md`](smartloan/docs/PROJECT_LOG_AR.md)**
      (Arabic): everything done, what remains (TODOs), the safe-area history and
      final fix, the calc/precision rules, the PWA update notifier, the privacy-policy
@@ -59,7 +59,7 @@ status section in this file so the next developer stays in sync.
 | **Paid features / billing** | ⏸ Deferred | Coming Soon UI only — no Play Billing yet |
 
 **Keep sessions separate:** Smart Loan work stays under `smartloan/` (+ its
-workflow/secrets). Trade Log Pro stays under `tradelogpro/` — see §0c. Do not
+workflow/secrets). Trade Log Pro stays under `edgeory/` — see §0c. Do not
 mix branches or edits across apps in one session.
 
 **Milestone completed** (branch `fix/smartloan-safearea-and-tweaks`, merged
@@ -109,7 +109,7 @@ to `main` as `51a3d72`; Play upload confirmed later):
 | **Structure refactor A** | ✅ Merged (#7) | `css/app.css` + initial `js/app.js` |
 | **Structure refactor B** | ✅ On branch | Classic modules: state/icons/storage/theme/finance/sanitize/app |
 | **PWA icons** | ✅ Light TL mark | `icon-192.png` / `icon-512.png` (+ dark candidate kept in assets) |
-| **Privacy policy file** | ✅ Added | `tradelogpro/privacy-policy.html` (Aug 8, 2026) |
+| **Privacy policy file** | ✅ Added | `edgeory/privacy-policy.html` (Aug 8, 2026) |
 | **Paid features / billing** | ⏸ Deferred | Free first; **no Coming Soon UI**; build Premium before billing |
 
 > **Important — Edgeory Android CI (1 Nov 2026):**
@@ -120,7 +120,7 @@ to `main` as `51a3d72`; Play upload confirmed later):
 > - CI `versionCode` = run number **+ 100**, because 1.2.0 was built locally as
 >   versionCode 51 while CI was broken. Every AAB sent to Play needs a higher code than the
 >   last one uploaded; raise the offset if another local build is ever uploaded.
-> - Android 15+ forces edge-to-edge and Capacitor 6 does not handle it. `tradelogpro/native-android/`
+> - Android 15+ forces edge-to-edge and Capacitor 6 does not handle it. `edgeory/native-android/`
 >   (MainActivity + SystemBarsPlugin) is copied over the generated MainActivity by CI; it keeps the
 >   WebView inside the system bars and above the keyboard and paints them with the theme colour
 >   (`syncSystemBars` in `js/theme.js`). Keep `splashImmersive` false.
@@ -132,12 +132,12 @@ to `main` as `51a3d72`; Play upload confirmed later):
 3. Local verification: **80 passed, 0 failed**.
 
 **Do next for Trade Log Pro** (each in its own focused session — details in
-`tradelogpro/PROJECT_LOG_AR.md` §4):
+`edgeory/PROJECT_LOG_AR.md` §4):
 
 1. Merge/verify phase B on web + Android Actions build. ✅
 2. Optional deeper split of remaining `js/app.js` (views / export) later.
 3. Add Trade Log–specific PWA icons; restore manifest icons + apple-touch link. ✅ (light TL)
-4. ✅ `tradelogpro/privacy-policy.html` added (register URL in Play when publishing).
+4. ✅ `edgeory/privacy-policy.html` added (register URL in Play when publishing).
 5. Later (per Claude handoff): phase C Vite; phase D sync/billing. **Do not** ship
    Coming Soon / paywalls before Premium features exist.
 
@@ -146,7 +146,7 @@ to `main` as `51a3d72`; Play upload confirmed later):
 ## 1. Guiding principle: one self-contained folder per app
 
 Every app lives in **its own top-level folder** and owns **everything** it needs.
-Apps never share source, config, or signing secrets. `tradelogpro/` is the
+Apps never share source, config, or signing secrets. `edgeory/` is the
 reference model — copy its shape for any new app:
 
 ```
@@ -179,14 +179,15 @@ smartappsflow/
 ├── .gitattributes        # line-ending rules (LF for app sources)
 ├── REPO_STRUCTURE.md     # this file (repo-wide archive + onboarding)
 │
-├── tradelogpro/          # ✅ fully self-contained (reference model); deep log: PROJECT_LOG_AR.md
+├── edgeory/              # ✅ Edgeory app, fully self-contained (reference model); was tradelogpro/ until Dec 2026
+├── tradelogpro/          # redirect only (index, privacy, sw.js) to /edgeory/ — NEVER delete, old links point here
 ├── smartloan/            # ✅ fully self-contained; deep log: PROJECT_LOG_AR.md
 ├── carmaintenance/       # PWA only (web)
 ├── compoundcalc/         # Flutter build output (web)
 ├── basis/                # PWA — smartappsflow.net/basis/
 │
 └── .github/workflows/
-    ├── build-tradelogpro.yml
+    ├── build-tradelogpro.yml   # builds edgeory/ (file name kept: its run number sets versionCode)
     └── build-smartloan.yml
 ```
 
@@ -282,9 +283,9 @@ instantly. Accepting the default also removes any chance of a typo.
 
 ### Edgeory (Play production is live — October 2026)
 
-The 12-tester closed test finished and the app was first published on 12 October 2026 (version **38**). On 18 October 2026, production update **45 (1.0.0)** was sent for review (share links, Rate App, minSdk 24). Do not upload a newer AAB unless asked. See `tradelogpro/PROJECT_LOG_AR.md`.
+The 12-tester closed test finished and the app was first published on 12 October 2026 (version **38**). On 18 October 2026, production update **45 (1.0.0)** was sent for review (share links, Rate App, minSdk 24). Do not upload a newer AAB unless asked. See `edgeory/PROJECT_LOG_AR.md`.
 
-### Trade Log Pro (older notes — see also `tradelogpro/PROJECT_LOG_AR.md` §4)
+### Trade Log Pro (older notes — see also `edgeory/PROJECT_LOG_AR.md` §4)
 - PWA icons (`icon-192` / `icon-512`) + manifest / apple-touch restore.
 - Device QA + Play listing when ready (privacy policy file is in-repo).
 - Optional: deeper `app.js` splits; later Vite (phase C) / sync+billing (phase D).
@@ -314,7 +315,7 @@ is the registered one. Any later change: edit the file here and copy it there.
 
 1. Stay inside one app's folder per task; do not touch other apps.
 2. Never share signing-secret names across apps.
-3. Keep each app self-contained (follow the `tradelogpro/` shape).
+3. Keep each app self-contained (follow the `edgeory/` shape).
 4. Remember: merging to `main` publishes the web version immediately.
 5. When adding a new app, replicate the full pattern in §1 (folder + workflow +
    secrets + `.gitattributes` line + privacy policy).
