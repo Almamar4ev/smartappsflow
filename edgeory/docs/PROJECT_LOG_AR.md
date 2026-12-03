@@ -2,11 +2,11 @@
 > وثيقة مرجعية لكل ما أُنجز، وما تبقّى، وملاحظات فنية لأي مبرمج (أو مساعد ذكاء اصطناعي) يكمل العمل.
 > آخر تحديث: 30 أكتوبر 2026 (مرحلة 1.2.0 على الويب: مراجعة ثانية للبطاقة والمرجع والحزمة. المتجر لاحقًا — لا دفع إلى main).
 >
-> أرشيف المستودع العام (مراحل كل التطبيقات): [`../REPO_STRUCTURE.md`](../REPO_STRUCTURE.md) — خصوصًا §0c.
+> أرشيف المستودع العام (مراحل كل التطبيقات): [`../REPO_STRUCTURE.md`](../../REPO_STRUCTURE.md) — خصوصًا §0c.
 >
 > ملاحظات أقدم ما زالت صالحة كسجل تشغيلي:
 > - [`CHANGES_COMPLETED_AR.txt`](CHANGES_COMPLETED_AR.txt) — ما اكتمل في حزمة baseline
-> - [`README_NEXT_STEPS_AR.txt`](README_NEXT_STEPS_AR.txt) — خطوات اللابتوب + خطة إعادة الهيكلة A/B
+> - حذفت في 3 ديسمبر 2026 لأنها قديمة، وتبقى في تاريخ Git: `README_NEXT_STEPS_AR.txt` و`SHA256SUMS.txt` و`PLAY_LISTING_EN.txt` (نسخة من `store-graphics/play-listing/PLAY_LISTING_COPY.txt`)، وصور المتجر قبل 1.2.0.
 
 ---
 
@@ -239,6 +239,16 @@ https://smartappsflow.net/tradelogpro/
 - `npm audit fix` بلا `--force`: أصلح `cross-spawn` و`@xmldom/xmldom` و`brace-expansion`. بقيت `tar` و`glob` و`minimatch` داخل Capacitor CLI فقط (أدوات البناء، لا تدخل التطبيق)، وإصلاحها يحتاج CLI 9 الممنوع.
 - الإصدار **1.2.1** في `package.json` و`APP_VERSION`. الكاش **edgeory-v46**، ورسالة التحديث: `Edgeory 1.2.1: Share App now sends one short link, plus small improvements.`
 - الحزمة فيها أيضا رسالة المشاركة الجديدة (رابط `edgeory/get`).
+- البناء 81 أعطى **versionCode 181 / 1.2.1**، والتوقيع مطابق لحزمة 55. ثبتت على هاتف المالك فوق نسخة الكابل 54 (التوقيع نفسه، فبقيت البيانات)، وجربها المالك. تنتظر رفعه إلى Play.
+
+### ترتيب المجلد (3 ديسمبر 2026)
+
+بطلب يوسف. بلا تغيير في التطبيق، وكل commit فيه `[skip ci]` حتى لا تبنى حزمة تختلط بالحزمة 181.
+
+- السجلان انتقلا إلى `docs/`: `PROJECT_LOG_AR.md` و`CHANGES_COMPLETED_AR.txt`.
+- حذف ما هو قديم: `README_NEXT_STEPS_AR.txt` و`SHA256SUMS.txt` (من يوليو)، و`PLAY_LISTING_EN.txt` (نسخة مكررة)، و`store-graphics/__pycache__/`، وصور الهاتف قبل 1.2.0 (`play-listing/01..08` و`source/01..08`). صور التابلت `tablet-10in/` بقيت حتى البند 4-ن.
+- `.gitignore` صار يستثني `__pycache__/`.
+- على جهاز المالك (خارج Git): `releases/1.2.0/` (الحزمة 55 وصور المتجر الحالية) و`releases/1.2.1/` (الحزمة 181 وملاحظات الإصدار) و`dev-builds/` (نسخة الهاتف 54). حذف `EDGEORY_HANDOFF.md` المحلي القديم.
 
 ### حالة المرحلة الحالية (7 أغسطس 2026)
 
