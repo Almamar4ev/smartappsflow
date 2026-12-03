@@ -3,11 +3,11 @@
 // ══════════════════════════════════════════════════════════════
 //  عند كل إصدار جديد: غيّر VERSION + اكتب وصف التحديث في CHANGELOG
 // ══════════════════════════════════════════════════════════════
-const VERSION = 'v11';
+const VERSION = 'v12';
 
 const CHANGELOG = {
-  ar: 'إصلاح صفحة الإعدادات — عادت كل الأقسام (النسخ الاحتياطي، اللغة، السيارات).',
-  en: 'Settings page fixed — all sections restored (Backup, Language, Cars).'
+  ar: 'تحسينات عامة.',
+  en: 'General improvements.'
 };
 
 const CACHE = 'car-maint-' + VERSION;
@@ -22,7 +22,8 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      // Every app on smartappsflow.net shares Cache Storage: delete only this app's old caches.
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('car-maint-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -52,8 +53,11 @@ self.addEventListener('fetch', e => {
     caches.match(req).then(hit => {
       if (hit) return hit;
       return fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        // Never keep an error page: cache-first would serve it forever.
+        if (res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
         return res;
       }).catch(() => caches.match('./index.html'));
     })

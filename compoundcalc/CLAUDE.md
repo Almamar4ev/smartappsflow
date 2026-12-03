@@ -20,7 +20,7 @@
 - **مصدر التطبيق Flutter** في `C:\Users\DELL\FlutterApps\compound_interest_calculator` (مستودعه الخاص `Almamar4ev/compound-calculator-source`، وملخصه `ملخص-مختصر-وخطة-Pro.txt` فيه الملاحظة نفسها). مجلد `compoundcalc/` هنا ناتج بناء الويب فقط، فلا تعدله يدويا.
 - **وضع الحاسبة الآن:** `shareWebApp()` في `lib/utils/app_share.dart` يرسل رابطين (Play والويب) داخل `shareAppMessage` بأربع لغات، ومعهما حقل `url` منفصل (راجعه: في Edgeory كان يجعل أندرويد يرسل بطاقة الرابط ويسقط باقي النص). مشاركة النتيجة (`resultShareUrl`) ترسل Play من أندرويد والويب من الويب، فاسأل المالك هل تصير `/compoundcalc/get`.
 - **صفحة التحويل في Flutter** توضع في `web/get/index.html` حتى تنسخ مع البناء إلى `compoundcalc/get/`. تأكد أن `flutter_service_worker.js` لا يرد عليها بالتطبيق.
-- **ذكر المالك بالكاش المشترك** (انظر `../CLAUDE.md` §4).
+- الكاش المشترك: الحاسبة سليمة، تحذف `compoundcalc-` فقط (تأكد في 3 ديسمبر 2026).
 
 - اقرأ أولا [`../CLAUDE.md`](../CLAUDE.md) لقواعد المستودع.
 - تطبيق ويب PWA.
