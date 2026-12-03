@@ -241,3 +241,12 @@ Edgeory 1.1 Refined — 30 أكتوبر 2026 (الكاش edgeory-v13، الفر�
 2. صفحة get/index.html: أندرويد إلى Google Play، والباقي إلى الويب، وزران احتياطيان.
 3. sw.js لا يرد على /edgeory/get بالتطبيق.
 4. 3 اختبارات جديدة في pwa-tests، وكل npm test ناجح.
+
+--------------------------------------------------------------
+الإصدار 1.2.1 — ترقية Capacitor 6.2.4 — 3 ديسمبر 2026 (الكاش edgeory-v46)
+--------------------------------------------------------------
+
+1. @capacitor/android و@capacitor/core و@capacitor/cli إلى 6.2.4 (إغلاق ثغرة Capacitor Android الحرجة).
+2. npm audit fix: cross-spawn وxmldom وbrace-expansion. الباقي tar وglob وminimatch في أدوات البناء فقط.
+3. الإصدار 1.2.1، ورسالة تحديث واحدة للويب وأندرويد.
+4. npm test كله ناجح.

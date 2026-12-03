@@ -231,6 +231,15 @@ https://smartappsflow.net/tradelogpro/
 - اختبارات جديدة في `tests/pwa-tests.mjs` (3). تجربة Chrome: أندرويد إلى Play، والآيفون والكمبيوتر إلى التطبيق، بالشرطة الأخيرة وبدونها، ومع عامل خدمة مثبت.
 - نسخة أندرويد 1.2.0 في Play تبقى على الرسالة القديمة حتى الحزمة القادمة (مع ترقية الأمان).
 
+### 1.2.1: ترقية Capacitor إلى 6.2.4 (3 ديسمبر 2026)
+
+بطلب يوسف (البند 4-ب و4-ج في الملخص). رقم الإصدار 1.2.1 بقراره.
+
+- `@capacitor/android` و`@capacitor/core` و`@capacitor/cli` من 6.2.1 إلى **6.2.4** (أرقام ثابتة). تبقى داخل الإصدار 6 كما تقرر. ثغرة Capacitor Android الحرجة أغلقت.
+- `npm audit fix` بلا `--force`: أصلح `cross-spawn` و`@xmldom/xmldom` و`brace-expansion`. بقيت `tar` و`glob` و`minimatch` داخل Capacitor CLI فقط (أدوات البناء، لا تدخل التطبيق)، وإصلاحها يحتاج CLI 9 الممنوع.
+- الإصدار **1.2.1** في `package.json` و`APP_VERSION`. الكاش **edgeory-v46**، ورسالة التحديث: `Edgeory 1.2.1: Share App now sends one short link, plus small improvements.`
+- الحزمة فيها أيضا رسالة المشاركة الجديدة (رابط `edgeory/get`).
+
 ### حالة المرحلة الحالية (7 أغسطس 2026)
 
 | المسار | الحالة |

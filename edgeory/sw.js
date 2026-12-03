@@ -9,8 +9,8 @@
 //   - A new release installs and waits. The page shows "Update available" and
 //     sends SKIP_WAITING when the user taps Update.
 
-const CACHE = 'edgeory-v45';
-const UPDATE_NOTE = 'Share App now sends one short link that works on Android, iPhone and computers.';
+const CACHE = 'edgeory-v46';
+const UPDATE_NOTE = 'Edgeory 1.2.1: Share App now sends one short link, plus small improvements.';
 
 const ASSETS = [
   './',
