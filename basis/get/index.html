@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Get Basis: Trading Calculators</title>
+<link rel="canonical" href="https://smartappsflow.net/basis/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Basis: Trading Calculators">
+<meta property="og:description" content="Average cost, P&amp;L, trade size and compound growth. Android and web.">
+<meta property="og:url" content="https://smartappsflow.net/basis/get/">
+<meta property="og:image" content="https://smartappsflow.net/basis/icon-512.png">
+<script>
+// The one link in the "Share app" message (Dec 2026): https://smartappsflow.net/basis/get
+// Android opens Google Play; iPhone, iPad and computers open the web app. Web only: this
+// folder is not in the Android package (scripts/build-www.mjs). Keep this page: the link
+// lives in share messages people have already sent. sw.js lets this path through, so an
+// installed web app does not answer it with the app shell.
+//
+// PLAY_LIVE: false while Basis is only in closed testing (Play shows "not found" to everyone
+// else), so Android goes to the web app too. On the day Basis is public in Play, set it to
+// true and add the Google Play button below the web button.
+(function () {
+  var PLAY_LIVE = false;
+  var play = 'https://play.google.com/store/apps/details?id=com.smartapps.basis';
+  var android = /Android/i.test(navigator.userAgent || '');
+  location.replace(PLAY_LIVE && android ? play : '/basis/');
+})();
+</script>
+<style>
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 48px 24px; text-align: center; color: #1b1b1f; background: #fff; }
+  a { display: inline-block; margin: 8px; padding: 12px 20px; border-radius: 999px; background: #1f6feb; color: #fff; text-decoration: none; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { body { color: #e4e4e7; background: #121214; } }
+</style>
+</head>
+<body>
+<p>Basis: Trading Calculators</p>
+<a href="/basis/">Open Basis</a>
+</body>
+</html>

@@ -83,6 +83,10 @@
             <button type="button" id="theme-dark">Dark</button>
           </div>
         </div>
+        <button type="button" class="sheet-action pro-row" id="pro-row">
+          <span><span class="sheet-action-title">Basis Pro</span><span class="sheet-action-hint" id="pro-row-hint">Plan your next move</span></span>
+          <span class="pro-row-chip" id="pro-row-chip">Get Pro</span>
+        </button>
         <button type="button" class="sheet-action" id="rate-app">
           <span class="sheet-action-title" id="rate-title">Rate the app</span>
           <span class="sheet-action-hint" id="rate-hint">Open the Play Store listing</span>
@@ -124,6 +128,9 @@
         </div>
         <div id="library-list" class="keep-shelf-list"></div>
       </div>
+    </div>
+    <div class="sheet" id="pro-sheet" hidden>
+      <div class="sheet-card pro-sheet" role="dialog" aria-modal="true" aria-label="Basis Pro" id="pro-card"></div>
     </div>
     <div class="toast" id="toast" hidden></div>
   </div>

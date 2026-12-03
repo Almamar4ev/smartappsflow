@@ -8,20 +8,20 @@ const CACHE = `basis-${VERSION}-b${self.BASIS_BUILD || 0}`;
 function updateNote(lines) { return lines.join('\n'); }
 const CHANGELOG = {
   ar: updateNote([
-    'متوسط الشراء: بعد حذف عملية شراء يظهر «تراجع» لثلاث ثوانٍ يعيدها كما كانت.\u200F',
-    'الأرقام داخل الحقول تبدأ من اليمين تحت عناوينها.\u200F',
+    'حجم الصفقة: تحت سعر الوقف نسبته من سعر الدخول، ورسالة أوضح إن كان الهدف في الجهة الخطأ.‏',
+    '«خطط خطوتك التالية» صارت ضمن Basis Pro في تطبيق Android. الحاسبات الأربع والحفظ تبقى مجانية.‏',
   ]),
   en: updateNote([
-    'Average cost: after removing a buy, Undo brings it back for three seconds.',
-    'Arabic: numbers inside fields now start on the right, under their titles.',
+    'Trade size: the stop now shows its % of the entry, and a clearer note when the target is on the wrong side.',
+    '"Plan your next move" is now part of Basis Pro in the Android app. The four calculators and saving stay free.',
   ]),
   es: updateNote([
-    'Precio medio: tras quitar una compra, Deshacer la recupera durante tres segundos.',
-    'Árabe: los números dentro de los campos empiezan a la derecha, bajo su título.',
+    'Tamaño de la operación: el stop muestra su % del precio de entrada, y un aviso más claro si el objetivo está del lado equivocado.',
+    '«Planifica tu próximo paso» ahora forma parte de Basis Pro en la app de Android. Las cuatro calculadoras y el guardado siguen gratis.',
   ]),
   pt: updateNote([
-    'Preço médio: depois de remover uma compra, Desfazer a traz de volta por três segundos.',
-    'Árabe: os números dentro dos campos começam à direita, sob o título.',
+    'Tamanho da operação: o stop mostra a sua % do preço de entrada, e um aviso mais claro se o alvo estiver do lado errado.',
+    '«Planeje o próximo passo» agora faz parte do Basis Pro no app Android. As quatro calculadoras e o salvamento continuam grátis.',
   ]),
 };
 
@@ -53,7 +53,8 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      // Every app on smartappsflow.net shares Cache Storage: delete only this app's old caches.
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('basis-') && key !== CACHE).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -72,6 +73,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith('/sw.js')) return;
+  // The share link (basis/get) is a redirect page: always from the network, never the cached app,
+  // so its target can change on the site.
+  if (/\/basis\/get(\/|\/index\.html)?$/.test(url.pathname)) return;
 
   event.respondWith(
     caches.match(request).then((hit) => {

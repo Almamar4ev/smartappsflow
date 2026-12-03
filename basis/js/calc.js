@@ -309,6 +309,59 @@ export function positionByPrice({ balance, riskMode, riskValue, entry, stop, tar
   };
 }
 
+/**
+ * Exit split over 2–3 take-profit targets (Pro). `result` is a sizing result from positionByPercent or
+ * positionByPrice. Every target but the last closes the share given (in %); the last closes the rest.
+ * Fees per side work as in sizing.
+ *   percent mode: gain_i = P × w_i × (t_i − f(2 + t_i))
+ *   price mode:   gain_i = q_i × (|T_i − E| − f(E + T_i)); whole shares: q_i = floor(q × w_i), the last takes the rest
+ * The blended R:R is the total gain (every target hit) ÷ the loss at the stop.
+ */
+export function targetLadder(result, { mode, entry, targets, shares, fractional }) {
+  const n = targets.length;
+  const parts = shares.slice(0, n - 1).map(num);
+  if (parts.some((p) => !(p > 0))) return { ok: false, reason: 'share' };
+  const used = parts.reduce((a, b) => a + b, 0);
+  if (used >= 100 - 1e-9) return { ok: false, reason: 'shareOver' };
+  if (!result?.ok) return { ok: false, reason: 'size' };
+  const weights = [...parts, 100 - used];
+  const f = result.feeRate || 0;
+  const E = num(entry);
+  let left = result.quantity;
+  const rows = targets.map((raw, i) => {
+    const share = weights[i];
+    let q = null;
+    if (mode === 'price') {
+      if (i === n - 1) q = left;
+      else {
+        q = fractional ? (result.quantity * share) / 100 : Math.floor((result.quantity * share) / 100 + 1e-9);
+        left -= q;
+      }
+    }
+    const value = raw === '' || raw == null ? NaN : num(raw);
+    if (!(value > 0)) return { share, qty: q, target: null, gain: null, empty: true };
+    if (mode === 'percent') {
+      const move = value / 100;
+      const gain = result.position * (share / 100) * (move - f * (2 + move));
+      return { share, qty: q, target: value, gain, feeEats: f > 0 && gain <= 0 };
+    }
+    const rightSide = result.direction === 'long' ? value > E : value < E;
+    if (!rightSide) return { share, qty: q, target: value, gain: null, wrong: true };
+    const perShare = Math.abs(value - E) - f * (E + value);
+    return { share, qty: q, target: value, gain: q * perShare, feeEats: f > 0 && perShare <= 0 };
+  });
+  const complete = rows.every((row) => row.gain != null);
+  const total = complete ? rows.reduce((a, row) => a + row.gain, 0) : null;
+  return {
+    ok: true,
+    rows,
+    complete,
+    total,
+    rr: complete ? total / result.actualRisk : null,
+    noShares: rows.findIndex((row) => row.qty === 0),
+  };
+}
+
 export function compoundGrowth({ capital, rate, ratePeriod, duration, durationUnit, deposit, frequency }) {
   const principal = num(capital);
   const rateValue = num(rate);

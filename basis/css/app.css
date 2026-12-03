@@ -1263,3 +1263,104 @@ span.num, strong.num { white-space: nowrap; }
 [dir="rtl"] .control .unit { right: auto; left: 12px; }
 [dir="rtl"] .control.has-switch input { padding-right: 12px; padding-left: 96px; }
 [dir="rtl"] .unit-switch { right: auto; left: 6px; }
+
+/* Pro preview: the PRO chip, and several take-profit targets (same slim cards as the buy list). */
+.pro-chip {
+  display: inline-block;
+  vertical-align: 1px;
+  margin-inline-start: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 0.66rem;
+  font-weight: 760;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+}
+.tps { display: flex; flex-direction: column; gap: 8px; }
+.tps-title { display: flex; align-items: center; gap: 2px; }
+.tps-title > span:first-child { color: var(--muted); font-size: 0.844rem; font-weight: 650; }
+.tps > .hint { margin: -4px 0 2px; }
+.tp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 12px 10px;
+}
+.tp-top { display: flex; align-items: center; justify-content: space-between; min-height: 32px; }
+.tp-name { font-size: 0.86rem; font-weight: 750; }
+.tp-line { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 132px); align-items: center; gap: 10px; }
+.tp-line > label, .tp-line > span { color: var(--muted); font-size: 0.86rem; font-weight: 600; }
+.tp-line .control input { height: 44px; }
+.tp-rest { justify-self: end; padding-inline-end: 4px; font-size: 0.95rem; font-weight: 700; white-space: nowrap; }
+.tp-gain { border-top: 1px dashed var(--line); padding-top: 8px; }
+.tp-gain b { justify-self: end; font-size: 1.05rem; font-weight: 760; white-space: nowrap; }
+.tp-gain b.gain { color: var(--gain); }
+.tp-gain b.loss { color: var(--loss); }
+/* "= 2% of the entry price" under the target fields. */
+.tp-card .tp-hint { margin: -4px 0 0; text-align: end; }
+
+/* Basis Pro: the locked "Plan your next move" card, the Settings row and the paywall sheet. */
+.plan.locked .plan-head b .pro-chip { vertical-align: 2px; }
+.plan .lock { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.sheet-action.pro-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-action.pro-row > span:first-child { display: flex; flex-direction: column; gap: 2px; }
+.pro-row-chip { flex: none; padding: 5px 12px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 0.8rem; font-weight: 720; white-space: nowrap; }
+.pro-row-chip.on { background: var(--accent-soft); color: var(--accent-ink); }
+[data-theme="dark"] .pro-row-chip:not(.on) { color: #0b1a13; }
+.pro-sheet { position: relative; max-height: 92%; padding: 10px 0 0; gap: 0; overflow: hidden; background: var(--bg); }
+.pro-close { position: absolute; top: 10px; inset-inline-end: 10px; z-index: 1; width: 40px; height: 40px; }
+.pro-close svg { width: 20px; height: 20px; }
+.pro-scroll { overflow-y: auto; padding: 8px 20px 12px; display: flex; flex-direction: column; gap: 16px; }
+.pro-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding-top: 10px; }
+.pro-badge { position: relative; width: 56px; height: 56px; border-radius: 16px; background: var(--accent); color: #fff; display: grid; place-items: center; }
+.pro-badge svg { width: 28px; height: 28px; }
+.pro-badge i { position: absolute; bottom: -8px; inset-inline-end: -10px; font-style: normal; background: var(--warn-soft); color: var(--warn); border: 1px solid var(--bg); font-size: 0.68rem; font-weight: 760; letter-spacing: 0.04em; border-radius: 999px; padding: 1px 7px; }
+.pro-hero h2 { margin: 10px 0 0; font-size: 1.45rem; line-height: 1.2; letter-spacing: -0.02em; }
+.pro-hero p { margin: 0; color: var(--muted); font-size: 0.92rem; max-width: 32ch; text-wrap: balance; }
+.pro-feats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pro-feats li { display: flex; gap: 12px; align-items: flex-start; }
+.pro-fi { width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; }
+.pro-fi svg { width: 19px; height: 19px; }
+.pro-feats b { display: block; font-size: 0.95rem; }
+.pro-feats li > span:last-child > span { display: block; color: var(--muted); font-size: 0.85rem; line-height: 1.45; }
+.pro-free { margin: 0; border-top: 1px solid var(--line); padding-top: 12px; display: flex; gap: 8px; align-items: flex-start; color: var(--muted); font-size: 0.82rem; }
+.pro-free svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--accent); }
+.pro-foot { border-top: 1px solid var(--line); padding: 14px 20px calc(16px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+.pro-price { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pro-price > b { font-size: 1.6rem; font-weight: 760; }
+.pro-price > span { color: var(--muted); font-size: 0.84rem; text-align: end; }
+.pro-price > span b { display: block; color: var(--ink); font-size: 0.88rem; }
+.pro-buy { min-height: 52px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: inherit; font-weight: 720; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; }
+[data-theme="dark"] .pro-buy { color: #0b1a13; }
+.pro-buy[disabled] { opacity: 0.75; cursor: default; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid currentColor; border-inline-end-color: transparent; animation: pro-spin 0.8s linear infinite; }
+@keyframes pro-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+.pro-row2 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pro-link { border: 0; background: none; color: var(--accent-ink); font: inherit; font-weight: 650; font-size: 0.9rem; min-height: 36px; padding: 0; cursor: pointer; }
+.pro-fine { color: var(--muted); font-size: 0.76rem; }
+.pro-msg { margin: 0; border-radius: 10px; padding: 8px 12px; background: var(--surface-2); font-size: 0.86rem; }
+.pro-test { margin: 0; color: var(--warn); font-size: 0.76rem; text-align: center; }
+.pro-done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 48px 24px calc(28px + env(safe-area-inset-bottom)); }
+.pro-check { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; }
+.pro-check svg { width: 30px; height: 30px; }
+.pro-done h2 { margin: 6px 0 0; font-size: 1.35rem; }
+.pro-done p { margin: 0; color: var(--muted); max-width: 32ch; }
+.pro-done .pro-buy { width: 100%; max-width: 320px; margin-top: 10px; }
+/* Trade size by price: the big number with a small word next to it ("45 shares"). */
+.answer .value.text { font-size: 1rem; letter-spacing: 0; }
+.answer .value.text .num { font-size: 1.85rem; font-weight: 680; letter-spacing: -0.04em; }
+/* Same size as the "Position size $4,500" line under it (owner, 20 Nov 2026), and so is the label. */
+.answer .value.text .count-word { font-size: 0.98rem; font-weight: 600; color: var(--ink); letter-spacing: 0; }
+.answer.count .kicker { font-size: 0.98rem; }
+@media (max-width: 360px) { .answer .value.text .num { font-size: 1.5rem; } }
+/* A number marked "ready to replace" after the first tap: looks selected, no real selection (so no
+   Copy / Paste menu), caret hidden until the first key or a second tap. */
+.control input.fresh { caret-color: transparent; }
+.fresh-mark { position: absolute; border-radius: 3px; background: rgba(66, 133, 244, 0.28); pointer-events: none; }
+[data-theme="dark"] .fresh-mark { background: rgba(138, 180, 248, 0.34); }

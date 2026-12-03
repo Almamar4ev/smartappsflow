@@ -1,4 +1,4 @@
-import { stockAverage, profitLoss, positionByPercent, positionByPrice, compoundGrowth, positionMark, targetAverage, whatIfSell, sellCompare, liveFormat, formatInputValue, tidyNumber, separators } from './calc.js';
+import { stockAverage, profitLoss, positionByPercent, positionByPrice, targetLadder, compoundGrowth, positionMark, targetAverage, whatIfSell, sellCompare, liveFormat, formatInputValue, tidyNumber, separators } from './calc.js';
 import { translate } from './i18n.js';
 
 const CURRENCIES = {
@@ -15,9 +15,39 @@ const CURRENCIES = {
 const STORAGE_KEY = 'basis.v1';
 const LANGS = new Set(['en', 'ar', 'es', 'pt']);
 const LIBRARY_CAP = 30;
+// Basis Pro (owner, 20 Nov 2026) = "Plan your next move" in Average cost, one payment of $2.99.
+// isPro() is the one check every Pro feature uses; it reads the entitlement cached on this device.
+// BILLING 'test' = a simulated Google Play purchase for the owner's preview (nothing is charged) and the
+// seven-tap switch on the version line. 'play' = Google Play Billing directly (owner, 22 Nov 2026: no
+// third-party billing service, no extra account). scripts/build-release.mjs sets 'play' in store builds.
+const BILLING = 'test';
+const PRO_PRICE_FALLBACK = '$2.99'; // test billing only; with Google Play the store's own price string shows
+// The one-time (non-consumable) product created in Play Console → Monetize → One-time products.
+const PRO_PRODUCT_ID = 'basis_pro_lifetime';
+// The purchase cached on this device, so Pro works offline; Google Play is asked again on every launch.
+const PRO_PREVIEW_KEY = 'basis.pro';
+const PRO_TEST_BOUGHT_KEY = 'basis.proTestBought';
+// Multiple take-profit targets are parked (owner, 19 Nov 2026): not part of Pro, never shown.
+const TARGETS_ENABLED = false;
+let proTaps = [];
+function isPro() {
+  try { return localStorage.getItem(PRO_PREVIEW_KEY) === '1'; } catch { return false; }
+}
+function setPro(on) {
+  try {
+    if (on) localStorage.setItem(PRO_PREVIEW_KEY, '1');
+    else localStorage.removeItem(PRO_PREVIEW_KEY);
+  } catch {}
+}
+function isNativeApp() {
+  return Boolean(window.Capacitor?.isNativePlatform?.());
+}
+const PRO_CHIP = '<span class="pro-chip">PRO</span>';
 const FEEDBACK_EMAIL = 'smartappsflow@gmail.com';
-const WEB_URL = 'https://smartappsflow.net/basis/';
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.smartapps.basis';
+// The one link in "Share app" and in shared results: get/index.html sends Android to Google Play and
+// everyone else to the web app, and its target can change on the site without a new package.
+const SHARE_URL = 'https://smartappsflow.net/basis/get';
 const APP_VERSION = (typeof self !== 'undefined' && self.BASIS_VERSION) ? self.BASIS_VERSION : '1.0';
 const APP_BUILD = (typeof self !== 'undefined' && self.BASIS_BUILD) ? self.BASIS_BUILD : 0;
 const LTR = '\u2066';
@@ -77,6 +107,9 @@ function defaults() {
       balance: '', risk: '', stopPct: '', targetPct: '',
       entry: '', stopPrice: '', targetPrice: '',
       maxLev: '1', customLev: '', fee: '',
+      // Pro: 2–3 take-profit targets. Target 1 is targetPct / targetPrice; every target but the last
+      // has a share to close (empty = the default split), the last closes the rest.
+      tpCount: '1', tp2Pct: '', tp3Pct: '', tp2Price: '', tp3Price: '', tp1Share: '', tp2Share: '',
     },
     growth: {
       capital: '', rate: '', ratePeriod: 'annual', duration: '',
@@ -246,6 +279,33 @@ function qty(value) {
   return formatNumber(value, { min: 0, max: Math.abs(Number(value)) >= 1 ? 4 : 8 });
 }
 
+// The word after a big number (owner, 20 Nov 2026). Arabic: up to 10 "أسهم" (0.5 أسهم · 2 أسهم ·
+// 6 أسهم · 10 أسهم), above 10 "سهم" (13 سهم · 33 سهم). Never the dual: "2 سهمان" reads "two two-shares".
+const HERO_SHARE_WORDS = {
+  en: { one: 'share', other: 'shares' },
+  es: { one: 'acción', other: 'acciones' },
+  pt: { one: 'ação', other: 'ações' },
+};
+
+function heroShareWord(count) {
+  if (state.lang === 'ar') return Number(count) <= 10 ? 'أسهم' : 'سهم';
+  const forms = HERO_SHARE_WORDS[state.lang] || HERO_SHARE_WORDS.en;
+  let category = 'other';
+  try { category = new Intl.PluralRules(state.lang).select(Number(count)); } catch {}
+  return forms[category] || forms.other;
+}
+
+function heroCount(count) {
+  return `${numSpan(qty(count))} <span class="count-word">${heroShareWord(count)}</span>`;
+}
+
+// The digits qty() would show (4 decimals from 1 up, 8 below), as a number for countUnit.
+function roundQty(value) {
+  const n = Number(value);
+  const digits = Math.abs(n) >= 1 ? 4 : 8;
+  return Math.round(n * 10 ** digits) / 10 ** digits;
+}
+
 function pct(value) {
   const sign = value > 0 ? '+' : value < 0 ? '−' : '';
   return `${sign}${formatNumber(Math.abs(value), cents(value))}%`;
@@ -259,12 +319,23 @@ function themeColor() {
   return state.theme === 'dark' ? '#12110f' : '#f4f0e7';
 }
 
+// Android draws the app under the status and navigation bars (target SDK 35+). Their icons follow the
+// phone's theme by default, not the app's: dark paper with dark icons made the clock unreadable.
+// DARK = light icons for a dark background, LIGHT = dark icons for paper.
+function syncSystemBars() {
+  const cap = window.Capacitor;
+  const bars = cap?.isNativePlatform?.() && cap.Plugins?.SystemBars;
+  if (!bars?.setStyle) return;
+  bars.setStyle({ style: state.theme === 'dark' ? 'DARK' : 'LIGHT' }).catch(() => {});
+}
+
 function applyChrome() {
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
   document.documentElement.dataset.theme = state.theme;
   const theme = document.querySelector('meta[name="theme-color"]');
   if (theme) theme.content = themeColor();
+  syncSystemBars();
   document.title = `${t('appName')} — ${t('tagline')}`;
   $('#brand-name').textContent = t('appName');
   $('#brand-lead').textContent = t('tagline');
@@ -293,8 +364,8 @@ function applyChrome() {
   $('#library-close').setAttribute('aria-label', t('close'));
   $('#lang').value = state.lang;
   $('#currency').value = state.currency;
-  const version = $('#version-label');
-  if (version) version.textContent = fill('versionName', { v: APP_BUILD ? `${APP_VERSION} (${fill('buildN', { n: APP_BUILD })})` : APP_VERSION });
+  paintVersion();
+  paintProRow();
   syncThemeButtons();
   renderNav();
   paintUpdateUI();
@@ -318,14 +389,20 @@ function renderNav() {
     </button>`).join('');
 }
 
-function field(id, label, bind, unit, value, placeholder = '0') {
+function field(id, label, bind, unit, value, placeholder = '0', hintId = '') {
   return `<div class="field">
     <label for="${id}">${label}</label>
     <div class="control">
       <input id="${id}" data-bind="${bind}" data-numeric="1" type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(shown(value))}" data-shown="${esc(shown(value))}">
       ${unit ? `<span class="unit" data-unit="${unit}"></span>` : ''}
     </div>
+    ${hintId ? `<p class="hint" id="${hintId}" hidden></p>` : ''}
   </div>`;
+}
+
+// "Take profit (optional)": the word in brackets, like "Fees (optional)".
+function optionalLabel(key) {
+  return `${t(key)} (${t('optional').toLocaleLowerCase()})`;
 }
 
 function segment(press, options) {
@@ -346,10 +423,80 @@ function renderMain() {
   paint();
 }
 
-function viewAverage() {
+function rerenderKeepingScroll() {
+  const top = $('#main').scrollTop;
+  renderMain();
+  if (state.tab === 'avg') paintRows();
+  $('#main').scrollTop = top;
+}
+
+// Test billing only: seven taps on the version line within three seconds switch Pro on or off, so the
+// owner can see both states. Gone with real billing (a release must never unlock Pro this way).
+function onVersionTap() {
+  if (BILLING !== 'test') return;
+  const now = Date.now();
+  proTaps = [...proTaps.filter((at) => now - at < 3000), now];
+  if (proTaps.length < 7) return;
+  proTaps = [];
+  const on = !isPro();
+  setPro(on);
+  refreshPro();
+  if (state.tab !== 'avg') rerenderKeepingScroll();
+  toast(t(on ? 'proOn' : 'proOff'));
+}
+
+function paintVersion() {
+  const version = $('#version-label');
+  if (!version) return;
+  version.textContent = fill('versionName', { v: APP_BUILD ? `${APP_VERSION} (${fill('buildN', { n: APP_BUILD })})` : APP_VERSION })
+    + (isPro() ? ' · PRO' : '');
+}
+
+// "Plan your next move" is Basis Pro. Without Pro the card shows its title and opens the paywall.
+function lockedPlanSection() {
+  return `<section class="plan locked" id="plan" hidden>
+      <button type="button" class="plan-head" data-act="open-pro">
+        <span><b>${t('planNext')} ${PRO_CHIP}</b><small>${t('planNextLead')}</small></span>
+        <svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+    </section>`;
+}
+
+function planSection() {
   const planOpen = state.avg.planOpen !== false;
   const lower = state.avg.whatIf !== 'sell';
   const byPct = state.avg.sellMode !== 'qty';
+  return `<section class="plan${planOpen ? ' open' : ''}" id="plan" hidden>
+      <button type="button" class="plan-head" data-act="toggle-plan" aria-expanded="${planOpen ? 'true' : 'false'}">
+        <span><b>${t('planNext')}</b><small>${t('planNextLead')}</small></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="plan-body" id="plan-body" ${planOpen ? '' : 'hidden'}>
+        ${segment('avg.whatIf', [{ value: 'lower', label: t('lowerAvg') }, { value: 'sell', label: t('sellPart') }])}
+        <div class="plan-tool" id="lower-tool" ${lower ? '' : 'hidden'}>
+          <div class="grid-2">
+            ${field('target-avg', t('targetAvg'), 'avg.target', 'currency', state.avg.target)}
+            ${field('buy-price', t('buyPrice'), 'avg.buyPrice', 'currency', state.avg.buyPrice)}
+          </div>
+          <div id="lower-out"></div>
+        </div>
+        <div class="plan-tool" id="sell-tool" ${lower ? 'hidden' : ''}>
+          ${segment('avg.sellMode', [{ value: 'pct', label: t('sellByPct') }, { value: 'qty', label: t('sellByQty') }])}
+          <div class="grid-2">
+            <div id="sell-pct-wrap" ${byPct ? '' : 'hidden'}>${field('sell-pct', t('sellPct'), 'avg.sellPct', 'percent', state.avg.sellPct)}</div>
+            <div id="sell-qty-wrap" ${byPct ? 'hidden' : ''}>${field('sell-qty', t('shares'), 'avg.sellQty', '', state.avg.sellQty, '0')}</div>
+            ${field('sell-price', t('sellPrice'), 'avg.sellPrice', 'currency', state.avg.sellPrice)}
+          </div>
+          <div id="sell-out"></div>
+          <button type="button" class="link-btn" id="compare-toggle" data-act="toggle-compare" aria-expanded="${state.avg.compareOpen ? 'true' : 'false'}">${state.avg.compareOpen ? t('hideCompare') : t('compareAmounts')}</button>
+          <div id="compare-out" ${state.avg.compareOpen ? '' : 'hidden'}></div>
+        </div>
+        <p class="plan-note">${t('journalHint')}</p>
+      </div>
+    </section>`;
+}
+
+function viewAverage() {
   return `${screenHead(t('avgTitle'), t('avgLead'))}
     <div class="stack">
       <section class="answer" id="answer"></section>
@@ -359,35 +506,8 @@ function viewAverage() {
         <div id="rows"></div>
       </div>
       <button type="button" class="add-btn" data-act="add-row">${t('addBuy')}</button>
-      ${field('current', `${t('currentPrice')} · ${t('optional')}`, 'avg.current', 'currency', state.avg.current)}
-      <section class="plan${planOpen ? ' open' : ''}" id="plan" hidden>
-        <button type="button" class="plan-head" data-act="toggle-plan" aria-expanded="${planOpen ? 'true' : 'false'}">
-          <span><b>${t('planNext')}</b><small>${t('planNextLead')}</small></span>
-          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
-        <div class="plan-body" id="plan-body" ${planOpen ? '' : 'hidden'}>
-          ${segment('avg.whatIf', [{ value: 'lower', label: t('lowerAvg') }, { value: 'sell', label: t('sellPart') }])}
-          <div class="plan-tool" id="lower-tool" ${lower ? '' : 'hidden'}>
-            <div class="grid-2">
-              ${field('target-avg', t('targetAvg'), 'avg.target', 'currency', state.avg.target)}
-              ${field('buy-price', t('buyPrice'), 'avg.buyPrice', 'currency', state.avg.buyPrice)}
-            </div>
-            <div id="lower-out"></div>
-          </div>
-          <div class="plan-tool" id="sell-tool" ${lower ? 'hidden' : ''}>
-            ${segment('avg.sellMode', [{ value: 'pct', label: t('sellByPct') }, { value: 'qty', label: t('sellByQty') }])}
-            <div class="grid-2">
-              <div id="sell-pct-wrap" ${byPct ? '' : 'hidden'}>${field('sell-pct', t('sellPct'), 'avg.sellPct', 'percent', state.avg.sellPct)}</div>
-              <div id="sell-qty-wrap" ${byPct ? 'hidden' : ''}>${field('sell-qty', t('shares'), 'avg.sellQty', '', state.avg.sellQty, '0')}</div>
-              ${field('sell-price', t('sellPrice'), 'avg.sellPrice', 'currency', state.avg.sellPrice)}
-            </div>
-            <div id="sell-out"></div>
-            <button type="button" class="link-btn" id="compare-toggle" data-act="toggle-compare" aria-expanded="${state.avg.compareOpen ? 'true' : 'false'}">${state.avg.compareOpen ? t('hideCompare') : t('compareAmounts')}</button>
-            <div id="compare-out" ${state.avg.compareOpen ? '' : 'hidden'}></div>
-          </div>
-          <p class="plan-note">${t('journalHint')}</p>
-        </div>
-      </section>
+      ${field('current', optionalLabel('currentPrice'), 'avg.current', 'currency', state.avg.current)}
+      ${isPro() ? planSection() : lockedPlanSection()}
       ${saveBar()}
     </div>`;
 }
@@ -449,24 +569,128 @@ function riskField() {
   </div>`;
 }
 
+// Pro: several take-profit targets. Same slim cards as the buy list: "Target 1" and × on one line,
+// the target and the share to close under it. The last target closes the rest (read-only).
+const TP_KEYS = { percent: ['targetPct', 'tp2Pct', 'tp3Pct'], price: ['targetPrice', 'tp2Price', 'tp3Price'] };
+const TP_SHARE_KEYS = ['tp1Share', 'tp2Share'];
+const TP_SHARE_DEFAULTS = { 2: ['50'], 3: ['50', '25'] };
+const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+function tpCount() {
+  const n = Number(state.pos.tpCount);
+  return TARGETS_ENABLED && isPro() && n >= 2 ? Math.min(3, n) : 1;
+}
+
+function tpShares(n) {
+  return TP_SHARE_KEYS.slice(0, n - 1).map((key, i) => state.pos[key] || TP_SHARE_DEFAULTS[n][i]);
+}
+
+function tpRest(n) {
+  return 100 - tpShares(n).reduce((sum, value) => sum + Number(value || 0), 0);
+}
+
+// The two modes keep their own targets (a move in %, or a price). When the user switches mode and the
+// other side is empty, carry the targets over: 10% from an entry of 100 becomes 110 for a long, 90 for
+// a short, and back. It needs the entry and the stop (the stop gives the direction), so it runs on a
+// mode switch and when the entry or stop field is left, never while a number is still being typed.
+function bridgeTargets() {
+  const n = tpCount();
+  const pctKeys = TP_KEYS.percent.slice(0, n);
+  const priceKeys = TP_KEYS.price.slice(0, n);
+  const E = Number(state.pos.entry);
+  const S = Number(state.pos.stopPrice);
+  if (!(E > 0) || !(S > 0) || S === E) return false;
+  const long = S < E;
+  const empty = (keys) => keys.every((key) => !String(state.pos[key] ?? '').trim());
+  const round = (value, digits) => String(Math.round(value * 10 ** digits) / 10 ** digits);
+  if (state.pos.mode === 'price' && empty(priceKeys) && !empty(pctKeys)) {
+    priceKeys.forEach((key, i) => {
+      const move = Number(state.pos[pctKeys[i]]);
+      if (!(move > 0) || (!long && move >= 100)) return;
+      const value = E * (1 + (long ? move : -move) / 100);
+      state.pos[key] = value >= 1 ? round(value, 2) : String(Number(value.toPrecision(4)));
+    });
+  } else if (state.pos.mode === 'percent' && empty(pctKeys) && !empty(priceKeys)) {
+    pctKeys.forEach((key, i) => {
+      const T = Number(state.pos[priceKeys[i]]);
+      if (T > 0 && (long ? T > E : T < E)) state.pos[key] = round((Math.abs(T - E) / E) * 100, 2);
+    });
+  } else {
+    return false;
+  }
+  return true;
+}
+
+function showBridgedTargets() {
+  const n = tpCount();
+  TP_KEYS[state.pos.mode === 'price' ? 'price' : 'percent'].slice(0, n).forEach((key, i) => {
+    const input = document.getElementById(n > 1 ? `tp-${i}` : 'target');
+    if (!input) return;
+    input.value = shown(state.pos[key]);
+    input.dataset.shown = input.value;
+  });
+}
+
+function numberInput(id, bind, value, label, placeholder = '0') {
+  return `<input id="${id}" data-bind="${bind}" data-numeric="1" type="text" inputmode="decimal" autocomplete="off" aria-label="${esc(label)}" placeholder="${esc(placeholder)}" value="${esc(shown(value))}" data-shown="${esc(shown(value))}">`;
+}
+
+function addTargetButton() {
+  const key = state.pos.mode === 'price' ? 'targetPrice' : 'targetPct';
+  return TARGETS_ENABLED && isPro() ? `<button type="button" class="add-btn tp-add" data-act="add-tp" ${Number(state.pos[key]) > 0 ? '' : 'hidden'}>${t('addSecondTarget')} ${PRO_CHIP}</button>` : '';
+}
+
+// Each target reads like a sentence, the way the owner understood it from a table: "When the price moves
+// your way by [10%]", "Sell of the position [50%]", "Gain +$50". The last target sells the rest (text,
+// not a field), and the gain is live inside the card.
+function targetsBlock(mode) {
+  const n = tpCount();
+  const unit = mode === 'percent' ? 'percent' : 'currency';
+  const atLabel = t(mode === 'percent' ? 'tpAt' : 'tpAtPrice');
+  // The split shows as real numbers (50, 25), never as faint placeholders that look empty.
+  TP_SHARE_KEYS.slice(0, n - 1).forEach((key, i) => { if (!state.pos[key]) state.pos[key] = TP_SHARE_DEFAULTS[n][i]; });
+  const rows = TP_KEYS[mode].slice(0, n).map((key, i) => {
+    const name = fill('tpN', { n: i + 1 });
+    const last = i === n - 1;
+    const sell = last
+      ? `<b class="tp-rest" id="tp-rest">${fill('tpRestIs', { pct: numSpan(plainPct(Math.max(0, tpRest(n)))) })}</b>`
+      : `<div class="control">${numberInput(`tp-share-${i}`, `pos.${TP_SHARE_KEYS[i]}`, state.pos[TP_SHARE_KEYS[i]], `${t('tpSell')} · ${name}`)}<span class="unit" data-unit="percent"></span></div>`;
+    return `<div class="tp-card">
+      <div class="tp-top"><span class="tp-name">${name}</span><button type="button" class="buy-remove" data-act="remove-tp" data-index="${i}" aria-label="${esc(`${t('remove')} · ${name}`)}">${X_ICON}</button></div>
+      <div class="tp-line"><label for="tp-${i}">${atLabel}</label><div class="control">${numberInput(`tp-${i}`, `pos.${key}`, state.pos[key], `${atLabel} · ${name}`)}<span class="unit" data-unit="${unit}"></span></div></div>
+      ${mode === 'price' ? `<p class="hint tp-hint" id="tp-pct-${i}" hidden></p>` : ''}
+      <div class="tp-line"><span>${t('tpSell')}</span>${sell}</div>
+      <div class="tp-line tp-gain"><span id="tp-gain-label-${i}">${t('tpGain')}</span><b class="num" id="tp-gain-${i}">—</b></div>
+    </div>`;
+  }).join('');
+  return `<div class="tps">
+    <div class="tps-title"><span>${t(mode === 'percent' ? 'targetPct' : 'targetPrice')}</span>${PRO_CHIP}</div>
+    <p class="hint">${t('tpIntro')}</p>
+    ${rows}
+    ${n < 3 ? `<button type="button" class="add-btn" data-act="add-tp">${t('addTarget')}</button>` : ''}
+  </div>`;
+}
+
 function viewPosition() {
+  if (bridgeTargets()) save();
   const byPercent = state.pos.mode === 'percent';
+  const ladder = tpCount() > 1;
   const fields = byPercent ? `
     ${field('balance', t('balance'), 'pos.balance', 'currency', state.pos.balance)}
     ${riskField()}
     ${field('stop', t('stopPct'), 'pos.stopPct', 'percent', state.pos.stopPct)}
-    ${field('target', `${t('targetPct')} · ${t('optional')}`, 'pos.targetPct', 'percent', state.pos.targetPct)}
+    ${ladder ? targetsBlock('percent') : `${field('target', optionalLabel('targetPct'), 'pos.targetPct', 'percent', state.pos.targetPct)}${addTargetButton()}`}
     ${leverageBlock()}` : `
     ${field('balance', t('balance'), 'pos.balance', 'currency', state.pos.balance)}
     ${field('entry', t('entry'), 'pos.entry', 'currency', state.pos.entry)}
     ${riskField()}
     <div class="field-group">
-      <div class="grid-2">
-        ${field('stop', t('stopPrice'), 'pos.stopPrice', 'currency', state.pos.stopPrice)}
-        ${field('target', `${t('targetPrice')} · ${t('optional')}`, 'pos.targetPrice', 'currency', state.pos.targetPrice)}
-      </div>
-      <p class="hint" id="stop-hint" hidden></p>
+      ${ladder ? field('stop', t('stopPrice'), 'pos.stopPrice', 'currency', state.pos.stopPrice, '0', 'stop-pct-hint') : `<div class="grid-2">
+        ${field('stop', t('stopPrice'), 'pos.stopPrice', 'currency', state.pos.stopPrice, '0', 'stop-pct-hint')}
+        ${field('target', optionalLabel('targetPrice'), 'pos.targetPrice', 'currency', state.pos.targetPrice, '0', 'target-pct-hint')}
+      </div>`}
     </div>
+    ${ladder ? targetsBlock('price') : addTargetButton()}
     <button type="button" class="toggle-row" data-act="toggle-fractional" aria-pressed="${state.pos.fractional ? 'true' : 'false'}">
       <span>${t('fractionalShares')}</span><i></i>
     </button>
@@ -505,7 +729,7 @@ function viewGrowth() {
           </select>
         </div>
       </div>
-      ${field('deposit', `${t('deposit')} · ${t('optional')}`, 'growth.deposit', 'currency', state.growth.deposit)}
+      ${field('deposit', optionalLabel('deposit'), 'growth.deposit', 'currency', state.growth.deposit)}
       <div class="field">
         <label for="frequency">${t('compounding')}</label>
         <select id="frequency" data-bind="growth.frequency">
@@ -664,10 +888,11 @@ function convertRisk(to) {
   }
 }
 
-function answer(host, { ready, tone, kicker, value, prompt, sub }) {
-  host.className = `answer${ready ? ` ready ${tone || ''}` : ''}`;
+// text: true when the value mixes a number and words ("6 shares"); only the number inside is LTR then.
+function answer(host, { ready, tone, kicker, value, prompt, sub, text }) {
+  host.className = `answer${ready ? ` ready ${tone || ''}${text ? ' count' : ''}` : ''}`;
   host.innerHTML = ready
-    ? `<span class="result-label">${t('result')}</span><span class="kicker">${kicker}</span><span class="value num">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ''}`
+    ? `<span class="result-label">${t('result')}</span><span class="kicker">${kicker}</span><span class="value ${text ? 'text' : 'num'}">${value}</span>${sub ? `<span class="sub">${sub}</span>` : ''}`
     : `<span class="result-label">${t('result')}</span><span class="prompt">${prompt}</span>`;
 }
 
@@ -861,11 +1086,17 @@ function paintPosition(answerHost, detail) {
     ? positionByPrice({ ...common, entry: state.pos.entry, stop: state.pos.stopPrice, target: state.pos.targetPrice, fractional: state.pos.fractional })
     : positionByPercent({ ...common, stopPct: state.pos.stopPct, targetPct: state.pos.targetPct });
   paintLeverage(result);
-  const stopHint = $('#stop-hint');
-  if (stopHint) {
-    stopHint.hidden = !(shareMode && result.ok);
-    stopHint.innerHTML = stopHint.hidden ? '' : fill('stopNote', { money: numSpan(money(result.riskPerShare)), pct: numSpan(plainPct(result.stopPct)) });
+  const rest = $('#tp-rest');
+  if (rest) rest.innerHTML = fill('tpRestIs', { pct: numSpan(plainPct(Math.max(0, Math.round(tpRest(tpCount()) * 100) / 100))) });
+  for (let i = 0; i < 3; i += 1) {
+    const gain = $(`#tp-gain-${i}`);
+    if (gain) { gain.textContent = '—'; gain.className = 'num'; }
+    const label = $(`#tp-gain-label-${i}`);
+    if (label) label.textContent = t('tpGain');
   }
+  if (shareMode) paintEntryPercents();
+  const addTp = $('.tp-add');
+  if (addTp) addTp.hidden = !(Number(state.pos[shareMode ? 'targetPrice' : 'targetPct']) > 0);
   if (!result.ok) {
     const prompt = result.reason === 'stop' ? t('needStop') : result.reason === 'prices' ? t('needPrices') : result.reason === 'shares' ? t('needShares') : t('needBalance');
     answer(answerHost, { ready: false, prompt });
@@ -876,15 +1107,25 @@ function paintPosition(answerHost, detail) {
   answer(answerHost, {
     ready: true,
     tone: result.capped ? 'warn' : '',
-    kicker: shareMode ? t('quantity') : t('positionValue'),
-    value: shareMode ? qty(result.quantity) : money(result.position),
+    // Big number, small word next to it (owner, 20 Nov 2026): by price "45 shares" under the label
+    // "Shares"; by percent the label sits right before the number ("Position size $600"), as in the
+    // by-price line under it, instead of far away on the other side.
+    kicker: shareMode ? t('quantity') : '',
+    value: shareMode
+      ? heroCount(roundQty(result.quantity))
+      : `<span class="count-word">${t('positionValue')}</span> ${numSpan(money(result.position))}`,
+    text: true,
     sub: shareMode
       ? `<span class="tag ${result.direction}">${t(result.direction === 'long' ? 'dirLong' : 'dirShort')}</span><span>${t('positionValue')} <b class="num">${money(result.position)}</b></span>`
       : '',
   });
-  const lev = (value) => `${formatNumber(value, cents(value))}x`;
   const blocks = [];
   if (result.riskPct > 10) blocks.push(`<p class="note warn">${t('highRisk')}</p>`);
+  if (tpCount() > 1) {
+    paintLadder(result, shareMode, blocks);
+    detail.innerHTML = `<div class="pos-results">${blocks.join('')}</div>`;
+    return;
+  }
   if (result.wrongTarget) blocks.push(`<p class="note info">${t(result.direction === 'long' ? 'wrongTargetLong' : 'wrongTargetShort')}</p>`);
   // A target the round-trip fees eat: say so and give the break-even target, never a negative "gain".
   const feeEats = result.feeEatsTarget;
@@ -895,15 +1136,7 @@ function paintPosition(answerHost, detail) {
   // Top row: risk : reward next to the position's share of the account (one label at every value;
   // above 100% it also shows the leverage used, "200% · 2x"). Bottom row: gain faces loss.
   const hasTarget = result.reward != null;
-  const risk = { label: t('totalRisk'), value: money(result.actualRisk), tone: 'loss' };
-  const share = {
-    label: t('pctOfBalance'),
-    // Above 100% the percent stops being readable (1,666.67%), so say it in words: "16.67 × your balance".
-    value: result.leverage > 1.0001
-      ? fill('timesBalance', { n: numSpan(formatNumber(result.leverage, cents(result.leverage))) })
-      : plainPct(result.pctOfBalance),
-    text: result.leverage > 1.0001,
-  };
+  const { risk, share } = riskAndShare(result);
   blocks.push(stats(hasTarget
     ? [
       { label: t('riskReward'), value: !feeEats && result.rr > 0 ? `1 : ${formatNumber(result.rr, cents(result.rr))}` : '—' },
@@ -923,6 +1156,94 @@ function paintPosition(answerHost, detail) {
   if (result.feeRate > 0) blocks.push(`<p class="fine">${fill('feesIncluded', { amount: numSpan(money(result.fees)) })}</p>`);
   blocks.push(`<p class="fine">${t('slipNote')}</p>`);
   detail.innerHTML = `<div class="pos-results">${blocks.join('')}</div>`;
+}
+
+function riskAndShare(result) {
+  return {
+    risk: { label: t('totalRisk'), value: money(result.actualRisk), tone: 'loss' },
+    share: {
+      label: t('pctOfBalance'),
+      // Above 100% the percent stops being readable (1,666.67%), so say it in words: "16.67 × your balance".
+      value: result.leverage > 1.0001
+        ? fill('timesBalance', { n: numSpan(formatNumber(result.leverage, cents(result.leverage))) })
+        : plainPct(result.pctOfBalance),
+      text: result.leverage > 1.0001,
+    },
+  };
+}
+
+// Pro: several targets. The same four cards (R:R and gain for every target hit), then one line per
+// target with its share (and shares in price mode) and its gain, then the balance if all are hit.
+function paintLadder(result, shareMode, blocks) {
+  const n = tpCount();
+  const ladder = targetLadder(result, {
+    mode: shareMode ? 'price' : 'percent',
+    entry: state.pos.entry,
+    targets: TP_KEYS[shareMode ? 'price' : 'percent'].slice(0, n).map((key) => state.pos[key]),
+    shares: tpShares(n),
+    fractional: state.pos.fractional,
+  });
+  const { risk, share } = riskAndShare(result);
+  if (!ladder.ok) {
+    if (ladder.reason === 'shareOver') blocks.push(`<p class="note warn">${fill('tpOver', { pct: numSpan('100%') })}</p>`);
+    blocks.push(stats([share, risk]));
+    blocks.push(`<p class="fine">${t('slipNote')}</p>`);
+    return;
+  }
+  const rows = ladder.rows;
+  if (rows.some((row) => row.wrong)) blocks.push(`<p class="note info">${t(result.direction === 'long' ? 'wrongTargetLong' : 'wrongTargetShort')}</p>`);
+  if (rows.some((row) => row.feeEats)) {
+    const breakEven = shareMode ? moneyPrice(result.breakEvenPrice) : plainPct(result.breakEvenPct);
+    blocks.push(`<p class="note info">${fill('feeTarget', { be: numSpan(breakEven) })}</p>`);
+  }
+  if (ladder.noShares >= 0) blocks.push(`<p class="note info">${fill('tpNoShares', { n: numSpan(ladder.noShares + 1) })}</p>`);
+  if (!ladder.complete && !rows.some((row) => row.wrong)) blocks.push(`<p class="note">${t('tpNeed')}</p>`);
+  const done = ladder.complete;
+  blocks.push(stats([
+    { label: t('riskReward'), value: done && ladder.rr > 0 ? `1 : ${formatNumber(ladder.rr, cents(ladder.rr))}` : '—' },
+    share,
+    done ? { label: t('totalReward'), value: money(ladder.total), tone: ladder.total >= 0 ? 'gain' : 'loss' } : { label: t('totalReward'), value: '—' },
+    risk,
+  ]));
+  // The gain of each target sits in its own card (price mode: with the shares it sells).
+  rows.forEach((row, i) => {
+    const gain = $(`#tp-gain-${i}`);
+    if (gain) {
+      gain.textContent = row.gain == null ? '—' : signedMoney(row.gain);
+      gain.className = `num${row.gain == null ? '' : row.gain >= 0 ? ' gain' : ' loss'}`;
+    }
+    const label = $(`#tp-gain-label-${i}`);
+    if (label && shareMode && row.qty != null) label.innerHTML = `${t('tpGain')} · ${countUnit(row.qty, 'shares', numSpan)}`;
+  });
+  blocks.push(`<div class="outcome">
+    ${done ? `<div><span>${t('ifAllHit')}</span><b class="num gain">${money(result.balance + ladder.total)}</b></div>` : ''}
+    <div><span>${t('ifLoss')}</span><b class="num loss">${money(result.balance - result.actualRisk)}</b></div>
+  </div>`);
+  if (result.feeRate > 0) blocks.push(`<p class="fine">${fill('feesIncluded', { amount: numSpan(money(result.fees)) })}</p>`);
+  blocks.push(`<p class="fine">${t('slipNote')}</p>`);
+}
+
+// Price mode: under the stop and every target, "= 2% of the entry price", like the hint under the risk.
+// A target on the wrong side of the entry gets no line (the note in the results explains it).
+function paintEntryPercents() {
+  const E = Number(state.pos.entry);
+  const S = Number(state.pos.stopPrice);
+  const long = S > 0 && S < E;
+  const line = (el, price, side) => {
+    if (!el) return;
+    const ok = E > 0 && price > 0 && price !== E && (side == null || side);
+    el.hidden = !ok;
+    const pct = numSpan(plainPct(Math.round((Math.abs(price - E) / E) * 10000) / 100));
+    el.innerHTML = ok ? fill('pctOfEntry', { pct }) : '';
+  };
+  line($('#stop-pct-hint'), S, null);
+  const sideOk = (T) => (S > 0 && S !== E ? (long ? T > E : T < E) : true);
+  const T1 = Number(state.pos.targetPrice);
+  line($('#target-pct-hint'), T1, sideOk(T1));
+  TP_KEYS.price.forEach((key, i) => {
+    const T = Number(state.pos[key]);
+    line($(`#tp-pct-${i}`), T, sideOk(T));
+  });
 }
 
 // Everything leverage changes sits under the chips: buying power + margin in one line,
@@ -1273,12 +1594,82 @@ function keptOnly(text) {
   return [...String(text)].filter(keeps).join('');
 }
 
+// Tapping into a number field marks the whole number as "ready to replace" (owner, 20–21 Nov 2026):
+// it looks selected (.fresh), and the first digit typed replaces it, the first delete clears it.
+// No real text selection, so Android never opens its Copy / Paste menu. A second tap, with the field
+// already focused, drops the mark and the caret lands where the finger does, as usual.
+// The highlight sits behind the digits only, sized with the field's own font (owner, 21 Nov 2026: not
+// the whole field), in the colour of a normal text selection. It never takes taps (pointer-events: none).
+let measureCanvas = null;
+function textWidth(el) {
+  measureCanvas = measureCanvas || document.createElement('canvas');
+  const ctx = measureCanvas.getContext('2d');
+  const cs = getComputedStyle(el);
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const spacing = parseFloat(cs.letterSpacing) || 0;
+  return ctx.measureText(el.value).width + spacing * el.value.length;
+}
+
+function setFresh(el, on) {
+  const host = el.parentElement;
+  host?.querySelector(':scope > .fresh-mark')?.remove();
+  el.classList.toggle('fresh', on);
+  if (!on || !host) return;
+  const cs = getComputedStyle(el);
+  const width = Math.min(textWidth(el) + 4, el.clientWidth);
+  const right = cs.textAlign === 'right' || cs.textAlign === 'end';
+  const inner = right
+    ? el.offsetLeft + el.offsetWidth - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight) - width + 2
+    : el.offsetLeft + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft) - 2;
+  const height = parseFloat(cs.fontSize) * 1.35;
+  const mark = document.createElement('span');
+  mark.className = 'fresh-mark';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.style.cssText = `left:${inner}px;top:${el.offsetTop + (el.offsetHeight - height) / 2}px;width:${width}px;height:${height}px`;
+  host.appendChild(mark);
+}
+
+function onNumberFocus(event) {
+  const el = event.target;
+  if (!(el instanceof HTMLInputElement) || !el.dataset.numeric || !el.value) return;
+  setFresh(el, true);
+  requestAnimationFrame(() => caretToEnd(el));
+}
+
+// The hidden caret goes to the end, so the first delete really deletes something (and fires the input
+// event that clears the field). Done again on the tap's click: the browser sets its caret on release.
+function caretToEnd(el) {
+  if (document.activeElement !== el || !el.classList.contains('fresh')) return;
+  try { el.setSelectionRange(el.value.length, el.value.length); } catch (err) {}
+}
+
+function onNumberTap(event) {
+  if (event.target instanceof HTMLInputElement) caretToEnd(event.target);
+}
+
+function onNumberPress(event) {
+  const el = event.target;
+  if (el instanceof HTMLInputElement && el.classList.contains('fresh') && document.activeElement === el) setFresh(el, false);
+}
+
+function onNumberBlur(event) {
+  if (event.target instanceof HTMLInputElement && event.target.classList.contains('fresh')) setFresh(event.target, false);
+}
+
 function onField(event) {
   const el = event.target;
   if (!el.dataset || !el.dataset.bind) return;
   if (el.dataset.numeric && event.type === 'input') {
     let raw = el.value;
     let start = el.selectionStart ?? raw.length;
+    if (el.classList.contains('fresh')) {
+      setFresh(el, false);
+      const type = event.inputType || '';
+      // Typed or deleted on a "ready to replace" number: the new value is just the typed text.
+      // A paste (no event.data) keeps the normal behaviour.
+      if (type.startsWith('delete')) { raw = ''; start = 0; el.dataset.shown = ''; }
+      else if (type.startsWith('insert') && event.data != null) { raw = event.data; start = raw.length; el.dataset.shown = ''; }
+    }
     // Backspace/Delete that only removed a thousands separator would be undone by reformatting;
     // remove the digit next to it instead, like a normal text field.
     const prev = el.dataset.shown ?? raw;
@@ -1306,6 +1697,7 @@ function onField(event) {
     readBind(el.dataset.bind, canonical);
     el.value = formatInputValue(canonical, state.lang);
     el.dataset.shown = el.value;
+    if ((el.dataset.bind === 'pos.entry' || el.dataset.bind === 'pos.stopPrice') && bridgeTargets()) showBridgedTargets();
   } else if (!el.dataset.numeric) {
     readBind(el.dataset.bind, el.value);
   } else {
@@ -1329,6 +1721,7 @@ function onClick(event) {
   if (press) {
     if (press.dataset.press === 'pos.riskMode') convertRisk(press.dataset.value);
     readBind(press.dataset.press, press.dataset.value);
+    if (press.dataset.press === 'pos.mode') bridgeTargets();
     save();
     if (press.dataset.press === 'pos.mode') renderMain();
     else {
@@ -1396,6 +1789,35 @@ function onClick(event) {
     hideToast();
     paintRows();
     paint();
+  }
+  if (act.dataset.act === 'add-tp' && isPro()) {
+    const n = tpCount();
+    if (n >= 3) return;
+    state.pos.tpCount = String(n + 1);
+    // A new target starts empty; the split of the earlier ones goes back to the default for the new count.
+    state.pos.tp2Share = '';
+    if (n === 1) state.pos.tp1Share = '';
+    save();
+    rerenderKeepingScroll();
+    const input = document.getElementById(`tp-${n}`);
+    input?.focus({ preventScroll: true });
+    input?.closest('.buy')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  if (act.dataset.act === 'remove-tp') {
+    const index = Number(act.dataset.index);
+    const n = tpCount();
+    // Both modes keep their own targets; remove the same place in each and move the next ones up.
+    Object.values(TP_KEYS).forEach((keys) => {
+      const values = keys.map((key) => state.pos[key]);
+      values.splice(index, 1);
+      values.push('');
+      keys.forEach((key, i) => { state.pos[key] = values[i]; });
+    });
+    state.pos.tpCount = String(Math.max(1, n - 1));
+    state.pos.tp1Share = '';
+    state.pos.tp2Share = '';
+    save();
+    rerenderKeepingScroll();
   }
   if (act.dataset.act === 'toggle-fractional') {
     state.pos.fractional = !state.pos.fractional;
@@ -1473,6 +1895,11 @@ function onClick(event) {
     }
   }
   if (act.dataset.act === 'apply-update') applyPendingUpdate();
+  if (act.dataset.act === 'open-pro') openPro();
+  if (act.dataset.act === 'close-pro') closePro();
+  if (act.dataset.act === 'pro-buy') buyPro();
+  if (act.dataset.act === 'pro-restore') restorePro();
+  if (act.dataset.act === 'pro-play') window.open(PLAY_URL, '_blank', 'noopener');
 }
 
 function clone(value) {
@@ -1533,6 +1960,7 @@ function closeSheets() {
   openSheet('#sheet', false);
   openSheet('#save-sheet', false);
   openSheet('#library-sheet', false);
+  openSheet('#pro-sheet', false);
 }
 
 function openSaveSheet() {
@@ -1743,7 +2171,7 @@ async function sharePlain(text, copiedKey = 'shareCopied') {
 }
 
 function shareApp() {
-  return sharePlain(`${t('shareText')}\n\n${WEB_URL}`);
+  return sharePlain(`${t('shareText')}\n\n${SHARE_URL}`);
 }
 
 function wrapVal(value) {
@@ -1782,7 +2210,7 @@ function shareAvgText(item) {
     lines.push(factLine(mark.unrealized < 0 ? t('shareLoss') : t('shareProfit'), signedMoney(mark.unrealized)));
     lines.push(factLine(t('returnPct'), pct(mark.unrealizedPct)));
   }
-  lines.push('', WEB_URL);
+  lines.push('', SHARE_URL);
   return lines.join('\n');
 }
 
@@ -1807,7 +2235,7 @@ function shareGrowthText(item) {
   }
   lines.push(factLine(t('shareAnnual'), annualRateOf(data)));
   lines.push(`${t('duration')}: ${countUnit(data.duration, data.durationUnit, wrapVal)}`);
-  lines.push('', WEB_URL);
+  lines.push('', SHARE_URL);
   return lines.join('\n');
 }
 
@@ -1817,6 +2245,235 @@ function shareSaved(id) {
   if (!item) return;
   const text = tab === 'avg' ? shareAvgText(item) : shareGrowthText(item);
   if (text) return sharePlain(text, 'shareSaveCopied');
+}
+
+// ── Basis Pro paywall (reviewer's design, one feature: "Plan your next move") ─────────────────────────
+// Bottom sheet: mark with a PRO badge, title, the three parts of the feature, the free line, then the
+// price, the buy button and Restore. On the web there is no purchase: the button opens Google Play.
+let proPhase = 'idle'; // idle | buying | restoring | done | restored
+let proNote = ''; // '' | 'notFound' | 'error'
+const PRO_ICONS = {
+  lower: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l6 6 4-4 6 6"/><path d="M20 10v4h-4"/></svg>',
+  sell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V6"/><path d="M7 11l5-5 5 5"/><path d="M5 20h14"/></svg>',
+  compare: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M10 4v16"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+};
+
+// ── Billing through Google Play directly (Android only; the web never calls it) ────────────────────
+// The purchase belongs to the buyer's Google account, so a new phone or a reinstall finds it again:
+// every launch asks Google Play for this account's purchases (getPurchases) and turns Pro on or off.
+// A refunded purchase disappears from that list, so Pro turns off on the next online launch.
+let storeProduct = null;
+let storePrice = ''; // the store's localized price string, e.g. "$2.99" or "1.15 OMR"
+
+function storeApi() {
+  return isNativeApp() ? window.Capacitor?.Plugins?.NativePurchases : null;
+}
+
+function applyOwned(on) {
+  if (on !== isPro()) {
+    setPro(on);
+    refreshPro();
+  }
+}
+
+const completed = (p) => String(p?.purchaseState ?? '1') === '1'; // "0" = payment still pending
+
+async function syncPurchases() {
+  const api = storeApi();
+  if (!api) return;
+  const { purchases = [] } = await api.getPurchases({ productType: 'inapp' });
+  const pro = purchases.filter((p) => p.productIdentifier === PRO_PRODUCT_ID && completed(p));
+  // Google refunds a purchase that is not acknowledged within 3 days. The plugin acknowledges right after
+  // buying; this catches one left over (app closed at the wrong moment, a pending payment that cleared).
+  for (const p of pro) {
+    if (p.isAcknowledged === false && p.purchaseToken) {
+      try { await api.acknowledgePurchase({ purchaseToken: p.purchaseToken }); } catch (err) {}
+    }
+  }
+  applyOwned(pro.length > 0);
+}
+
+async function loadStoreProduct() {
+  const api = storeApi();
+  if (!api) return;
+  const { product } = await api.getProduct({ productIdentifier: PRO_PRODUCT_ID, productType: 'inapp' });
+  storeProduct = product || null;
+  storePrice = product?.priceString || '';
+}
+
+let billingReady = null;
+function initBilling() {
+  if (BILLING !== 'play' || !storeApi()) return Promise.resolve();
+  if (!billingReady) {
+    billingReady = (async () => {
+      // Offline or Play not reachable: keep the cached purchase, ask again next time.
+      try { await syncPurchases(); } catch (err) { billingReady = null; }
+      try { await loadStoreProduct(); } catch (err) {}
+    })();
+  }
+  return billingReady;
+}
+
+// Back in the app (a pending payment that cleared, a refund): ask Google Play again, at most every 30 s.
+let lastSync = 0;
+function onAppVisible() {
+  if (BILLING !== 'play' || document.visibilityState !== 'visible' || Date.now() - lastSync < 30000) return;
+  lastSync = Date.now();
+  syncPurchases().catch(() => {});
+}
+
+async function buyProFromStore() {
+  const api = storeApi();
+  proPhase = 'buying';
+  proNote = '';
+  paintPaywall();
+  try {
+    await initBilling();
+    const tx = await api.purchaseProduct({ productIdentifier: PRO_PRODUCT_ID, productType: 'inapp' });
+    if (completed(tx)) {
+      applyOwned(true);
+      proPhase = 'done';
+    } else {
+      proPhase = 'idle';
+      proNote = 'pending';
+    }
+  } catch (err) {
+    const code = String(err?.code || '');
+    proPhase = 'idle';
+    if (code === 'USER_CANCELED') proNote = ''; // closing the Google Play sheet is not an error
+    else if (code === 'ITEM_ALREADY_OWNED') {
+      try { await syncPurchases(); } catch (e) {}
+      proPhase = isPro() ? 'restored' : 'idle';
+      proNote = isPro() ? '' : 'error';
+    } else proNote = 'error';
+  }
+  paintPaywall();
+}
+
+async function restoreProFromStore() {
+  const api = storeApi();
+  proPhase = 'restoring';
+  proNote = '';
+  paintPaywall();
+  try {
+    try { await api.restorePurchases(); } catch (err) {}
+    await syncPurchases();
+    proPhase = isPro() ? 'restored' : 'idle';
+    proNote = isPro() ? '' : 'notFound';
+  } catch (err) {
+    proPhase = 'idle';
+    proNote = 'error';
+  }
+  paintPaywall();
+}
+
+function proPrice() {
+  if (BILLING === 'test') return PRO_PRICE_FALLBACK;
+  return storePrice; // empty until the store answers; the price line is left out then
+}
+
+function openPro() {
+  proPhase = 'idle';
+  proNote = '';
+  openSheet('#sheet', false);
+  paintPaywall();
+  openSheet('#pro-sheet', true);
+  // The store price may arrive after the sheet opens (first launch, slow network).
+  if (BILLING === 'play' && !storePrice) initBilling().then(() => { if (!$('#pro-sheet').hidden) paintPaywall(); });
+}
+
+function closePro() {
+  openSheet('#pro-sheet', false);
+}
+
+function paintPaywall() {
+  const card = $('#pro-card');
+  if (!card) return;
+  const web = !isNativeApp();
+  const close = `<button type="button" class="icon-btn pro-close" data-act="close-pro" aria-label="${esc(t('close'))}">${X_ICON}</button>`;
+  if (proPhase === 'done' || proPhase === 'restored') {
+    const done = proPhase === 'done';
+    card.innerHTML = `${close}<div class="pro-done">
+      <span class="pro-check">${PRO_ICONS.ok}</span>
+      <h2>${t(done ? 'proDoneTitle' : 'proRestoredTitle')}</h2>
+      <p>${t(done ? 'proDoneText' : 'proRestoredText')}</p>
+      <button type="button" class="pro-buy" data-act="close-pro">${t('proDoneBtn')}</button>
+    </div>`;
+    return;
+  }
+  const feats = [['lowerAvg', 'proLowerText', PRO_ICONS.lower], ['sellPart', 'proSellText', PRO_ICONS.sell], ['compareAmounts', 'proCompareText', PRO_ICONS.compare]];
+  const foot = web
+    ? `<button type="button" class="pro-buy" data-act="pro-play">${t('proWebBtn')}</button>`
+    : `<div class="pro-price">${proPrice() ? `<b class="num">${esc(proPrice())}</b>` : '<b></b>'}<span><b>${t('proOnce')}</b>${t('proForever')}</span></div>
+      <button type="button" class="pro-buy" data-act="pro-buy" ${proPhase === 'buying' ? 'disabled' : ''}>${proPhase === 'buying' ? `<span class="spin" aria-hidden="true"></span>${t('proBuying')}` : t('proBuy')}</button>
+      ${proNote ? `<p class="pro-msg" role="status">${t({ error: 'proError', pending: 'proPending' }[proNote] || 'proNotFound')}</p>` : ''}
+      <div class="pro-row2"><button type="button" class="pro-link" data-act="pro-restore" ${proPhase === 'restoring' ? 'disabled' : ''}>${t(proPhase === 'restoring' ? 'proRestoring' : 'proRestore')}</button><span class="pro-fine">${t('proFine')}</span></div>
+      ${BILLING === 'test' ? `<p class="pro-test">${t('proTestNote')}</p>` : ''}`;
+  card.innerHTML = `${close}
+    <div class="pro-scroll">
+      <div class="pro-hero"><span class="pro-badge">${iconBars()}<i>PRO</i></span><h2>${web ? t('proWebTitle') : 'Basis Pro'}</h2><p>${web ? t('proWebText') : t('proSub')}</p></div>
+      <ul class="pro-feats">${feats.map(([title, text, icon]) => `<li><span class="pro-fi">${icon}</span><span><b>${t(title)}</b><span>${t(text)}</span></span></li>`).join('')}</ul>
+      <p class="pro-free">${PRO_ICONS.ok}<span>${t('proFree')}</span></p>
+    </div>
+    <div class="pro-foot">${foot}</div>`;
+}
+
+// Everything that changes when Pro turns on or off: the Settings row, the version line, the plan card.
+function refreshPro() {
+  paintProRow();
+  paintVersion();
+  if (state.tab === 'avg') rerenderKeepingScroll();
+}
+
+function paintProRow() {
+  const hint = $('#pro-row-hint');
+  const chip = $('#pro-row-chip');
+  if (!hint || !chip) return;
+  const on = isPro();
+  hint.textContent = on ? t('proActiveSub') : t('planNext');
+  chip.textContent = on ? t('proActive') : t('proBuy');
+  chip.classList.toggle('on', on);
+}
+
+// Test billing: a pretend Google Play sheet that always approves, and a restore that finds the test
+// purchase once it was made on this device. Google Play replaces both (purchaseProduct / getPurchases).
+function buyPro() {
+  if (proPhase === 'buying') return;
+  if (BILLING === 'play') { buyProFromStore(); return; }
+  if (BILLING !== 'test') return;
+  proPhase = 'buying';
+  proNote = '';
+  paintPaywall();
+  setTimeout(() => {
+    try { localStorage.setItem(PRO_TEST_BOUGHT_KEY, '1'); } catch {}
+    setPro(true);
+    proPhase = 'done';
+    paintPaywall();
+    refreshPro();
+  }, 1500);
+}
+
+function restorePro() {
+  if (proPhase === 'restoring') return;
+  if (BILLING === 'play') { restoreProFromStore(); return; }
+  if (BILLING !== 'test') return;
+  proPhase = 'restoring';
+  proNote = '';
+  paintPaywall();
+  setTimeout(() => {
+    let bought = false;
+    try { bought = localStorage.getItem(PRO_TEST_BOUGHT_KEY) === '1'; } catch {}
+    if (bought) {
+      setPro(true);
+      proPhase = 'restored';
+      refreshPro();
+    } else {
+      proPhase = 'idle';
+      proNote = 'notFound';
+    }
+    paintPaywall();
+  }, 1000);
 }
 
 function rateApp() {
@@ -1859,6 +2516,10 @@ function boot() {
   $('#app').addEventListener('keydown', onChartKey);
   $('#app').addEventListener('change', onField);
   $('#app').addEventListener('click', onClick);
+  $('#app').addEventListener('pointerdown', onNumberPress);
+  $('#app').addEventListener('focusin', onNumberFocus);
+  $('#app').addEventListener('click', onNumberTap);
+  $('#app').addEventListener('focusout', onNumberBlur);
   $('#settings-open').addEventListener('click', () => {
     closeSheets();
     openSheet('#sheet', true);
@@ -1875,10 +2536,15 @@ function boot() {
   });
   $('#share-open').addEventListener('click', shareApp);
   $('#rate-app').addEventListener('click', rateApp);
+  $('#version-label')?.addEventListener('click', onVersionTap);
   $('#send-feedback').addEventListener('click', sendFeedback);
   bindSheet('#sheet');
   bindSheet('#save-sheet');
   bindSheet('#library-sheet');
+  bindSheet('#pro-sheet');
+  initBilling();
+  document.addEventListener('visibilitychange', onAppVisible);
+  $('#pro-row')?.addEventListener('click', () => { if (!isPro()) openPro(); });
   $('#lang').addEventListener('change', () => {
     state.lang = $('#lang').value;
     save();
