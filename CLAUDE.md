@@ -138,7 +138,7 @@
 | المجلد | التطبيق | النوع | الحالة والتفاصيل |
 |---|---|---|---|
 | `smartloan/` | **emiGo: EMI & Loan** (`com.smartapps.smartloanadvisor`) | ويب PWA + أندرويد (Capacitor) | **ابدأ من [`smartloan/CLAUDE.md`](smartloan/CLAUDE.md)**، ثم `smartloan/docs/PROJECT_LOG_AR.md` |
-| `edgeory/` | **Edgeory** (كان Trade Log Pro، `com.tradelog.pro`) | ويب + أندرويد | **ابدأ من [`edgeory/CLAUDE.md`](edgeory/CLAUDE.md)** ثم `PROJECT_LOG_AR.md`. لها قيود خاصة: لا دمج إلى main إلا بطلب المالك. كان اسم المجلد `tradelogpro/` حتى 2 ديسمبر 2026 |
+| `edgeory/` | **Edgeory** (كان Trade Log Pro، `com.tradelog.pro`) | ويب + أندرويد | **ابدأ من [`edgeory/CLAUDE.md`](edgeory/CLAUDE.md)** ثم `edgeory/docs/PROJECT_LOG_AR.md`. لها قيود خاصة: لا دمج إلى main إلا بطلب المالك. كان اسم المجلد `tradelogpro/` حتى 2 ديسمبر 2026 |
 | `tradelogpro/` | تحويل فقط إلى `/edgeory/` (3 ملفات) | ويب فقط | **لا تحذفه أبدا:** الروابط القديمة في الهواتف وسياسة الخصوصية في Play تشير إليه. انظر `tradelogpro/لا-تحذف-هذا-المجلد.txt` |
 | `basis/` | **Basis** (`com.smartapps.basis`) | ويب + أندرويد (Capacitor) | **هنا النسخة المنشورة على الويب فقط.** المصدر في `C:\Users\DELL\FlutterApps\trading_calculators` (ملف الحالة `حالة_المشروع.txt`)، ومستودعه الخاص `Almamar4ev/basis-source`. انظر §4 (تذكير الكاش) |
 | `compoundcalc/` | **Compound Calculator** (`com.compoundcalc.compound_interest_calculator`) | ويب + أندرويد (Flutter) | **هنا ناتج بناء الويب فقط، لا يعدل يدويا.** المصدر في `C:\Users\DELL\FlutterApps\compound_interest_calculator` (ملخصه `ملخص-مختصر-وخطة-Pro.txt`)، ومستودعه الخاص `Almamar4ev/compound-calculator-source`. البناء بـ `scripts\build_for_smartappsflow.ps1`. انظر §4 |
