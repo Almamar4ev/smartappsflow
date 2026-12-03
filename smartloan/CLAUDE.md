@@ -2,14 +2,14 @@
 
 **نوع التطبيق:** HTML + JavaScript (ملف `index.html` واحد كبير)، مغلف لأندرويد بـ Capacitor. ليس Flutter. ويب PWA على `smartappsflow.net/smartloan/`.
 
-**آخر ما حدث (3 ديسمبر 2026، من جلسة Edgeory):** لم يتغير كود emiGo ولا الويب (`smartloan-4.4i`). أضيفت «مهمة أول جلسة: رابط مشاركة ذكي واحد» في أول ملف الحالة. تشغيلات البناء 145 و146 و147 فحوص PR وثائق، ليست للرفع: **الصحيحة ما زالت 380144.**
+**آخر ما حدث (3 ديسمبر 2026):** «مشاركة التطبيق» رابط واحد `smartappsflow.net/smartloan/get` (§2-فف، الكاش `smartloan-4.4j`). صفحة `get/index.html` لا تحذف أبدا. **قرار المالك: لا يرفع 380144، بل الحزمة المبنية من هذا الدمج**، مع الصور والوصف وملاحظات الإصدار مرة واحدة.
 
 **الرد بالعربية دائما، بلا استثناء (طلب المالك، 30 نوفمبر 2026).** يشمل كل رد، والملاحظات القصيرة بين الأدوات، والملخص الأخير، والجداول، والأسئلة. أسماء الملفات والأوامر والكود والمصطلحات التقنية تبقى كما هي. تكرر الخطأ في 26 و29 و30 نوفمبر بعد سلاسل أدوات طويلة مخرجاتها إنجليزية، فراجع لغة الرد قبل إرساله.
 
 **أول كل رد سطر الوقت (طلب المالك، 2 ديسمبر 2026):** وقت هذه المهمة، والوقت الكلي للجلسة، من `python -I C:/Users/DELL/.claude/session_time.py`. **وأول كل جلسة اقرأ `smartloan/docs/STATUS_AR.txt`** (ما تم وما بقي بالخطورة والجلسات)، وحدثه بعد كل مهمة.
 
 > اقرأ أولا [`../CLAUDE.md`](../CLAUDE.md) لقواعد المستودع. التاريخ الكامل في `docs/PROJECT_LOG_AR.md`. هذا الملف ملخص يحدّث بعد كل مهمة.
-> آخر تحديث: 2 ديسمبر 2026.
+> آخر تحديث: 3 ديسمبر 2026.
 
 ## 1) هوية التطبيق
 
@@ -21,8 +21,8 @@
 | الويب | `https://smartappsflow.net/smartloan/`، يُنشر عند الدمج إلى main |
 | المتجر | `.github/workflows/build-smartloan.yml`، والـ artifact اسمه `SmartLoanCalculator-release-aab` |
 | بصمة التوقيع | `E0:12:B5:C5:D9:85:F6:07:72:65:8B:DE:42:1F:76:64:E2:CD:FB:42:7F:BE:B7:1D:77:CB:F2:D4:9F:6B:B4:C8` |
-| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4i`** |
-| الاختبارات | `npm test`: 999 اختبارا، كلها ناجحة |
+| الإصدار | `package.json` = **4.4.0**، `VERSION` = **4.4**، `CACHE` = **`smartloan-4.4j`** |
+| الاختبارات | `npm test`: 1001 اختبار، كلها ناجحة |
 | المالك والملكية | Smart Apps Flow، والبريد `smartappsflow@gmail.com`. انظر `LICENSE.txt` |
 | سياسة الخصوصية | الرسمية: `https://smartappsflow.net/smartloan/privacy-policy.html` (`smartloan/privacy-policy.html`). القديمة في `smart-apps-legal` تبقى تعمل. **المالك يغير الرابط في Play Console** |
 
@@ -99,7 +99,7 @@
 - **الاستيراد والتحميل:** `sanitizeProfile()` و`sanitizeForm()` و`sanitizeSaved()`. لا تدمج كائنا من الملف أو التخزين مباشرة.
 - **التخزين:** `sla_v1` (لا تغيّر المفتاح)، والعرض التجريبي `sla_demo_v1`، و`emigo_home_open`، و`emigo_report_fold`، و`emigo_hide_on_open`، و`emigo_guide_v1`.
 - **أخرى:**
-  - المشاركة `shareApp()` برابط `PLAY_URL` فقط.
+  - المشاركة `shareApp()` برابط `SHARE_URL` (`/smartloan/get`، أندرويد إلى Play والباقي إلى الويب). `PLAY_URL` لزر التقييم.
   - الملاحظات `sendFeedback()`.
   - زر الرجوع `handleBackButton`.
   - شريطا النظام `applyStatusBar`.
