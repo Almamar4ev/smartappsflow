@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Get emiGo: EMI &amp; Loan</title>
+<link rel="canonical" href="https://smartappsflow.net/smartloan/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="emiGo: EMI &amp; Loan">
+<meta property="og:description" content="EMI, loan and mortgage estimates. Android and web.">
+<meta property="og:url" content="https://smartappsflow.net/smartloan/get/">
+<meta property="og:image" content="https://smartappsflow.net/smartloan/icon-512.png">
+<script>
+// The one link in the "Share app" message (Dec 2026). Android opens Google Play;
+// iPhone, iPad and computers open the web app. Keep this page: the link lives in
+// share messages people have already sent. service-worker.js lets this path
+// through, so an installed web app never answers it from its cache.
+(function () {
+  var play = 'https://play.google.com/store/apps/details?id=com.smartapps.smartloanadvisor';
+  var android = /Android/i.test(navigator.userAgent || '');
+  location.replace(android ? play : '/smartloan/');
+})();
+</script>
+<style>
+  body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 48px 24px; text-align: center; color: #1b1b1f; background: #fff; }
+  a { display: inline-block; margin: 8px; padding: 12px 20px; border-radius: 999px; background: #4355b9; color: #fff; text-decoration: none; font-weight: 600; }
+  @media (prefers-color-scheme: dark) { body { color: #e4e4e7; background: #121214; } }
+</style>
+</head>
+<body>
+<p>emiGo: EMI &amp; Loan</p>
+<a href="https://play.google.com/store/apps/details?id=com.smartapps.smartloanadvisor">Android: Google Play</a>
+<a href="/smartloan/">iPhone and browser</a>
+</body>
+</html>

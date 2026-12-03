@@ -10,11 +10,18 @@ Everything else is the 4.3 text.
 App name (max 30): emiGo: EMI & Loan
 Privacy policy URL: https://smartappsflow.net/smartloan/privacy-policy.html
 
-What's new in 4.4 (release notes)
+What's new in 4.4 (release notes: short and general, owner's request 3 Dec 2026)
 ---------------------------------
-en: A new, cleaner design on every screen. New balance and loan cost charts, and a full-height schedule.
-ar: تصميم جديد أوضح لكل الشاشات. رسوم جديدة للرصيد وتكلفة القرض، وجدول يملأ الشاشة.
-es: Un diseño nuevo y más claro en todas las pantallas. Nuevos gráficos de saldo y costo del préstamo, y una tabla a pantalla completa.
+Paste the whole block once. If Play rejects a tag, use the language codes it lists (e.g. es-419).
+<en-US>
+A new design, clearer charts and general improvements.
+</en-US>
+<ar>
+تصميم جديد، ورسوم أوضح، وتحسينات عامة.
+</ar>
+<es-ES>
+Nuevo diseño, gráficos más claros y mejoras generales.
+</es-ES>
 
 
 ═════════════ ENGLISH ═════════════
