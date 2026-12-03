@@ -26,7 +26,7 @@ const CHANGELOG = {
   ])
 };
 
-const CACHE = 'smartloan-4.4i';
+const CACHE = 'smartloan-4.4j';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
 // Install: pre-cache core, then WAIT. No skipWaiting() here on purpose — the new
@@ -64,6 +64,9 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return;
+  // The share link (smartloan/get) is a redirect page: always from the network,
+  // never cached, or an installed web app would keep an old target forever.
+  if (/\/smartloan\/get(\/|\/index\.html)?$/.test(new URL(req.url).pathname)) return;
 
   e.respondWith(
     caches.match(req).then((hit) => {

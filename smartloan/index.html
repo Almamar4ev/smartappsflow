@@ -4323,14 +4323,17 @@ function hideBankPayInfo(e){
 // ── إرسال ملاحظة: يفتح بريد المستخدم برسالة جاهزة ─────────────────────────────
 const FEEDBACK_EMAIL='smartappsflow@gmail.com';
 const PLAY_URL='https://play.google.com/store/apps/details?id=com.smartapps.smartloanadvisor';
+// One short link (Dec 2026): smartloan/get/ opens Google Play on Android and the
+// web app everywhere else. Its target can change on the site with no new build.
+const SHARE_URL='https://smartappsflow.net/smartloan/get';
 async function shareApp(){
   const isAr=lang==='ar', isEs=lang==='es';
   const title='emiGo: EMI & Loan';
-  const text=isAr
-    ?'جرب emiGo لحساب الأقساط والقروض.\n\nأندرويد — Google Play:\n'+PLAY_URL
+  const text=(isAr
+    ?'جرب emiGo لحساب الأقساط والقروض.'
     :isEs
-    ?'Prueba emiGo para calcular cuotas y préstamos.\n\nAndroid — Google Play:\n'+PLAY_URL
-    :'Try emiGo for EMI, loan and mortgage estimates.\n\nAndroid — Google Play:\n'+PLAY_URL;
+    ?'Prueba emiGo para calcular cuotas y préstamos.'
+    :'Try emiGo for EMI, loan and mortgage estimates.')+'\n'+SHARE_URL;
   try{
     const Cap=window.Capacitor;
     if(Cap&&Cap.isNativePlatform&&Cap.isNativePlatform()&&Cap.Plugins&&Cap.Plugins.Share){

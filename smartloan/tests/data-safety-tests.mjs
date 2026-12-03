@@ -781,7 +781,7 @@ const response = (ok, type) => ({ ok, type, clone() { return this; } });
   check('an offline image does not get the app as its content',
     (await w.request('https://emigo.test/a.png', 'no-cors')).isNetworkError === true);
 }
-check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4i'"));
+check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4j'"));
 check('the first visit does not reload the page', /var hadController = !!navigator\.serviceWorker\.controller/.test(html)
   && /if \(!hadController\) \{ hadController = true; return; \}/.test(html));
 
@@ -1631,15 +1631,15 @@ console.log('\nShared origin');
   const listeners = {};
   const sandbox = {
     self: { addEventListener: (n, f) => { listeners[n] = f; }, clients: { claim: async () => {} }, location: { origin: 'https://emigo.test' } },
-    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'smartloan-4.4h', 'smartloan-4.4i', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
+    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'smartloan-4.4h', 'smartloan-4.4i', 'smartloan-4.4j', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
     URL, console,
   };
   vm.runInNewContext(sw, sandbox);
   let done; listeners.activate({ waitUntil: (w) => { done = w; } });
   await done;
   check('old emiGo caches are cleared', removed.includes('smartloan-1.3e') && removed.includes('smartloan-v40'));
-  check('the current cache stays', !removed.includes('smartloan-4.4i') && removed.includes('smartloan-4.4h') && removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
-  check('no other app loses its cache', removed.length === 27 && removed.every((k) => k.startsWith('smartloan-')));
+  check('the current cache stays', !removed.includes('smartloan-4.4j') && removed.includes('smartloan-4.4i') && removed.includes('smartloan-4.4h') && removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
+  check('no other app loses its cache', removed.length === 28 && removed.every((k) => k.startsWith('smartloan-')));
 }
 
 // ── Honest backup and take messages ────────────────────────────────────────
@@ -2063,7 +2063,18 @@ check('the loan sheet answers the back button', html.includes("['loan-sheet',()=
 check('a money value never wraps its number', /\.m3 \.mv\{white-space:nowrap\}/.test(html) && html.includes('function moneyV(n){return `<span class=\"mv\">'));
 check('a long label can wrap instead of the number', /\.m3 \.tx\{flex:1;min-width:0/.test(html));
 check('a tile puts the label above the number', /\.m3 \.tile\{display:flex;flex-direction:column/.test(html));
-check('the share message has only the Google Play link', !html.includes('WEB_URL') && !html.includes('iPhone & browser') && !html.includes('آيفون والمتصفح') && !html.includes('iPhone y navegador') && html.includes("Google Play:\\n'+PLAY_URL;"));
+{
+  // Share app (Dec 2026): one short link, smartloan/get, that sends Android to
+  // Google Play and everything else to the web app. No package name, no "web".
+  const share = extractFunction('shareApp');
+  const getPage = readFileSync(join(here, '..', 'get', 'index.html'), 'utf8');
+  check('the share message carries the one smartloan/get link and no package name',
+    html.includes("const SHARE_URL='https://smartappsflow.net/smartloan/get';") && share.includes("+'\\n'+SHARE_URL") && !share.includes('PLAY_URL') && !html.includes('WEB_URL') && !share.includes('Google Play'));
+  check('smartloan/get sends Android to Play and others to /smartloan/, with plain links as a fallback',
+    getPage.startsWith('<!DOCTYPE html>') && getPage.includes('noindex') && getPage.includes("location.replace(android ? play : '/smartloan/')") && getPage.includes('id=com.smartapps.smartloanadvisor">Android: Google Play</a>') && getPage.includes('<a href="/smartloan/">') && getPage.includes('og:title'));
+  check('the service worker lets smartloan/get through instead of caching it',
+    sw.includes(String.raw`if (/\/smartloan\/get(\/|\/index\.html)?$/.test(new URL(req.url).pathname)) return;`));
+}
 check('the page starts in standards mode with the ownership notice after it', html.startsWith('<!DOCTYPE html>') && html.includes('Copyright (c) 2026 Smart Apps Flow') && html.includes('<meta name="copyright"'));
 check('English uses the short Payments label on home', html.includes("W('الأقساط','Cuotas','Payments')") && !html.includes("'Existing Payments'"));
 
