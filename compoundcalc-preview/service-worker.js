@@ -30,7 +30,7 @@ const CHANGELOG = {
 // only ever deletes its own old caches (CACHE_PREFIX), never another app's.
 // patch_web_update.py stamps both lines; a preview build gets its own prefix.
 const CACHE_PREFIX = 'compoundcalc-preview-';
-const CACHE = 'compoundcalc-preview-20261112055551';
+const CACHE = 'compoundcalc-preview-20261230120000';
 const CORE = [
   './',
   './index.html',
@@ -41,7 +41,6 @@ const CORE = [
   './flutter_bootstrap.js',
   './main.dart.js',
   './js/page-setup.js',
-  './js/analytics.js',
   './js/splash.js',
   './js/updates.js',
   './favicon.png',

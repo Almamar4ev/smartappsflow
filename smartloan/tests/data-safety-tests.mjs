@@ -781,7 +781,8 @@ const response = (ok, type) => ({ ok, type, clone() { return this; } });
   check('an offline image does not get the app as its content',
     (await w.request('https://emigo.test/a.png', 'no-cors')).isNetworkError === true);
 }
-check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4j'"));
+check('the cache name changed so clients refresh', sw.includes("const CACHE = 'smartloan-4.4k'"));
+check('the web app loads no visitor counter', !/cloudflareinsights|data-cf-beacon/i.test(html));
 check('the first visit does not reload the page', /var hadController = !!navigator\.serviceWorker\.controller/.test(html)
   && /if \(!hadController\) \{ hadController = true; return; \}/.test(html));
 
@@ -1631,15 +1632,15 @@ console.log('\nShared origin');
   const listeners = {};
   const sandbox = {
     self: { addEventListener: (n, f) => { listeners[n] = f; }, clients: { claim: async () => {} }, location: { origin: 'https://emigo.test' } },
-    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'smartloan-4.4h', 'smartloan-4.4i', 'smartloan-4.4j', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
+    caches: { keys: async () => ['smartloan-1.3e', 'smartloan-v40', 'smartloan-4.1', 'smartloan-4.1a', 'smartloan-4.1b', 'smartloan-4.2', 'smartloan-4.2a', 'smartloan-4.2b', 'smartloan-4.2c', 'smartloan-4.2d', 'smartloan-4.2e', 'smartloan-4.2f', 'smartloan-4.2g', 'smartloan-4.2h', 'smartloan-4.2i', 'smartloan-4.3a', 'smartloan-4.3b', 'smartloan-4.3c', 'smartloan-4.3d', 'smartloan-4.4a', 'smartloan-4.4b', 'smartloan-4.4c', 'smartloan-4.4d', 'smartloan-4.4e', 'smartloan-4.4f', 'smartloan-4.4g', 'smartloan-4.4h', 'smartloan-4.4i', 'smartloan-4.4j', 'smartloan-4.4k', 'compoundcalc-1', 'edgeory-v43', 'basis-2', 'car-maint-3'], delete: async (k) => { removed.push(k); return true; } },
     URL, console,
   };
   vm.runInNewContext(sw, sandbox);
   let done; listeners.activate({ waitUntil: (w) => { done = w; } });
   await done;
   check('old emiGo caches are cleared', removed.includes('smartloan-1.3e') && removed.includes('smartloan-v40'));
-  check('the current cache stays', !removed.includes('smartloan-4.4j') && removed.includes('smartloan-4.4i') && removed.includes('smartloan-4.4h') && removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
-  check('no other app loses its cache', removed.length === 28 && removed.every((k) => k.startsWith('smartloan-')));
+  check('the current cache stays', !removed.includes('smartloan-4.4k') && removed.includes('smartloan-4.4j') && removed.includes('smartloan-4.4i') && removed.includes('smartloan-4.4h') && removed.includes('smartloan-4.4g') && removed.includes('smartloan-4.4f') && removed.includes('smartloan-4.4e') && removed.includes('smartloan-4.4d') && removed.includes('smartloan-4.4c') && removed.includes('smartloan-4.4b') && removed.includes('smartloan-4.4a') && removed.includes('smartloan-4.3d'));
+  check('no other app loses its cache', removed.length === 29 && removed.every((k) => k.startsWith('smartloan-')));
 }
 
 // ── Honest backup and take messages ────────────────────────────────────────
