@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SystemBarsPlugin.class); // must run before super.onCreate
+        registerPlugin(InstallInfoPlugin.class);
         super.onCreate(savedInstanceState);
         SystemBarsPlugin.install(this, getBridge().getWebView());
     }

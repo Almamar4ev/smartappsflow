@@ -44,7 +44,8 @@ function applyTheme(mode) {
   syncSystemBars(mode);
 }
 // Android app: paint the status/navigation bar areas with the top/bottom bar colour
-// (--bg2) and pick dark or light icons. Native side: native-android/SystemBarsPlugin.java.
+// (--bg2) and pick dark or light icons. Native side: native-android/SystemBarsPlugin.java
+// (registered as EdgeoryBars: Capacitor 8 has its own core plugin called SystemBars).
 var BAR_COLORS = { dark: '#0c0f1a', light: '#ffffff', green: '#f4fbf4' };
 function syncSystemBars(mode) {
   if (!mode) mode = document.body.classList.contains('light') ? 'light' : (document.body.classList.contains('green') ? 'green' : 'dark');
@@ -52,7 +53,7 @@ function syncSystemBars(mode) {
   try {
     var P = window.Capacitor && window.Capacitor.Plugins;
     if (!P) return;
-    if (P.SystemBars) P.SystemBars.setStyle({ color: BAR_COLORS[mode] || BAR_COLORS.dark, light: light }).catch(function(){});
+    if (P.EdgeoryBars) P.EdgeoryBars.setStyle({ color: BAR_COLORS[mode] || BAR_COLORS.dark, light: light }).catch(function(){});
     else if (P.StatusBar) P.StatusBar.setStyle({ style: light ? 'LIGHT' : 'DARK' });
   } catch (e) {}
 }

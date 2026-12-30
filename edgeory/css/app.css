@@ -19,7 +19,7 @@ html[data-font="xlarge"]{--fz:1.25;--fzh:1.12}
   --bg:#07090f; --bg2:#0c0f1a; --surface:#111520; --surface2:#181d2e; --surface3:#1e2438;
   --border:#252b3d; --border2:#2e3650;
   --text:#e8ecf5; --text2:#b8c0d8; --text3:#7a84a0;
-  --green:#00d68f; --green2:#00b87a; --green-bg:rgba(0,214,143,.1);
+  --green:#00d68f; --green2:#00b87a; --green-bg:rgba(0,214,143,.1); --on-green:#04140d;
   --red:#ff4d6d; --red2:#e63355; --red-bg:rgba(255,77,109,.1);
   --blue:#4d9fff; --blue-bg:rgba(77,159,255,.1);
   --gold:#ffc247; --gold-bg:rgba(255,194,71,.1); --purple:#a78bfa;
@@ -31,7 +31,7 @@ body.light {
   --bg:#f0f4fa; --bg2:#ffffff; --surface:#ffffff; --surface2:#f5f8fc; --surface3:#eaeff7;
   --border:#dde3ef; --border2:#c5cfe0;
   --text:#0d1526; --text2:#3a4a68; --text3:#6b7d9e;
-  --green:#007a52; --green2:#005c3c; --green-bg:rgba(0,122,82,.1);
+  --green:#007a52; --green2:#005c3c; --green-bg:rgba(0,122,82,.1); --on-green:#fff;
   --red:#c8183b; --red2:#a00f2c; --red-bg:rgba(200,24,59,.1);
   --blue:#1560c8; --blue-bg:rgba(21,96,200,.1);
   --gold:#a06800; --gold-bg:rgba(160,104,0,.1); --purple:#5b3bbf;
@@ -41,7 +41,7 @@ body.green {
   --bg:#eaf4eb; --bg2:#f4fbf4; --surface:#f9fdf9; --surface2:#dff0e1; --surface3:#cce8ce;
   --border:#b2d8b5; --border2:#8ec992;
   --text:#1a3320; --text2:#2e5c35; --text3:#5a8c60;
-  --green:#2e7d32; --green2:#1b5e20; --green-bg:rgba(46,125,50,.12);
+  --green:#2e7d32; --green2:#1b5e20; --green-bg:rgba(46,125,50,.12); --on-green:#fff;
   --red:#c0392b; --red2:#96281b; --red-bg:rgba(192,57,43,.1);
   --blue:#2e7d32; --blue-bg:rgba(46,125,50,.12);
   --gold:#b07d00; --gold-bg:rgba(176,125,0,.12); --purple:#6a3d9a;
@@ -114,7 +114,7 @@ img{-webkit-touch-callout:none;}
 .btn:active{opacity:0.75;transform:scale(0.97);}
 .bottom-nav-item:active{opacity:0.6;}
 .btn-secondary:hover{border-color:var(--blue);color:var(--blue);}
-.btn-green{background:var(--green);color:#000;font-weight:700;}
+.btn-green{background:var(--green);color:var(--on-green);font-weight:700;}
 .btn-green:hover{background:var(--green2);}
 .btn-sm{padding:6px 12px;font-size:calc(13px*var(--fz));}
 .btn-danger{background:var(--red-bg);color:var(--red);border:1px solid var(--red);}
@@ -207,6 +207,8 @@ table.trade-table{width:100%;border-collapse:collapse;font-size:calc(12.5px*var(
    FORM
 ═══════════════════════════════════════════════════ */
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+/* A field may not grow past its column: the row of symbol suggestions scrolls inside it instead of widening the whole sheet. */
+.form-grid>.field{min-width:0;}
 .form-full{grid-column:1/-1;}
 .field{display:flex;flex-direction:column;gap:6px;}
 .field label{font-family:var(--sans);font-size:calc(13px*var(--fz));letter-spacing:.2px;color:var(--text2);font-weight:600;text-transform:capitalize;}
@@ -656,7 +658,7 @@ select:active{opacity:0.85;}
 .dt-notes{background:var(--surface2);border-radius:12px;padding:12px 14px;font-size:calc(14px*var(--fz));color:var(--text2);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .modal-footer.acts{display:flex;gap:8px;justify-content:stretch;background:var(--surface);position:sticky;bottom:0;z-index:1}
 .act{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font:600 calc(14px*var(--fz)) var(--sans);display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;cursor:pointer;white-space:nowrap}
-.act.g{background:var(--green);border-color:var(--green);color:#04140d;font-weight:700}
+.act.g{background:var(--green);border-color:var(--green);color:var(--on-green);font-weight:700}
 .act.del{flex:0 0 48px;color:var(--red)}
 @media(max-width:374px){.act{font-size:calc(13px*var(--fz));gap:4px;padding:0 4px}}
 .hint{display:flex;align-items:flex-start;gap:8px;font-size:calc(14px*var(--fz));color:var(--text2);line-height:1.5}
@@ -703,6 +705,8 @@ select:active{opacity:0.85;}
 .miss{font-size:calc(12px*var(--fz));color:var(--gold);line-height:1.45}
 .lot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--border)}
 .lot:last-child{border-bottom:none}
+.lot.rm{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.35fr) 34px}
+.lot-rm{width:34px;height:40px;border:0;background:none;color:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .lot .inp{height:40px;font-size:calc(14px*var(--fz));padding:0 8px}
 .lot.bad{background:rgba(255,77,109,.08);box-shadow:inset 0 0 0 1px var(--red)}
 .lot.bad .inp{border-color:var(--red)}

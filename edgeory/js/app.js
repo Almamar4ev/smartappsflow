@@ -1040,18 +1040,28 @@ function openCalendarDay(dateStr) {
 // ACCOUNTS VIEW
 // ==========================================================================
 
-// Cash line on an account card: what is free, on margin, or missing.
+// Cash line on an account card: what is free, or the margin used. Missing money gets its
+// own block (accountMissingCash).
 function accountCashLine(acc) {
   var st = 'font-size:calc(12px*var(--fz));margin-top:4px';
   if (!accountTracksCash(acc)) return '<div style="' + st + ';color:var(--text3)">Add a starting capital to track cash</div>';
   var cash = calcAccountCash(acc, state.trades);
   var tag = acc.type === 'margin' ? ' <span class="badge" style="font-size:calc(10px*var(--fz));margin-left:4px">Margin</span>' : '';
   if (cash >= -0.005) return '<div class="n" style="' + st + ';color:var(--text2)">Cash ' + fmtMoney(cash) + tag + '</div>';
-  if (acc.type === 'margin') return '<div class="n" style="' + st + ';color:var(--gold)">' + fmtMoney(-cash) + ' on margin' + tag + '</div>';
-  return '<div class="n" style="' + st + ';color:var(--red)">Cash ' + fmtMoney(cash) + ' · ' +
-    '<button type="button" onclick="event.stopPropagation();openAccountMoney(\'' + eid(acc.id) + '\',' + (Math.round(-cash * 100) / 100) + ')" style="background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:700;cursor:pointer">Add deposit</button></div>' +
-    // Say what the negative number means, in plain words.
-    '<div class="n" style="font-size:calc(11px*var(--fz));margin-top:2px;color:var(--text3);line-height:1.4">Open trades cost ' + fmtMoney(-cash) + ' more than this account’s recorded cash.</div>';
+  if (acc.type === 'margin') return '<div class="n" style="' + st + ';color:var(--gold)">Margin used ' + fmtMoney(-cash) + '</div>';
+  return '';
+}
+// A cash account whose trades cost more than its recorded money.
+function accountMissingCash(acc) {
+  if (acc.type === 'margin' || !accountTracksCash(acc)) return '';
+  var cash = calcAccountCash(acc, state.trades);
+  if (cash >= -0.005) return '';
+  var amt = fmtMoney(-cash), fs = 'font-size:calc(12px*var(--fz))';
+  return '<div>' +
+    '<div class="n" style="font-size:calc(13px*var(--fz));color:var(--red);font-weight:700">Missing ' + amt + '</div>' +
+    '<div class="n" style="' + fs + ';color:var(--text2);line-height:1.45;margin-top:2px">Your trades cost ' + amt + ' more than the money in this account. Add your missing deposits, or set the account type to Margin.</div>' +
+    '<button type="button" onclick="event.stopPropagation();openAccountMoney(\'' + eid(acc.id) + '\',' + (Math.round(-cash * 100) / 100) + ')" style="' + fs + ';background:none;border:0;padding:8px 0 4px;color:var(--blue);font-family:inherit;font-weight:700;cursor:pointer">Add ' + amt + ' deposit</button>' +
+  '</div>';
 }
 function renderAccountsList() {
   var html = '';
@@ -1088,7 +1098,8 @@ function renderAccountsList() {
           '<div style="font-size:calc(12px*var(--fz));color:var(--text3)">Net P&amp;L</div>' +
         '</div>' +
       '</div>' +
-      '<div style="display:flex;gap:8px;align-items:center">' +
+      accountMissingCash(acc) +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
         '<button class="btn btn-secondary" style="height:32px" onclick="event.stopPropagation();editAccount(\'' + eid(acc.id) + '\')">Edit</button>' +
         '<button class="btn btn-secondary" style="height:32px" onclick="event.stopPropagation();openAccountMoney(\'' + eid(acc.id) + '\')">Deposit / Withdraw</button>' +
         (state.accounts.length > 1
@@ -1355,7 +1366,7 @@ function openAccountMoney(id, amount) {
 }
 
 // Cash: Edgeory warns when a buy costs more than the account's cash.
-// Margin: buys may go past it; the part above the cash is shown as on margin.
+// Margin: buys may go past it; the part above the cash is shown as margin used.
 var _accType = 'cash';
 function setAccType(t) {
   _accType = t === 'margin' ? 'margin' : 'cash';
@@ -1365,7 +1376,7 @@ function setAccType(t) {
   });
   var hint = document.getElementById('accTypeHint');
   if (hint) hint.textContent = _accType === 'margin'
-    ? 'Buys can go above your cash. The extra shows as margin.'
+    ? 'Buys can go above your cash. The extra shows as margin used.'
     : 'You’ll get a heads-up when a buy costs more than the cash in this account.';
 }
 
@@ -1741,14 +1752,15 @@ function onTickerInput(input) {
   var dym = document.getElementById('didYouMean');
   if (!_tickerMatches.length) {
     hideTickerSuggest();
-    var known = _tickerNames.filter(function(s){ return s !== q; });
+    // One letter off, from three letters up: any two-letter symbol is two edits from any other.
+    var known = q.length >= 3 && _tickerNames.indexOf(q) < 0 ? _tickerNames : [];
     var best = null, bestD = 99;
     known.forEach(function(s) {
       var d = tickerDistance(q, s);
       if (d < bestD) { bestD = d; best = s; }
     });
     if (dym) {
-      if (best && bestD > 0 && bestD <= 2) {
+      if (best && bestD === 1) {
         dym.style.display = 'block';
         dym.innerHTML = 'Did you mean <a onclick="pickDidYouMean(\'' + esc(best) + '\')">' + esc(best) + '</a>?';
       } else {
@@ -1849,22 +1861,28 @@ function cashNoteHtml(acc, cost, excludeId) {
   var cash = calcAccountCash(acc, state.trades, excludeId);
   var left = cash - cost, have = Math.max(cash, 0);
   if (left >= -0.005) return esc(acc.name) + ' cash ' + fmtMoney(cash) + ' · ' + fmtMoney(left) + ' left after this buy';
-  if (acc.type === 'margin') return esc(acc.name) + ' cash ' + fmtMoney(have) + ' · <b>' + fmtMoney(-left) + ' on margin</b>';
-  return '<span style="color:var(--red)">' + fmtMoney(-left) + ' more than the ' + fmtMoney(have) + ' cash in ' + esc(acc.name) + '</span>';
+  if (acc.type === 'margin') return esc(acc.name) + ' cash ' + fmtMoney(have) + ' · <b>Margin used ' + fmtMoney(-left) + '</b>';
+  return '<b style="color:var(--red)">Not enough cash in ' + esc(acc.name) + '</b><br>' + cashShortText(have, cost);
+}
+// What the account has and what this buy still needs. Cash already below zero counts as 0:
+// that is an older gap, not part of this buy.
+function cashShortText(have, cost) {
+  return 'You have ' + fmtMoney(have) + '. You need ' + fmtMoney(cost - have) + ' more for this buy.';
 }
 // Before saving a buy on a cash account that cannot pay for it: offer to record the
 // missing amount as a deposit linked to this buy. onGo(depositAmount) saves; 0 = none.
+// Only what this buy needs is offered: cash already below zero is an older gap, not part of it.
 // Margin accounts and accounts without a cash figure save straight away.
 var _cashNoDeposit = null;
 function confirmCashOrGo(acc, cost, excludeId, onGo) {
   if (!acc || acc.type === 'margin' || !accountTracksCash(acc)) { onGo(0); return; }
   var cash = calcAccountCash(acc, state.trades, excludeId);
-  var short = Math.round((cost - cash) * 100) / 100;
+  var have = Math.max(cash, 0), short = Math.round((cost - have) * 100) / 100;
   if (!(short > 0.005)) { onGo(0); return; }
   _cashNoDeposit = function(){ closeModal('confirmSheet'); var fn = onGo; _cashNoDeposit = null; fn(0); };
   confirmSheet({
     title: 'Not enough cash in ' + acc.name,
-    body: 'This buy costs ' + fmtMoney(cost) + ' and ' + acc.name + ' has ' + fmtMoney(Math.max(cash, 0)) + '. Add the missing ' + fmtMoney(short) + ' as a deposit?',
+    body: cashShortText(have, cost) + ' Add it as a deposit?',
     ok: 'Add ' + fmtMoney(short) + ' deposit',
     extra: '<button type="button" class="btn btn-secondary" style="width:100%;justify-content:center" onclick="_cashNoDeposit && _cashNoDeposit()">Save without deposit</button>' +
       '<p style="font-size:calc(12px*var(--fz));color:var(--text3);margin-top:10px">Trading on margin? Set the account type to Margin in Accounts.</p>'
@@ -4673,9 +4691,28 @@ function renderImportGuide() {
     '</div>' +
     ['xtb','baraka','ibkr','t212'].map(function(id){ return importGuidePanel(id, boxes[id]); }).join('') +
     '<div style="font-size:calc(12px*var(--fz));color:var(--text3);line-height:1.5;text-align:center">One stock per screenshot · Broker app in English · Don’t crop the numbers</div>' +
-    '<div class="import-foot"><button class="log" style="width:100%;height:44px;justify-content:center;border:none;border-radius:8px;background:var(--green);color:#04140d;font:800 calc(15px*var(--fz)) var(--sans)" onclick="startScreenshotImport()">' +
+    '<div class="import-foot"><button class="log" style="width:100%;height:44px;justify-content:center;border:none;border-radius:8px;background:var(--green);color:var(--on-green);font:800 calc(15px*var(--fz)) var(--sans)" onclick="startScreenshotImport()">' +
       (native ? 'Choose screenshot' : 'Available in the Android app') +
     '</button></div>';
+}
+
+// Average, shares and result on the review page; redrawn while the rows are corrected.
+function importStatsHtml(d) {
+  var buys = d.buys || [], sum = importLotsSummary(buys), scr = d.screen;
+  var third;
+  if (scr === 'ibkr') third = statCard('Fees', fmtMoney(d.feesRead || 0), '', 'var(--red)');
+  else if (d.sellOnly) third = statCard('Net P&L', fmtPnl(d.realized || 0), '', pnlColor(d.realized || 0));
+  else if (d.current_price) {
+    var unreal = scr === 't212-position' && d.returnRead != null ? d.returnRead : (d.current_price - sum.avg) * sum.qty;
+    third = statCard('At ' + fmtPrice(d.current_price), fmtPnl(unreal), '', pnlColor(unreal));
+  } else third = statCard('Fees', fmtMoney(parseFloat(d.fees) || 0), '', 'var(--red)');
+  var avgTxt = fmtPrice(sum.avg);
+  if (scr === 't212-position' && buys[0] && parseFloat(buys[0].price) > 0) {
+    var avgDp = Math.min(4, Math.max(2, (String(buys[0].price).split('.')[1] || '').length));
+    avgTxt = currSym() + Number(buys[0].price).toLocaleString('en-US', { minimumFractionDigits: avgDp, maximumFractionDigits: avgDp });
+  }
+  return statCard('Avg entry', avgTxt, '', 'var(--blue)') +
+    statCard('Shares', fmtQty(sum.qty), '', 'var(--purple)') + third;
 }
 
 function renderImportReview() {
@@ -4685,7 +4722,7 @@ function renderImportReview() {
     return '<div class="import-foot import-actions">' +
       '<button class="btn btn-secondary" style="height:44px" onclick="cancelScreenshotImport()">Cancel</button>' +
       (saveOk === null ? '<span></span>' :
-        '<button class="log" id="imp_save_btn" ' + (saveOk ? '' : 'disabled ') + 'style="height:44px;justify-content:center;border:none;border-radius:8px;background:var(--green);color:#04140d;font:800 calc(14px*var(--fz)) var(--sans)" onclick="confirmScreenshotImport()">Confirm &amp; save</button>') +
+        '<button class="log" id="imp_save_btn" ' + (saveOk ? '' : 'disabled ') + 'style="height:44px;justify-content:center;border:none;border-radius:8px;background:var(--green);color:var(--on-green);font:800 calc(14px*var(--fz)) var(--sans)" onclick="confirmScreenshotImport()">Confirm &amp; save</button>') +
     '</div>';
   };
   if (d.pickTargets) {
@@ -4722,18 +4759,6 @@ function renderImportReview() {
     : scr === 'ibkr' ? plural(buys.length + (d.sells || []).length, 'fill', 'fills')
     : d.sellOnly ? '1 sell'
     : plural(buys.length, 'buy', 'buys');
-  var third;
-  if (scr === 'ibkr') third = statCard('Fees', fmtMoney(d.feesRead || 0), '', 'var(--red)');
-  else if (d.sellOnly) third = statCard('Net P&L', fmtPnl(d.realized || 0), '', pnlColor(d.realized || 0));
-  else if (d.current_price) {
-    var unreal = scr === 't212-position' && d.returnRead != null ? d.returnRead : (d.current_price - sum.avg) * sum.qty;
-    third = statCard('At ' + fmtPrice(d.current_price), fmtPnl(unreal), '', pnlColor(unreal));
-  } else third = statCard('Fees', fmtMoney(parseFloat(d.fees) || 0), '', 'var(--red)');
-  var avgTxt = fmtPrice(sum.avg);
-  if (scr === 't212-position' && buys[0] && parseFloat(buys[0].price) > 0) {
-    var avgDp = Math.min(4, Math.max(2, (String(buys[0].price).split('.')[1] || '').length));
-    avgTxt = currSym() + Number(buys[0].price).toLocaleString('en-US', { minimumFractionDigits: avgDp, maximumFractionDigits: avgDp });
-  }
   var goldSym = scr === 'xtb' || !d.ticker;
   var lotHead = function(dateLabel) {
     return '<div class="lot" style="padding-block:6px;background:var(--surface2)"><span class="fl" style="margin:0">SHARES</span><span class="fl" style="margin:0">' + (oneLot ? 'AVG PRICE' : 'PRICE') + '</span><span class="fl" style="margin:0">' + dateLabel + '</span></div>';
@@ -4747,11 +4772,7 @@ function renderImportReview() {
   var html = '<div class="review-warn">' + cicon('bulb',16,'var(--gold)') +
       '<span><b style="color:var(--text)">Check every field before saving.</b> Edgeory filled them from your screenshot. Fix anything that’s wrong, then tap Confirm &amp; save.</span></div>' +
     found(foundWhat) +
-    '<div class="stats-row imp-stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' +
-      statCard('Avg entry', avgTxt, '', 'var(--blue)') +
-      statCard('Shares', fmtQty(sum.qty), '', 'var(--purple)') +
-      third +
-    '</div>' +
+    '<div class="stats-row imp-stats" id="imp_stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' + importStatsHtml(d) + '</div>' +
     '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">' +
       '<div><label for="imp_ticker" class="fl" style="display:block">SYMBOL</label><input id="imp_ticker" class="inp' + (goldSym ? ' gold' : '') + '" value="' + esc(d.ticker || '') + '" autocapitalize="characters">' +
         (d.nameHint ? '<div class="sub">from “' + esc(d.nameHint) + '”</div>' : '') + '</div>' +
@@ -4771,12 +4792,12 @@ function renderImportReview() {
       (d.sells || []).map(function(b){ return fillRow('SELL', b); }).join('') + '</div>';
   } else {
     html += '<div class="panel">' + lotHead(oneLot ? 'FIRST BUY' : 'BUY DATE') +
-      buys.map(function(b, i){ return importLotRow('imp_', i, b); }).join('') +
+      buys.map(function(b, i){ return importLotRow('imp_', i, b, buys.length > 1); }).join('') +
     '</div>';
   }
   if (d.sells && d.sells.length && !d.sellOnly && !ibkrRead) {
     html += '<div class="panel">' + lotHead('SELL DATE') +
-      d.sells.map(function(b, i){ return importLotRow('imps_', i, b); }).join('') + '</div>';
+      d.sells.map(function(b, i){ return importLotRow('imps_', i, b, true); }).join('') + '</div>';
   }
   if (d.sellOnly) {
     html += '<div class="panel" style="padding:10px 12px"><div class="ev"><span class="badge" style="background:rgba(0,214,143,.12);color:var(--green)">SELL</span><div><div class="n" style="font-size:calc(13px*var(--fz));font-weight:500">' + fmtQty(sum.qty) + ' @ ' + fmtPrice(d.exit) + '</div><div class="sub n">' + (d.exit_date ? fmtDateLong(d.exit_date) : '') + '</div></div><span class="n" style="color:' + pnlColor(d.realized || 0) + '">' + fmtPnl(d.realized || 0) + '</span></div></div>';
@@ -4793,7 +4814,7 @@ function renderImportReview() {
   return html;
 }
 
-function importLotRow(prefix, i, b) {
+function importLotRow(prefix, i, b, canRemove) {
   var bad = b.check === false && !b.edited;
   var val = function(v){ return esc(v == null ? '' : String(v)); };
   var priceVal = function(v) {
@@ -4801,10 +4822,11 @@ function importLotRow(prefix, i, b) {
     var dp = (String(v).split('.')[1] || '').length;
     return dp < 2 ? Number(v).toFixed(2) : dp > 4 ? String(+Number(v).toFixed(4)) : String(v);
   };
-  return '<div class="lot' + (bad ? ' bad' : '') + '" id="' + prefix + 'lot_' + i + '">' +
+  return '<div class="lot' + (bad ? ' bad' : '') + (canRemove ? ' rm' : '') + '" id="' + prefix + 'lot_' + i + '">' +
     '<input class="inp" id="' + prefix + 'qty_' + i + '" inputmode="decimal" aria-label="Shares" value="' + val(b.qty) + '" oninput="editImportLot(\'' + prefix + '\',' + i + ')">' +
     '<input class="inp" id="' + prefix + 'price_' + i + '" inputmode="decimal" aria-label="Price" value="' + priceVal(b.price) + '" oninput="editImportLot(\'' + prefix + '\',' + i + ')">' +
     '<input class="inp' + (b.date ? '' : ' gold') + '" id="' + prefix + 'date_' + i + '" type="date" aria-label="Date" value="' + val(b.date) + '" max="' + today() + '">' +
+    (canRemove ? '<button type="button" class="lot-rm" aria-label="Remove this row" onclick="removeImportLot(\'' + prefix + '\',' + i + ')">' + icon('trash', 18) + '</button>' : '') +
   '</div>';
 }
 
@@ -4836,7 +4858,8 @@ function importCheckState(d) {
   var rows = (d.buys || []).concat(d.sellOnly ? [] : (d.sells || []));
   var valid = rows.length > 0 && rows.every(function(b){ return parseFloat(b.qty) > 0 && parseFloat(b.price) > 0; });
   var pending = rows.some(function(b){ return b.check === false && !b.edited; });
-  if (!valid || pending) return { ok: false, html: 'These numbers don’t add up. Please check them.' };
+  if (!valid) return { ok: false, html: 'Enter the shares and price in every row' + (rows.length > 1 ? ', or remove the row.' : '.') };
+  if (pending) return { ok: false, html: 'The red row doesn’t match your screenshot. Fix it' + (rows.length > 1 ? ' or remove it.' : '.') };
   var allPassed = (d.buys || []).concat(d.sells || []).every(function(b){ return b.check !== false; });
   return { ok: true, html: allPassed ? icon('check',14) + importOkText(d) : '' };
 }
@@ -4871,6 +4894,17 @@ function editImportLot(prefix, i) {
   var row = document.getElementById(prefix + 'lot_' + i);
   if (row) row.classList.remove('bad');
   recheckImportLots();
+}
+
+// A row that is not a real buy or sell (read by mistake) can be taken out before saving.
+function removeImportLot(prefix, i) {
+  var d = _importDraft;
+  if (!d) return;
+  syncImportInputs();
+  var list = prefix === 'imps_' ? d.sells : d.buys;
+  if (!list || !list[i] || (list === d.buys && list.length < 2)) return;
+  list.splice(i, 1);
+  renderMain();
 }
 
 function startScreenshotImport(merge) {
@@ -4925,7 +4959,7 @@ function ocrTextFromResult(res) {
 
 function runMlkitOcr(base64) {
   var Cap = window.Capacitor;
-  var plugin = Cap && Cap.Plugins && (Cap.Plugins.CapacitorMlkitTextRecognition || Cap.Plugins.MlKitTextRecognition);
+  var plugin = Cap && Cap.Plugins && Cap.Plugins.CapacitorPluginMlKitTextRecognition;
   if (!plugin || typeof plugin.detectText !== 'function') {
     showToast('Available in the Android app', 'info');
     return;
@@ -4933,7 +4967,8 @@ function runMlkitOcr(base64) {
   plugin.detectText({ base64Image: base64, rotation: 0 }).then(function(res) {
     applyOcrText(ocrTextFromResult(res));
   }).catch(function() {
-    showToast('Could not read that screenshot', 'error');
+    // Google Play services downloads the text reader on first use, and fails until it is there.
+    showToast('Could not read that screenshot. First time? Wait a minute and try again.', 'error');
   });
 }
 
@@ -4965,7 +5000,9 @@ function applyOcrText(text) {
       showToast(parsed.error || 'This screen isn’t supported yet', 'error');
       return;
     }
-    _importDraft.buys = siMergeBuys(_importDraft.buys, parsed.buys);
+    // A total covers the same buys: real buys replace it, and it is never added to them.
+    if (_importDraft.totalOnly && !parsed.totalOnly) { _importDraft.buys = parsed.buys; _importDraft.totalOnly = false; }
+    else if (!parsed.totalOnly) _importDraft.buys = siMergeBuys(_importDraft.buys, parsed.buys);
     if (!_importDraft.current_price && parsed.current) _importDraft.current_price = parsed.current;
     renderMain();
     return;
@@ -4998,6 +5035,8 @@ function cancelScreenshotImport() {
 function recheckImportLots() {
   if (!_importDraft) return;
   syncImportInputs();
+  var stats = document.getElementById('imp_stats');
+  if (stats) stats.innerHTML = importStatsHtml(_importDraft);
   var chk = importCheckState(_importDraft);
   var el = document.getElementById('imp_check');
   if (el) {
@@ -5282,6 +5321,22 @@ function initWebBack() {
   });
 }
 
+// Android only: remember the day the app was first installed on this phone. Nothing in the app
+// uses it yet and it is never sent anywhere. It stays out of the backup file on purpose: that
+// file is plain text that can be edited or passed on, so it must not prove who came early.
+// The earliest date wins, so a reinstall over data Android restored keeps the original one.
+function recordFirstInstall() {
+  var P = window.Capacitor && window.Capacitor.Plugins;
+  if (!isNativeApp() || !P || !P.InstallInfo) return Promise.resolve();
+  return P.InstallInfo.get().then(function(info) {
+    var fresh = Number(info && info.firstInstallTime);
+    if (!isFinite(fresh) || fresh <= 0) return;
+    var saved = Number(localStorage.getItem('tl_first_install'));
+    if (saved > 0 && saved <= fresh) return;
+    localStorage.setItem('tl_first_install', String(fresh));
+  }).catch(function(){});
+}
+
 function initApp() {
   // Must run before anything saves state, so a first-time visitor is not mistaken for a returning one.
   var returningUser = false;
@@ -5346,6 +5401,7 @@ function initApp() {
   } else if (!isNativeApp) {
     try { initWebBack(); } catch(e) {}
   }
+  try { recordFirstInstall(); } catch(e) {}
   try { maybeShowWhatsNew(returningUser); } catch(e) {}
   setTimeout(function(){ try { if (typeof maybeOfferTour === 'function') maybeOfferTour(); } catch(e) {} }, 1200);
   setTimeout(function(){ try { maybeShowIosStorageTip(); } catch(e) {} }, 2600);

@@ -17,19 +17,22 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Edge-to-edge handling for Capacitor 6.
+ * Edge-to-edge handling. Capacitor 8 ships a core plugin named SystemBars that would
+ * pad the page a second time and pick icon colours from the phone's theme instead of the
+ * app's. It is switched off in capacitor.config.json, which works by name, so this one
+ * must keep a different name.
  *
  * Android 15+ (targetSdk 35+) always draws apps behind the status bar, the
- * navigation bar and the keyboard. Capacitor 6 leaves that to the WebView, which
+ * navigation bar and the keyboard. The WebView alone
  * gets it wrong around the keyboard (sheets slid under the status bar) and the
  * splash screen reset the status bar icons to white on a white app.
  *
  * Here the WebView is kept inside the system bars (and above the keyboard) with
  * margins, the bar areas are painted with the app's top/bottom bar colour, and
- * the icon colour follows the theme. JS calls SystemBars.setStyle on every theme
+ * the icon colour follows the theme. JS calls EdgeoryBars.setStyle on every theme
  * change; env(safe-area-inset-*) is then 0 in the app, so the CSS adds nothing.
  */
-@CapacitorPlugin(name = "SystemBars")
+@CapacitorPlugin(name = "EdgeoryBars")
 public class SystemBarsPlugin extends Plugin {
     private static int color = 0xFF0C0F1A; // dark theme --bg2, matches the splash
     private static boolean lightBg = false;

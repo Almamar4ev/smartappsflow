@@ -60,6 +60,33 @@ assert('earlier of two sells => PARTIAL CLOSE',
 assert('final of two sells on closed trade => CLOSE',
   closeEventLabel({ status: 'closed', partial_closes: [{}, {}] }, 1) === 'CLOSE');
 
+// Buttons on green, and the symbol suggestions in the trade form (owner's phone test, 30 Dec 2026).
+const css = readFileSync(join(__dirname, '..', 'css', 'app.css'), 'utf8');
+const appSrc = readFileSync(join(__dirname, '..', 'js', 'app.js'), 'utf8');
+const lum = (hex) => {
+  const h = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, '$&$&') : hex;
+  const [r, g, b] = [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+[':root', 'body.light', 'body.green'].forEach((theme) => {
+  const block = css.slice(css.indexOf(theme + ' {'));
+  const a = lum(/--green:(#[0-9a-f]+)/i.exec(block)[1]), b = lum(/--on-green:(#[0-9a-f]+)/i.exec(block)[1]);
+  assert('text on green buttons is readable in ' + theme, (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5);
+});
+assert('a form field cannot be widened by its suggestions', /\.form-grid>\.field\{min-width:0;?\}/.test(css));
+
+const els = { tickerSuggest: { style: {} }, didYouMean: { style: {}, innerHTML: '' } };
+const tick = { document: { getElementById: (id) => els[id] || null }, esc: String };
+vm.createContext(tick);
+vm.runInContext("var _tickerMatches = [], _tickerNames = ['ZS', 'MSTR', 'ARM', 'HIMS'];\n" +
+  ['onTickerInput', 'hideTickerSuggest', 'tickerDistance'].map((n) => extractFunction(appSrc, n)).join('\n'), tick);
+const hint = (v) => { els.didYouMean.innerHTML = ''; tick.onTickerInput({ value: v }); return els.didYouMean.innerHTML.replace(/<[^>]*>/g, ''); };
+assert('MU is not taken for ZS', hint('MU') === '');
+assert('one wrong letter still gets a suggestion', hint('HINS') === 'Did you mean HIMS?');
+assert('two wrong letters get none', hint('HXXS') === '');
+assert('a symbol already in the journal gets none', hint('ARM') === '');
+
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);
 if (failed) process.exit(1);

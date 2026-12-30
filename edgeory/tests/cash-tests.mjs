@@ -40,7 +40,8 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(finance + '\nvar _cashNoDeposit = null;\n' +
-  ['cashNoteHtml', 'confirmCashOrGo', 'addLinkedDeposit', 'removeLinkedDeposits', 'restoreLinkedDeposits', 'linkedDepositTotal']
+  ['cashNoteHtml', 'cashShortText', 'confirmCashOrGo', 'addLinkedDeposit', 'removeLinkedDeposits', 'restoreLinkedDeposits', 'linkedDepositTotal',
+    'accountCashLine', 'accountMissingCash']
     .map((n) => extractFunction(appJs, n)).join('\n'), ctx);
 const run = (code) => vm.runInContext(code, ctx);
 
@@ -81,18 +82,52 @@ ctx.__undo = gone2;
 run('restoreLinkedDeposits(__undo)');
 assert('undo puts the deposit back', acc.transactions.length === 1 && acc.startingCapital === 2500);
 
+// An account already 7,000 below zero: the new buy asks for its own 1,000, not for 8,000.
+const over = { id: 'o1', name: 'XTB 2', type: 'cash', startingCapital: 1000, transactions: [] };
+ctx.state.accounts = [over];
+ctx.state.trades = [{ ...open, id: 'o_t', accountId: 'o1', entry: 800 }];
+sheets.length = 0;
+const overNote = run('cashNoteHtml(state.accounts[0], 1000, null)');
+assert('the note counts cash below zero as 0 and asks only for this buy', /Not enough cash in XTB 2/.test(overNote) &&
+  /You have \S*\b0(\.00)?\. You need \S*1,?000\.00 more for this buy\./.test(overNote) && !/[78],?000/.test(overNote));
+run('confirmCashOrGo(state.accounts[0], 1000, null, function(d){ this.__saved = d; })');
+assert('the prompt offers a deposit for this buy only', sheets.length === 1 && !/[78],?000/.test(sheets[0].opts.body + sheets[0].opts.ok) &&
+  /1,?000\.00 deposit/.test(sheets[0].opts.ok));
+sheets[0].cb();
+assert('that deposit is exactly the cost of the buy', ctx.__saved === 1000);
+ctx.state.trades = [{ ...open, id: 'o_t', accountId: 'o1', entry: 70 }]; // 300 cash left
+assert('with some cash the note asks only for the difference',
+  /You have \S*300\.00\. You need \S*700\.00 more/.test(run('cashNoteHtml(state.accounts[0], 1000, null)')));
+ctx.state.accounts = [acc]; ctx.state.trades = [open];
+
 const margin = { id: 'm1', name: 'IBKR', type: 'margin', startingCapital: 1000, transactions: [] };
 ctx.state.accounts.push(margin);
 sheets.length = 0;
 run('confirmCashOrGo(state.accounts[1], 5000, null, function(d){ this.__saved = d; })');
 assert('a margin account never asks and never adds a deposit', sheets.length === 0 && ctx.__saved === 0);
-assert('the margin note shows the part on margin', /4000\.00 on margin/.test(run('cashNoteHtml(state.accounts[1], 5000, null)')));
+assert('the margin note shows the margin used', /Margin used \S*4000\.00/.test(run('cashNoteHtml(state.accounts[1], 5000, null)')));
 
 const untracked = { id: 'u1', name: 'Demo', type: 'cash', startingCapital: 0, transactions: [] };
 ctx.state.accounts.push(untracked);
 run('confirmCashOrGo(state.accounts[2], 5000, null, function(d){ this.__saved = d; })');
 assert('an account with no capital and no deposits is not checked', sheets.length === 0 && ctx.__saved === 0 &&
   run('cashNoteHtml(state.accounts[2], 5000, null)') === '');
+
+// The account card: $10,000 in the account, trades that cost $11,000.
+ctx.state.accounts = [{ id: 'c1', name: 'Broker', type: 'cash', startingCapital: 10000, transactions: [] }];
+ctx.state.trades = [{ id: 't9', accountId: 'c1', direction: 'Long', status: 'open', entry: 110, qty: 100, original_qty: 100, fees: 0, fees_mode: '$' }];
+const missing = run('accountMissingCash(state.accounts[0])');
+assert('the card says what is missing, why, and how to fix it', /Missing \S*1,?000/.test(missing) &&
+  /Your trades cost \S*1,?000\S* more than the money in this account\. Add your missing deposits, or set the account type to Margin\./.test(missing) &&
+  /openAccountMoney\('c1',1000\)/.test(missing) && run('accountCashLine(state.accounts[0])') === '');
+ctx.state.accounts[0].type = 'margin';
+assert('a margin account is never told money is missing', run('accountMissingCash(state.accounts[0])') === '' &&
+  /Margin used \S*1,?000/.test(run('accountCashLine(state.accounts[0])')) &&
+  run('accountCashLine(state.accounts[0])').match(/margin/gi).length === 2); // "margin-top" and the label, once
+ctx.state.accounts[0].type = 'cash';
+ctx.state.accounts[0].startingCapital = 11000;
+assert('once the deposit is recorded the message goes away', run('accountMissingCash(state.accounts[0])') === '' &&
+  /Cash/.test(run('accountCashLine(state.accounts[0])')));
 
 // Reloading the app runs every account through the sanitizer: the account type
 // and the deposit links must survive it, and a bad link must not.
