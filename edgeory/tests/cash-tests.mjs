@@ -40,7 +40,8 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(finance + '\nvar _cashNoDeposit = null;\n' +
-  ['cashNoteHtml', 'cashShortText', 'confirmCashOrGo', 'addLinkedDeposit', 'removeLinkedDeposits', 'restoreLinkedDeposits', 'linkedDepositTotal']
+  ['cashNoteHtml', 'cashShortText', 'confirmCashOrGo', 'addLinkedDeposit', 'removeLinkedDeposits', 'restoreLinkedDeposits', 'linkedDepositTotal',
+    'accountCashLine', 'accountMissingCash']
     .map((n) => extractFunction(appJs, n)).join('\n'), ctx);
 const run = (code) => vm.runInContext(code, ctx);
 
@@ -111,6 +112,21 @@ ctx.state.accounts.push(untracked);
 run('confirmCashOrGo(state.accounts[2], 5000, null, function(d){ this.__saved = d; })');
 assert('an account with no capital and no deposits is not checked', sheets.length === 0 && ctx.__saved === 0 &&
   run('cashNoteHtml(state.accounts[2], 5000, null)') === '');
+
+// The account card: $10,000 in the account, trades that cost $11,000.
+ctx.state.accounts = [{ id: 'c1', name: 'Broker', type: 'cash', startingCapital: 10000, transactions: [] }];
+ctx.state.trades = [{ id: 't9', accountId: 'c1', direction: 'Long', status: 'open', entry: 110, qty: 100, original_qty: 100, fees: 0, fees_mode: '$' }];
+const missing = run('accountMissingCash(state.accounts[0])');
+assert('the card says what is missing, why, and how to fix it', /Missing \S*1,?000/.test(missing) &&
+  /Your trades cost \S*1,?000\S* more than the money in this account\. Add your missing deposits, or set the account type to Margin\./.test(missing) &&
+  /openAccountMoney\('c1',1000\)/.test(missing) && run('accountCashLine(state.accounts[0])') === '');
+ctx.state.accounts[0].type = 'margin';
+assert('a margin account is never told money is missing', run('accountMissingCash(state.accounts[0])') === '' &&
+  /margin/i.test(run('accountCashLine(state.accounts[0])')));
+ctx.state.accounts[0].type = 'cash';
+ctx.state.accounts[0].startingCapital = 11000;
+assert('once the deposit is recorded the message goes away', run('accountMissingCash(state.accounts[0])') === '' &&
+  /Cash/.test(run('accountCashLine(state.accounts[0])')));
 
 // Reloading the app runs every account through the sanitizer: the account type
 // and the deposit links must survive it, and a bad link must not.

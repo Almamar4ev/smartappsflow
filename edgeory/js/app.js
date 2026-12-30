@@ -1040,7 +1040,8 @@ function openCalendarDay(dateStr) {
 // ACCOUNTS VIEW
 // ==========================================================================
 
-// Cash line on an account card: what is free, on margin, or missing.
+// Cash line on an account card: what is free or on margin. Missing money gets its
+// own block (accountMissingCash).
 function accountCashLine(acc) {
   var st = 'font-size:calc(12px*var(--fz));margin-top:4px';
   if (!accountTracksCash(acc)) return '<div style="' + st + ';color:var(--text3)">Add a starting capital to track cash</div>';
@@ -1048,8 +1049,19 @@ function accountCashLine(acc) {
   var tag = acc.type === 'margin' ? ' <span class="badge" style="font-size:calc(10px*var(--fz));margin-left:4px">Margin</span>' : '';
   if (cash >= -0.005) return '<div class="n" style="' + st + ';color:var(--text2)">Cash ' + fmtMoney(cash) + tag + '</div>';
   if (acc.type === 'margin') return '<div class="n" style="' + st + ';color:var(--gold)">' + fmtMoney(-cash) + ' on margin' + tag + '</div>';
-  return '<div class="n" style="' + st + ';color:var(--red);font-weight:600">You bought ' + fmtMoney(-cash) + ' without a deposit.</div>' +
-    '<button type="button" onclick="event.stopPropagation();openAccountMoney(\'' + eid(acc.id) + '\',' + (Math.round(-cash * 100) / 100) + ')" style="' + st + ';background:none;border:0;padding:4px 0;color:var(--blue);font-family:inherit;font-weight:700;cursor:pointer">Add ' + fmtMoney(-cash) + ' deposit</button>';
+  return '';
+}
+// A cash account whose trades cost more than its recorded money.
+function accountMissingCash(acc) {
+  if (acc.type === 'margin' || !accountTracksCash(acc)) return '';
+  var cash = calcAccountCash(acc, state.trades);
+  if (cash >= -0.005) return '';
+  var amt = fmtMoney(-cash), fs = 'font-size:calc(12px*var(--fz))';
+  return '<div>' +
+    '<div class="n" style="font-size:calc(13px*var(--fz));color:var(--red);font-weight:700">Missing ' + amt + '</div>' +
+    '<div class="n" style="' + fs + ';color:var(--text2);line-height:1.45;margin-top:2px">Your trades cost ' + amt + ' more than the money in this account. Add your missing deposits, or set the account type to Margin.</div>' +
+    '<button type="button" onclick="event.stopPropagation();openAccountMoney(\'' + eid(acc.id) + '\',' + (Math.round(-cash * 100) / 100) + ')" style="' + fs + ';background:none;border:0;padding:8px 0 4px;color:var(--blue);font-family:inherit;font-weight:700;cursor:pointer">Add ' + amt + ' deposit</button>' +
+  '</div>';
 }
 function renderAccountsList() {
   var html = '';
@@ -1086,7 +1098,8 @@ function renderAccountsList() {
           '<div style="font-size:calc(12px*var(--fz));color:var(--text3)">Net P&amp;L</div>' +
         '</div>' +
       '</div>' +
-      '<div style="display:flex;gap:8px;align-items:center">' +
+      accountMissingCash(acc) +
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">' +
         '<button class="btn btn-secondary" style="height:32px" onclick="event.stopPropagation();editAccount(\'' + eid(acc.id) + '\')">Edit</button>' +
         '<button class="btn btn-secondary" style="height:32px" onclick="event.stopPropagation();openAccountMoney(\'' + eid(acc.id) + '\')">Deposit / Withdraw</button>' +
         (state.accounts.length > 1
