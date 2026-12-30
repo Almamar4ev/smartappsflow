@@ -1741,14 +1741,15 @@ function onTickerInput(input) {
   var dym = document.getElementById('didYouMean');
   if (!_tickerMatches.length) {
     hideTickerSuggest();
-    var known = _tickerNames.filter(function(s){ return s !== q; });
+    // One letter off, from three letters up: any two-letter symbol is two edits from any other.
+    var known = q.length >= 3 && _tickerNames.indexOf(q) < 0 ? _tickerNames : [];
     var best = null, bestD = 99;
     known.forEach(function(s) {
       var d = tickerDistance(q, s);
       if (d < bestD) { bestD = d; best = s; }
     });
     if (dym) {
-      if (best && bestD > 0 && bestD <= 2) {
+      if (best && bestD === 1) {
         dym.style.display = 'block';
         dym.innerHTML = 'Did you mean <a onclick="pickDidYouMean(\'' + esc(best) + '\')">' + esc(best) + '</a>?';
       } else {
@@ -1850,21 +1851,26 @@ function cashNoteHtml(acc, cost, excludeId) {
   var left = cash - cost, have = Math.max(cash, 0);
   if (left >= -0.005) return esc(acc.name) + ' cash ' + fmtMoney(cash) + ' · ' + fmtMoney(left) + ' left after this buy';
   if (acc.type === 'margin') return esc(acc.name) + ' cash ' + fmtMoney(have) + ' · <b>' + fmtMoney(-left) + ' on margin</b>';
+  // Already below zero before this buy: keep the older gap apart from what this buy needs.
+  if (cash < 0.005) return '<span style="color:var(--red)">No cash left in ' + esc(acc.name) + '. This buy needs ' + fmtMoney(cost) + '.</span>' +
+    (cash < -0.005 ? '<br>Already ' + fmtMoney(-cash) + ' over its recorded cash.' : '');
   return '<span style="color:var(--red)">' + fmtMoney(-left) + ' more than the ' + fmtMoney(have) + ' cash in ' + esc(acc.name) + '</span>';
 }
 // Before saving a buy on a cash account that cannot pay for it: offer to record the
 // missing amount as a deposit linked to this buy. onGo(depositAmount) saves; 0 = none.
+// Only what this buy needs is offered: cash already below zero is an older gap, not part of it.
 // Margin accounts and accounts without a cash figure save straight away.
 var _cashNoDeposit = null;
 function confirmCashOrGo(acc, cost, excludeId, onGo) {
   if (!acc || acc.type === 'margin' || !accountTracksCash(acc)) { onGo(0); return; }
   var cash = calcAccountCash(acc, state.trades, excludeId);
-  var short = Math.round((cost - cash) * 100) / 100;
+  var have = Math.max(cash, 0), short = Math.round((cost - have) * 100) / 100;
   if (!(short > 0.005)) { onGo(0); return; }
   _cashNoDeposit = function(){ closeModal('confirmSheet'); var fn = onGo; _cashNoDeposit = null; fn(0); };
   confirmSheet({
     title: 'Not enough cash in ' + acc.name,
-    body: 'This buy costs ' + fmtMoney(cost) + ' and ' + acc.name + ' has ' + fmtMoney(Math.max(cash, 0)) + '. Add the missing ' + fmtMoney(short) + ' as a deposit?',
+    body: 'This buy costs ' + fmtMoney(cost) + ' and ' + acc.name + ' has ' + (have < 0.005 ? 'no cash left' : fmtMoney(have)) +
+      (cash < -0.005 ? ' (already ' + fmtMoney(-cash) + ' over its recorded cash)' : '') + '. Add the missing ' + fmtMoney(short) + ' as a deposit?',
     ok: 'Add ' + fmtMoney(short) + ' deposit',
     extra: '<button type="button" class="btn btn-secondary" style="width:100%;justify-content:center" onclick="_cashNoDeposit && _cashNoDeposit()">Save without deposit</button>' +
       '<p style="font-size:calc(12px*var(--fz));color:var(--text3);margin-top:10px">Trading on margin? Set the account type to Margin in Accounts.</p>'
@@ -4673,7 +4679,7 @@ function renderImportGuide() {
     '</div>' +
     ['xtb','baraka','ibkr','t212'].map(function(id){ return importGuidePanel(id, boxes[id]); }).join('') +
     '<div style="font-size:calc(12px*var(--fz));color:var(--text3);line-height:1.5;text-align:center">One stock per screenshot · Broker app in English · Don’t crop the numbers</div>' +
-    '<div class="import-foot"><button class="log" style="width:100%;height:44px;justify-content:center;border:none;border-radius:8px;background:var(--green);color:#04140d;font:800 calc(15px*var(--fz)) var(--sans)" onclick="startScreenshotImport()">' +
+    '<div class="import-foot"><button class="log" style="width:100%;height:44px;justify-content:center;border:none;border-radius:8px;background:var(--green);color:var(--on-green);font:800 calc(15px*var(--fz)) var(--sans)" onclick="startScreenshotImport()">' +
       (native ? 'Choose screenshot' : 'Available in the Android app') +
     '</button></div>';
 }
@@ -4685,7 +4691,7 @@ function renderImportReview() {
     return '<div class="import-foot import-actions">' +
       '<button class="btn btn-secondary" style="height:44px" onclick="cancelScreenshotImport()">Cancel</button>' +
       (saveOk === null ? '<span></span>' :
-        '<button class="log" id="imp_save_btn" ' + (saveOk ? '' : 'disabled ') + 'style="height:44px;justify-content:center;border:none;border-radius:8px;background:var(--green);color:#04140d;font:800 calc(14px*var(--fz)) var(--sans)" onclick="confirmScreenshotImport()">Confirm &amp; save</button>') +
+        '<button class="log" id="imp_save_btn" ' + (saveOk ? '' : 'disabled ') + 'style="height:44px;justify-content:center;border:none;border-radius:8px;background:var(--green);color:var(--on-green);font:800 calc(14px*var(--fz)) var(--sans)" onclick="confirmScreenshotImport()">Confirm &amp; save</button>') +
     '</div>';
   };
   if (d.pickTargets) {

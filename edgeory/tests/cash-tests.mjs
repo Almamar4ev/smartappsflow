@@ -81,6 +81,24 @@ ctx.__undo = gone2;
 run('restoreLinkedDeposits(__undo)');
 assert('undo puts the deposit back', acc.transactions.length === 1 && acc.startingCapital === 2500);
 
+// An account already 7,000 below zero: the new buy asks for its own 1,000, not for 8,000.
+const over = { id: 'o1', name: 'XTB 2', type: 'cash', startingCapital: 1000, transactions: [] };
+ctx.state.accounts = [over];
+ctx.state.trades = [{ ...open, id: 'o_t', accountId: 'o1', entry: 800 }];
+sheets.length = 0;
+const overNote = run('cashNoteHtml(state.accounts[0], 1000, null)');
+assert('the note keeps the older gap apart from this buy', /This buy needs \S*1,?000\.00/.test(overNote) &&
+  /Already \S*7,?000\.00 over its recorded cash/.test(overNote) && !/8,?000/.test(overNote));
+run('confirmCashOrGo(state.accounts[0], 1000, null, function(d){ this.__saved = d; })');
+assert('the prompt offers a deposit for this buy only', sheets.length === 1 && !/8,?000/.test(sheets[0].opts.body + sheets[0].opts.ok) &&
+  /already \S*7,?000\.00 over/.test(sheets[0].opts.body));
+sheets[0].cb();
+assert('that deposit is exactly the cost of the buy', ctx.__saved === 1000);
+ctx.state.trades = [{ ...open, id: 'o_t', accountId: 'o1', entry: 100 }]; // exactly 0 cash
+assert('with exactly no cash there is no older gap to mention', /No cash left/.test(run('cashNoteHtml(state.accounts[0], 1000, null)')) &&
+  !/Already/.test(run('cashNoteHtml(state.accounts[0], 1000, null)')));
+ctx.state.accounts = [acc]; ctx.state.trades = [open];
+
 const margin = { id: 'm1', name: 'IBKR', type: 'margin', startingCapital: 1000, transactions: [] };
 ctx.state.accounts.push(margin);
 sheets.length = 0;
