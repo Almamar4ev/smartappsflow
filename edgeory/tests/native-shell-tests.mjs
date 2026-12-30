@@ -1,5 +1,5 @@
 // The Android shell around the web app: Capacitor 8, the system bars and the first-install date.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -46,6 +46,18 @@ assert('a missing or zero date stores nothing', (await run({ result: {} })) === 
 assert('a plugin error stores nothing', (await run({ reject: true })) === null);
 assert('the web app stores nothing', (await run({ native: false, result: { firstInstallTime: 2000 } })) === null);
 assert('the date never goes into the backup file', app.split('tl_first_install').length === 3 && code.split('tl_first_install').length === 3);
+
+// Every plugin the app calls must exist under exactly that name. A wrong name gives no error,
+// only a missing plugin: screenshot import never worked on phones before 1.2.2 because of it.
+const native = ['SystemBarsPlugin', 'InstallInfoPlugin'].map((f) => /@CapacitorPlugin\(name = "([^"]+)"\)/.exec(read('native-android/' + f + '.java'))[1]);
+const installed = Object.keys(pkg.dependencies).filter((n) => existsSync(new URL('../node_modules/' + n + '/dist/esm/index.js', import.meta.url)))
+  .map((n) => (/registerPlugin\(['"]([^'"]+)/.exec(read('node_modules/' + n + '/dist/esm/index.js')) || [])[1]).filter(Boolean);
+const called = [...new Set(['app', 'theme', 'state', 'storage'].flatMap((f) => [...read('js/' + f + '.js').matchAll(/\b(?:Plugins|P)\.([A-Z]\w+)/g)].map((m) => m[1])))];
+if (installed.length) {
+  const wrong = called.filter((n) => !native.includes(n) && !installed.includes(n));
+  assert('every plugin the app calls is installed under that name' + (wrong.length ? ' (unknown: ' + wrong + ')' : ''), wrong.length === 0 && called.length >= 8);
+} else console.log('  - plugin names not checked: run npm ci first');
+assert('the text reader is called by its real name', called.includes('CapacitorPluginMlKitTextRecognition'));
 
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);

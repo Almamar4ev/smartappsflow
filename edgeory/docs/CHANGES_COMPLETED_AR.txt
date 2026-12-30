@@ -270,4 +270,5 @@ Edgeory 1.1 Refined — 30 أكتوبر 2026 (الكاش edgeory-v13، الفر�
    - «Did you mean» يظهر لفرق حرف واحد فقط، ولثلاثة أحرف فأكثر، ولا يظهر لرمز موجود في السجل (كان MU يقترح ZS).
    - تنبيه الكاش: النص صار «Not enough cash in X» ثم «You have $300. You need $700 more for this buy.». الكاش تحت الصفر يحسب صفرا، فزر الإيداع يقترح ما يحتاجه هذا الشراء فقط.
    - نص الأزرار الخضراء أبيض في Light وGreen (المتغير --on-green)، ويبقى غامقا في Dark.
-   - الاختبارات: tests/cash-tests.mjs وtests/display-tests.mjs.
+   - الاستيراد بالصورة لم يكن يعمل على الهاتف في أي نسخة سابقة: التطبيق ينادي أداة القراءة باسم خاطئ، فيظهر «Available in the Android app». الاسم الصحيح CapacitorPluginMlKitTextRecognition. ورسالة الفشل تذكر أن أول مرة قد تحتاج دقيقة لتنزيل القارئ.
+   - الاختبارات: tests/cash-tests.mjs وtests/display-tests.mjs وtests/native-shell-tests.mjs (يقارن أسماء كل الإضافات بأسمائها الحقيقية).

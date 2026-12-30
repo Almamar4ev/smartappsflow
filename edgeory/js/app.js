@@ -4932,7 +4932,7 @@ function ocrTextFromResult(res) {
 
 function runMlkitOcr(base64) {
   var Cap = window.Capacitor;
-  var plugin = Cap && Cap.Plugins && (Cap.Plugins.CapacitorMlkitTextRecognition || Cap.Plugins.MlKitTextRecognition);
+  var plugin = Cap && Cap.Plugins && Cap.Plugins.CapacitorPluginMlKitTextRecognition;
   if (!plugin || typeof plugin.detectText !== 'function') {
     showToast('Available in the Android app', 'info');
     return;
@@ -4940,7 +4940,8 @@ function runMlkitOcr(base64) {
   plugin.detectText({ base64Image: base64, rotation: 0 }).then(function(res) {
     applyOcrText(ocrTextFromResult(res));
   }).catch(function() {
-    showToast('Could not read that screenshot', 'error');
+    // Google Play services downloads the text reader on first use, and fails until it is there.
+    showToast('Could not read that screenshot. First time? Wait a minute and try again.', 'error');
   });
 }
 
