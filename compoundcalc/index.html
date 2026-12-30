@@ -7,11 +7,11 @@
   <!--
     Only this site's own files may run or load. Inline scripts are not
     allowed (they live in js/); 'wasm-unsafe-eval' is what the rendering
-    engine (CanvasKit, bundled locally) needs; Cloudflare Web Analytics is
-    the one outside script. Styles stay inline-able because the engine
+    engine (CanvasKit, bundled locally) needs. No outside script is
+    allowed. Styles stay inline-able because the engine
     writes its own <style> tags.
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <!-- Zoom stays allowed: the app runs inside #app-host, so the engine does
        not replace this tag with one that disables pinch-zoom. -->
@@ -60,12 +60,6 @@
     }
   </style>
   <script src="js/page-setup.js"></script>
-
-  <!--
-    Cloudflare Web Analytics — live site only. Counts page visits, not
-    typed numbers, and not Play Store app users.
-  -->
-  <script src="js/analytics.js"></script>
 </head>
 <body>
   <div id="app-host"></div>
