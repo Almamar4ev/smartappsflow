@@ -1040,7 +1040,7 @@ function openCalendarDay(dateStr) {
 // ACCOUNTS VIEW
 // ==========================================================================
 
-// Cash line on an account card: what is free or on margin. Missing money gets its
+// Cash line on an account card: what is free, or the margin used. Missing money gets its
 // own block (accountMissingCash).
 function accountCashLine(acc) {
   var st = 'font-size:calc(12px*var(--fz));margin-top:4px';
@@ -1048,7 +1048,7 @@ function accountCashLine(acc) {
   var cash = calcAccountCash(acc, state.trades);
   var tag = acc.type === 'margin' ? ' <span class="badge" style="font-size:calc(10px*var(--fz));margin-left:4px">Margin</span>' : '';
   if (cash >= -0.005) return '<div class="n" style="' + st + ';color:var(--text2)">Cash ' + fmtMoney(cash) + tag + '</div>';
-  if (acc.type === 'margin') return '<div class="n" style="' + st + ';color:var(--gold)">' + fmtMoney(-cash) + ' on margin' + tag + '</div>';
+  if (acc.type === 'margin') return '<div class="n" style="' + st + ';color:var(--gold)">Margin used ' + fmtMoney(-cash) + '</div>';
   return '';
 }
 // A cash account whose trades cost more than its recorded money.
@@ -1366,7 +1366,7 @@ function openAccountMoney(id, amount) {
 }
 
 // Cash: Edgeory warns when a buy costs more than the account's cash.
-// Margin: buys may go past it; the part above the cash is shown as on margin.
+// Margin: buys may go past it; the part above the cash is shown as margin used.
 var _accType = 'cash';
 function setAccType(t) {
   _accType = t === 'margin' ? 'margin' : 'cash';
@@ -1376,7 +1376,7 @@ function setAccType(t) {
   });
   var hint = document.getElementById('accTypeHint');
   if (hint) hint.textContent = _accType === 'margin'
-    ? 'Buys can go above your cash. The extra shows as margin.'
+    ? 'Buys can go above your cash. The extra shows as margin used.'
     : 'You’ll get a heads-up when a buy costs more than the cash in this account.';
 }
 
@@ -1861,7 +1861,7 @@ function cashNoteHtml(acc, cost, excludeId) {
   var cash = calcAccountCash(acc, state.trades, excludeId);
   var left = cash - cost, have = Math.max(cash, 0);
   if (left >= -0.005) return esc(acc.name) + ' cash ' + fmtMoney(cash) + ' · ' + fmtMoney(left) + ' left after this buy';
-  if (acc.type === 'margin') return esc(acc.name) + ' cash ' + fmtMoney(have) + ' · <b>' + fmtMoney(-left) + ' on margin</b>';
+  if (acc.type === 'margin') return esc(acc.name) + ' cash ' + fmtMoney(have) + ' · <b>Margin used ' + fmtMoney(-left) + '</b>';
   return '<b style="color:var(--red)">Not enough cash in ' + esc(acc.name) + '</b><br>' + cashShortText(have, cost);
 }
 // What the account has and what this buy still needs. Cash already below zero counts as 0:

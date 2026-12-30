@@ -105,7 +105,7 @@ ctx.state.accounts.push(margin);
 sheets.length = 0;
 run('confirmCashOrGo(state.accounts[1], 5000, null, function(d){ this.__saved = d; })');
 assert('a margin account never asks and never adds a deposit', sheets.length === 0 && ctx.__saved === 0);
-assert('the margin note shows the part on margin', /4000\.00 on margin/.test(run('cashNoteHtml(state.accounts[1], 5000, null)')));
+assert('the margin note shows the margin used', /Margin used \S*4000\.00/.test(run('cashNoteHtml(state.accounts[1], 5000, null)')));
 
 const untracked = { id: 'u1', name: 'Demo', type: 'cash', startingCapital: 0, transactions: [] };
 ctx.state.accounts.push(untracked);
@@ -122,7 +122,8 @@ assert('the card says what is missing, why, and how to fix it', /Missing \S*1,?0
   /openAccountMoney\('c1',1000\)/.test(missing) && run('accountCashLine(state.accounts[0])') === '');
 ctx.state.accounts[0].type = 'margin';
 assert('a margin account is never told money is missing', run('accountMissingCash(state.accounts[0])') === '' &&
-  /margin/i.test(run('accountCashLine(state.accounts[0])')));
+  /Margin used \S*1,?000/.test(run('accountCashLine(state.accounts[0])')) &&
+  run('accountCashLine(state.accounts[0])').match(/margin/gi).length === 2); // "margin-top" and the label, once
 ctx.state.accounts[0].type = 'cash';
 ctx.state.accounts[0].startingCapital = 11000;
 assert('once the deposit is recorded the message goes away', run('accountMissingCash(state.accounts[0])') === '' &&
