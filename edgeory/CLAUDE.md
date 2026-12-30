@@ -1,6 +1,6 @@
 # Edgeory (كان Trade Log Pro) — تعليمات لأي جلسة
 
-**نوع التطبيق:** HTML + CSS + JavaScript (`index.html` و`js/` و`css/`)، مغلف لأندرويد بـ Capacitor 6. ليس Flutter. ويب PWA على `smartappsflow.net/edgeory/`.
+**نوع التطبيق:** HTML + CSS + JavaScript (`index.html` و`js/` و`css/`)، مغلف لأندرويد بـ Capacitor 8. ليس Flutter. ويب PWA على `smartappsflow.net/edgeory/`.
 
 **آخر ما حدث (3 ديسمبر 2026):** رسالة المشاركة رابط واحد `smartappsflow.net/edgeory/get` (PR #66). **صفحة `get/index.html` لا تحذف أبدا:** الرابط داخل رسائل أرسلت، وعامل الخدمة يتركها للشبكة. ثم 1.2.1 بترقية Capacitor 6.2.4 (PR #69، الكاش `edgeory-v46`): الحزمة **181** جاهزة في `releases/1.2.1/` وجربها المالك على هاتفه، وتنتظر رفعه إلى Play. ثم رتب المجلد (PR #70).
 

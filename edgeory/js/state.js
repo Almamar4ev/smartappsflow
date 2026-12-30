@@ -3,15 +3,15 @@
 // ==========================================================================
 var APP_NAME = 'Edgeory';
 var APP_TAGLINE = 'Your Trading Journal';
-var APP_VERSION = '1.2.1';
+var APP_VERSION = '1.2.2';
 var APP_STORE_TITLE = 'Edgeory: Trading Journal';
 var APP_PACKAGE_ID = 'com.tradelog.pro'; // Play package — never rename
 // One-time "What's new" note for people who already used an older version.
 // Shown once after each web release, whether the user tapped Update or the new
 // version applied by itself after the app was closed (Later). Must equal sw.js
 // CACHE / UPDATE_NOTE — tests/pwa-tests.mjs enforces it.
-var WHATS_NEW_ID = 'edgeory-v46';
-var WHATS_NEW_TEXT = 'Edgeory 1.2.1: Share App now sends one short link, plus small improvements.';
+var WHATS_NEW_ID = 'edgeory-v47';
+var WHATS_NEW_TEXT = 'Edgeory 1.2.2: performance improvements and small enhancements.';
 
 // ==========================================================================
 // STATE + INDEXEDDB STORAGE

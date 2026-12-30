@@ -5282,6 +5282,22 @@ function initWebBack() {
   });
 }
 
+// Android only: remember the day the app was first installed on this phone. Nothing in the app
+// uses it yet and it is never sent anywhere. It stays out of the backup file on purpose: that
+// file is plain text that can be edited or passed on, so it must not prove who came early.
+// The earliest date wins, so a reinstall over data Android restored keeps the original one.
+function recordFirstInstall() {
+  var P = window.Capacitor && window.Capacitor.Plugins;
+  if (!isNativeApp() || !P || !P.InstallInfo) return Promise.resolve();
+  return P.InstallInfo.get().then(function(info) {
+    var fresh = Number(info && info.firstInstallTime);
+    if (!isFinite(fresh) || fresh <= 0) return;
+    var saved = Number(localStorage.getItem('tl_first_install'));
+    if (saved > 0 && saved <= fresh) return;
+    localStorage.setItem('tl_first_install', String(fresh));
+  }).catch(function(){});
+}
+
 function initApp() {
   // Must run before anything saves state, so a first-time visitor is not mistaken for a returning one.
   var returningUser = false;
@@ -5346,6 +5362,7 @@ function initApp() {
   } else if (!isNativeApp) {
     try { initWebBack(); } catch(e) {}
   }
+  try { recordFirstInstall(); } catch(e) {}
   try { maybeShowWhatsNew(returningUser); } catch(e) {}
   setTimeout(function(){ try { if (typeof maybeOfferTour === 'function') maybeOfferTour(); } catch(e) {} }, 1200);
   setTimeout(function(){ try { maybeShowIosStorageTip(); } catch(e) {} }, 2600);

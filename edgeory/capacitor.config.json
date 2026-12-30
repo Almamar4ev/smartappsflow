@@ -6,6 +6,9 @@
     "backgroundColor": "#0c0f1a"
   },
   "plugins": {
+    "SystemBars": {
+      "disabled": true
+    },
     "SplashScreen": {
       "launchShowDuration": 1500,
       "launchAutoHide": true,
