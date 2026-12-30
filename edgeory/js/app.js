@@ -1048,10 +1048,8 @@ function accountCashLine(acc) {
   var tag = acc.type === 'margin' ? ' <span class="badge" style="font-size:calc(10px*var(--fz));margin-left:4px">Margin</span>' : '';
   if (cash >= -0.005) return '<div class="n" style="' + st + ';color:var(--text2)">Cash ' + fmtMoney(cash) + tag + '</div>';
   if (acc.type === 'margin') return '<div class="n" style="' + st + ';color:var(--gold)">' + fmtMoney(-cash) + ' on margin' + tag + '</div>';
-  return '<div class="n" style="' + st + ';color:var(--red)">Cash ' + fmtMoney(cash) + ' · ' +
-    '<button type="button" onclick="event.stopPropagation();openAccountMoney(\'' + eid(acc.id) + '\',' + (Math.round(-cash * 100) / 100) + ')" style="background:none;border:0;padding:0;color:var(--blue);font:inherit;font-weight:700;cursor:pointer">Add deposit</button></div>' +
-    // Say what the negative number means, in plain words.
-    '<div class="n" style="font-size:calc(11px*var(--fz));margin-top:2px;color:var(--text3);line-height:1.4">Open trades cost ' + fmtMoney(-cash) + ' more than this account’s recorded cash.</div>';
+  return '<div class="n" style="' + st + ';color:var(--red);font-weight:600">You bought ' + fmtMoney(-cash) + ' without a deposit.</div>' +
+    '<button type="button" onclick="event.stopPropagation();openAccountMoney(\'' + eid(acc.id) + '\',' + (Math.round(-cash * 100) / 100) + ')" style="' + st + ';background:none;border:0;padding:4px 0;color:var(--blue);font-family:inherit;font-weight:700;cursor:pointer">Add ' + fmtMoney(-cash) + ' deposit</button>';
 }
 function renderAccountsList() {
   var html = '';
@@ -4685,6 +4683,25 @@ function renderImportGuide() {
     '</button></div>';
 }
 
+// Average, shares and result on the review page; redrawn while the rows are corrected.
+function importStatsHtml(d) {
+  var buys = d.buys || [], sum = importLotsSummary(buys), scr = d.screen;
+  var third;
+  if (scr === 'ibkr') third = statCard('Fees', fmtMoney(d.feesRead || 0), '', 'var(--red)');
+  else if (d.sellOnly) third = statCard('Net P&L', fmtPnl(d.realized || 0), '', pnlColor(d.realized || 0));
+  else if (d.current_price) {
+    var unreal = scr === 't212-position' && d.returnRead != null ? d.returnRead : (d.current_price - sum.avg) * sum.qty;
+    third = statCard('At ' + fmtPrice(d.current_price), fmtPnl(unreal), '', pnlColor(unreal));
+  } else third = statCard('Fees', fmtMoney(parseFloat(d.fees) || 0), '', 'var(--red)');
+  var avgTxt = fmtPrice(sum.avg);
+  if (scr === 't212-position' && buys[0] && parseFloat(buys[0].price) > 0) {
+    var avgDp = Math.min(4, Math.max(2, (String(buys[0].price).split('.')[1] || '').length));
+    avgTxt = currSym() + Number(buys[0].price).toLocaleString('en-US', { minimumFractionDigits: avgDp, maximumFractionDigits: avgDp });
+  }
+  return statCard('Avg entry', avgTxt, '', 'var(--blue)') +
+    statCard('Shares', fmtQty(sum.qty), '', 'var(--purple)') + third;
+}
+
 function renderImportReview() {
   var d = _importDraft;
   if (!d) return '<p style="color:var(--text3)">No draft to review.</p><button class="btn btn-secondary" onclick="setView(\'import\')">Back</button>';
@@ -4729,18 +4746,6 @@ function renderImportReview() {
     : scr === 'ibkr' ? plural(buys.length + (d.sells || []).length, 'fill', 'fills')
     : d.sellOnly ? '1 sell'
     : plural(buys.length, 'buy', 'buys');
-  var third;
-  if (scr === 'ibkr') third = statCard('Fees', fmtMoney(d.feesRead || 0), '', 'var(--red)');
-  else if (d.sellOnly) third = statCard('Net P&L', fmtPnl(d.realized || 0), '', pnlColor(d.realized || 0));
-  else if (d.current_price) {
-    var unreal = scr === 't212-position' && d.returnRead != null ? d.returnRead : (d.current_price - sum.avg) * sum.qty;
-    third = statCard('At ' + fmtPrice(d.current_price), fmtPnl(unreal), '', pnlColor(unreal));
-  } else third = statCard('Fees', fmtMoney(parseFloat(d.fees) || 0), '', 'var(--red)');
-  var avgTxt = fmtPrice(sum.avg);
-  if (scr === 't212-position' && buys[0] && parseFloat(buys[0].price) > 0) {
-    var avgDp = Math.min(4, Math.max(2, (String(buys[0].price).split('.')[1] || '').length));
-    avgTxt = currSym() + Number(buys[0].price).toLocaleString('en-US', { minimumFractionDigits: avgDp, maximumFractionDigits: avgDp });
-  }
   var goldSym = scr === 'xtb' || !d.ticker;
   var lotHead = function(dateLabel) {
     return '<div class="lot" style="padding-block:6px;background:var(--surface2)"><span class="fl" style="margin:0">SHARES</span><span class="fl" style="margin:0">' + (oneLot ? 'AVG PRICE' : 'PRICE') + '</span><span class="fl" style="margin:0">' + dateLabel + '</span></div>';
@@ -4754,11 +4759,7 @@ function renderImportReview() {
   var html = '<div class="review-warn">' + cicon('bulb',16,'var(--gold)') +
       '<span><b style="color:var(--text)">Check every field before saving.</b> Edgeory filled them from your screenshot. Fix anything that’s wrong, then tap Confirm &amp; save.</span></div>' +
     found(foundWhat) +
-    '<div class="stats-row imp-stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' +
-      statCard('Avg entry', avgTxt, '', 'var(--blue)') +
-      statCard('Shares', fmtQty(sum.qty), '', 'var(--purple)') +
-      third +
-    '</div>' +
+    '<div class="stats-row imp-stats" id="imp_stats" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">' + importStatsHtml(d) + '</div>' +
     '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px">' +
       '<div><label for="imp_ticker" class="fl" style="display:block">SYMBOL</label><input id="imp_ticker" class="inp' + (goldSym ? ' gold' : '') + '" value="' + esc(d.ticker || '') + '" autocapitalize="characters">' +
         (d.nameHint ? '<div class="sub">from “' + esc(d.nameHint) + '”</div>' : '') + '</div>' +
@@ -4778,12 +4779,12 @@ function renderImportReview() {
       (d.sells || []).map(function(b){ return fillRow('SELL', b); }).join('') + '</div>';
   } else {
     html += '<div class="panel">' + lotHead(oneLot ? 'FIRST BUY' : 'BUY DATE') +
-      buys.map(function(b, i){ return importLotRow('imp_', i, b); }).join('') +
+      buys.map(function(b, i){ return importLotRow('imp_', i, b, buys.length > 1); }).join('') +
     '</div>';
   }
   if (d.sells && d.sells.length && !d.sellOnly && !ibkrRead) {
     html += '<div class="panel">' + lotHead('SELL DATE') +
-      d.sells.map(function(b, i){ return importLotRow('imps_', i, b); }).join('') + '</div>';
+      d.sells.map(function(b, i){ return importLotRow('imps_', i, b, true); }).join('') + '</div>';
   }
   if (d.sellOnly) {
     html += '<div class="panel" style="padding:10px 12px"><div class="ev"><span class="badge" style="background:rgba(0,214,143,.12);color:var(--green)">SELL</span><div><div class="n" style="font-size:calc(13px*var(--fz));font-weight:500">' + fmtQty(sum.qty) + ' @ ' + fmtPrice(d.exit) + '</div><div class="sub n">' + (d.exit_date ? fmtDateLong(d.exit_date) : '') + '</div></div><span class="n" style="color:' + pnlColor(d.realized || 0) + '">' + fmtPnl(d.realized || 0) + '</span></div></div>';
@@ -4800,7 +4801,7 @@ function renderImportReview() {
   return html;
 }
 
-function importLotRow(prefix, i, b) {
+function importLotRow(prefix, i, b, canRemove) {
   var bad = b.check === false && !b.edited;
   var val = function(v){ return esc(v == null ? '' : String(v)); };
   var priceVal = function(v) {
@@ -4808,10 +4809,11 @@ function importLotRow(prefix, i, b) {
     var dp = (String(v).split('.')[1] || '').length;
     return dp < 2 ? Number(v).toFixed(2) : dp > 4 ? String(+Number(v).toFixed(4)) : String(v);
   };
-  return '<div class="lot' + (bad ? ' bad' : '') + '" id="' + prefix + 'lot_' + i + '">' +
+  return '<div class="lot' + (bad ? ' bad' : '') + (canRemove ? ' rm' : '') + '" id="' + prefix + 'lot_' + i + '">' +
     '<input class="inp" id="' + prefix + 'qty_' + i + '" inputmode="decimal" aria-label="Shares" value="' + val(b.qty) + '" oninput="editImportLot(\'' + prefix + '\',' + i + ')">' +
     '<input class="inp" id="' + prefix + 'price_' + i + '" inputmode="decimal" aria-label="Price" value="' + priceVal(b.price) + '" oninput="editImportLot(\'' + prefix + '\',' + i + ')">' +
     '<input class="inp' + (b.date ? '' : ' gold') + '" id="' + prefix + 'date_' + i + '" type="date" aria-label="Date" value="' + val(b.date) + '" max="' + today() + '">' +
+    (canRemove ? '<button type="button" class="lot-rm" aria-label="Remove this row" onclick="removeImportLot(\'' + prefix + '\',' + i + ')">' + icon('trash', 18) + '</button>' : '') +
   '</div>';
 }
 
@@ -4843,7 +4845,8 @@ function importCheckState(d) {
   var rows = (d.buys || []).concat(d.sellOnly ? [] : (d.sells || []));
   var valid = rows.length > 0 && rows.every(function(b){ return parseFloat(b.qty) > 0 && parseFloat(b.price) > 0; });
   var pending = rows.some(function(b){ return b.check === false && !b.edited; });
-  if (!valid || pending) return { ok: false, html: 'These numbers don’t add up. Please check them.' };
+  if (!valid) return { ok: false, html: 'Enter the shares and price in every row' + (rows.length > 1 ? ', or remove the row.' : '.') };
+  if (pending) return { ok: false, html: 'The red row doesn’t match your screenshot. Fix it' + (rows.length > 1 ? ' or remove it.' : '.') };
   var allPassed = (d.buys || []).concat(d.sells || []).every(function(b){ return b.check !== false; });
   return { ok: true, html: allPassed ? icon('check',14) + importOkText(d) : '' };
 }
@@ -4878,6 +4881,17 @@ function editImportLot(prefix, i) {
   var row = document.getElementById(prefix + 'lot_' + i);
   if (row) row.classList.remove('bad');
   recheckImportLots();
+}
+
+// A row that is not a real buy or sell (read by mistake) can be taken out before saving.
+function removeImportLot(prefix, i) {
+  var d = _importDraft;
+  if (!d) return;
+  syncImportInputs();
+  var list = prefix === 'imps_' ? d.sells : d.buys;
+  if (!list || !list[i] || (list === d.buys && list.length < 2)) return;
+  list.splice(i, 1);
+  renderMain();
 }
 
 function startScreenshotImport(merge) {
@@ -4973,7 +4987,9 @@ function applyOcrText(text) {
       showToast(parsed.error || 'This screen isn’t supported yet', 'error');
       return;
     }
-    _importDraft.buys = siMergeBuys(_importDraft.buys, parsed.buys);
+    // A total covers the same buys: real buys replace it, and it is never added to them.
+    if (_importDraft.totalOnly && !parsed.totalOnly) { _importDraft.buys = parsed.buys; _importDraft.totalOnly = false; }
+    else if (!parsed.totalOnly) _importDraft.buys = siMergeBuys(_importDraft.buys, parsed.buys);
     if (!_importDraft.current_price && parsed.current) _importDraft.current_price = parsed.current;
     renderMain();
     return;
@@ -5006,6 +5022,8 @@ function cancelScreenshotImport() {
 function recheckImportLots() {
   if (!_importDraft) return;
   syncImportInputs();
+  var stats = document.getElementById('imp_stats');
+  if (stats) stats.innerHTML = importStatsHtml(_importDraft);
   var chk = importCheckState(_importDraft);
   var el = document.getElementById('imp_check');
   if (el) {

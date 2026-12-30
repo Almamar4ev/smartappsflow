@@ -81,6 +81,21 @@ assert('IBKR ambiguous date resolved by range as mm/dd', ambigMar.buys && ambigM
 const ibkrDraft = sandbox.screenshotDraftToTrade(ibkr);
 assert('IBKR commission saved as $ fees', ibkrDraft.fees_mode === '$' && near(parseFloat(ibkrDraft.fees), 0.35, 0.001));
 
+// XTB with the "Open positions" total above the buys (invented company and figures).
+const posText = fixture('xtb-open-positions');
+const one = (text) => sandbox.parseScreenshotText(text);
+const isPos = (r, n) => r.buys.length === (n || 1) && near(r.buys[0].qty, 5) && near(r.buys[0].price, 40) && r.buys.every((b) => b.check);
+assert('the total above the buys is not a buy', isPos(one(posText)) && !one(posText).totalOnly);
+assert('the same when the reader misses the 5 in the total', isPos(one(posText.replace('5 152.50 USD', '152.50 USD'))));
+assert('a missed 5 in the buy itself is worked out', isPos(one(posText.replace('5 152.50 -47.50', '152.50 -47.50'))));
+assert('a missed number that the profit contradicts stays marked', one(posText.replace('5 152.50 -47.50', '152.50 -40.00')).buys[0].check === false);
+assert('volume read on its own line', isPos(one(posText.replace('5 152.50 -47.50', '5\n152.50 -47.50'))));
+assert('two buys under a total stay two', one(posText.replace('5 152.50 USD', '10 305.00 USD')
+  .replace('Statistics', 'Buy\nVolume Market value Net profit\n5 152.50 -22.50\n@ 35.00 -12.86%\nStatistics')).buys.length === 2);
+const totalOnly = one(posText.slice(0, posText.indexOf('5 + Sell')));
+assert('with only the total visible it becomes one buy', isPos(totalOnly) && totalOnly.totalOnly && sandbox.screenshotDraftToTrade(totalOnly).totalOnly);
+assert('a name XTB cut short keeps the cut word', one(posText).name === 'Riverstone Hold');
+
 const merged = sandbox.siMergeBuys(xtb.buys, [xtb.buys[2], { qty: 5, price: 50, date: null, check: true }]);
 assert('XTB second screenshot merges without duplicates', merged.length === 4);
 

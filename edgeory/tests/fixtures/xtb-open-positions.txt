@@ -1,0 +1,23 @@
+10:15
+• Riverstone Hold... Stock
+30.50 USD -1.20%
+36.00
+34.00
+32.00
+31.00
+30.50
+12 16 20 24
+No coverage in Buy
+stocks 30.60
+Commission 0.00 USD
+Open positions 1
+Volume Market value Net profit
+5 152.50 USD -47.50 USD
+@ 40.00 -23.75%
+5 + Sell
+Buy
+Volume Market value Net profit
+5 152.50 -47.50
+@ 40.00 -23.75%
+Statistics
+Return rate

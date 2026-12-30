@@ -36,22 +36,45 @@ function siDetect(t) {
   return null;
 }
 
+// One "Volume / Market value / Net profit" block. The reader sometimes misses a lone digit
+// such as a volume of 4: the shares are then worked out from the value and the current price,
+// and accepted only if the profit on the screen agrees.
+function siXtbLot(vals, price, current) {
+  var n = vals.split(/\s+/).filter(function(w){ return /^[+\-−]?\d[\d,]*(\.\d+)?$/.test(w); })
+    .map(function(w){ return siNum(w.replace('−', '-')); });
+  var qty = n[0], mv = n[1];
+  if (current > 0 && n.length === 2 && !siNear(qty * current, mv, 0.1)) {
+    var q = +(n[0] / current).toFixed(4);
+    if (siNear(q * price + n[1], n[0], 0.1)) { qty = q; mv = n[0]; }
+  }
+  return { qty: qty, price: price, date: null, check: siNear(qty * current, mv, 0.1) };
+}
+
 function siParseXTB(L) {
   var head = L.find(function(l){ return /\b(Stock|ETF)\b/.test(l); }) || '';
-  var name = head.split(/\s+/).filter(function(w){
+  // XTB cuts long names ("Riverstone Hold..."). Keep the cut word: "American Airl" and
+  // "American Expr" must not be remembered as the same stock.
+  var name = head.split(/\s+/).map(function(w){ return w.replace(/(\.{2,}|…)$/, ''); }).filter(function(w){
     return (/^[A-Z][a-z]+$/.test(w) || /^[A-Z]{2,}$/.test(w)) && w !== 'Stock' && w !== 'ETF';
   }).join(' ');
-  var pl = L.find(function(l){ return /^\d+(\.\d+)?\s+USD\b/.test(l); });
+  var firstBlock = L.findIndex(function(l){ return /^Volume\b/.test(l); });
+  var pl = L.slice(0, firstBlock < 0 ? L.length : firstBlock).find(function(l){ return /^\d+(\.\d+)?\s+USD\b/.test(l); });
   var current = pl ? siNum(pl.split(' ')[0]) : null;
-  var buys = [];
+  var buys = [], totals = [];
   L.forEach(function(l, i) {
-    if (/^Volume\b/.test(l) && L[i + 2] && /^@/.test(L[i + 2])) {
-      var a = L[i + 1].split(/\s+/), b = L[i + 2].replace('@', '').trim().split(/\s+/);
-      var qty = siNum(a[0]), mv = siNum(a[1]), price = siNum(b[0]);
-      buys.push({ qty: qty, price: price, date: null, check: siNear(qty * current, mv, 0.1) });
-    }
+    if (!/^Volume\b/.test(l)) return;
+    var at = [i + 2, i + 3].find(function(k){ return L[k] && /^@/.test(L[k]); });
+    if (!at) return;
+    var vals = L.slice(i + 1, at).join(' ');
+    var lot = siXtbLot(vals, siNum(L[at].replace('@', '').trim().split(/\s+/)[0]), current);
+    // "Open positions" starts with a total of all the buys. It is the only block with a currency.
+    var total = /\b[A-Z]{3}\b/.test(vals) || /open positions/i.test(L[i - 1] || '');
+    (total ? totals : buys).push(lot);
   });
-  return { platform: 'XTB', symbol: SI_NAME_TICKERS[name] || null, name: name, current: current, buys: buys, sells: [], fees: 0, needs: ['symbol', 'dates'] };
+  var out = { platform: 'XTB', symbol: SI_NAME_TICKERS[name] || null, name: name, current: current, buys: buys, sells: [], fees: 0, needs: ['symbol', 'dates'] };
+  // Only the total is on the screenshot: use it as one buy at the average price.
+  if (!buys.length && totals.length) { out.buys = totals.slice(0, 1); out.totalOnly = true; }
+  return out;
 }
 
 function siParseBaraka(L) {
@@ -267,6 +290,7 @@ function screenshotDraftToTrade(parsed, accountId) {
     feesRead: parsed.fees || 0,
     avgShown: parsed.avgShown || null,
     totalCost: parsed.totalCost || null,
-    returnRead: parsed.ret != null ? parsed.ret : null
+    returnRead: parsed.ret != null ? parsed.ret : null,
+    totalOnly: !!parsed.totalOnly
   };
 }

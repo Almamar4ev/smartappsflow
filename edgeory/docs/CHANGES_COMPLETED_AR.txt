@@ -271,4 +271,7 @@ Edgeory 1.1 Refined — 30 أكتوبر 2026 (الكاش edgeory-v13، الفر�
    - تنبيه الكاش: النص صار «Not enough cash in X» ثم «You have $300. You need $700 more for this buy.». الكاش تحت الصفر يحسب صفرا، فزر الإيداع يقترح ما يحتاجه هذا الشراء فقط.
    - نص الأزرار الخضراء أبيض في Light وGreen (المتغير --on-green)، ويبقى غامقا في Dark.
    - الاستيراد بالصورة لم يكن يعمل على الهاتف في أي نسخة سابقة: التطبيق ينادي أداة القراءة باسم خاطئ، فيظهر «Available in the Android app». الاسم الصحيح CapacitorPluginMlKitTextRecognition. ورسالة الفشل تذكر أن أول مرة قد تحتاج دقيقة لتنزيل القارئ.
-   - الاختبارات: tests/cash-tests.mjs وtests/display-tests.mjs وtests/native-shell-tests.mjs (يقارن أسماء كل الإضافات بأسمائها الحقيقية).
+   - لقطة XTB: سطر المجموع فوق «Open positions» لم يعد يحسب شراء. وإن فات القارئ رقم الكمية يحسبها من القيمة والسعر بشرط أن يطابقها الربح. والاسم المقطوع يحفظ كاملا كما يظهر.
+   - صفحة المراجعة: زر حذف لكل سطر، والمجاميع تتغير مع التصحيح، ورسالة تقول ما المطلوب.
+   - صفحة Accounts: «You bought $X without a deposit.» وزر «Add $X deposit» بدل الكاش السالب.
+   - الاختبارات: tests/cash-tests.mjs وtests/display-tests.mjs وtests/screenshot-import-tests.mjs وtests/native-shell-tests.mjs (يقارن أسماء كل الإضافات بأسمائها الحقيقية).
