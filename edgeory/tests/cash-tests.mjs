@@ -40,7 +40,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(finance + '\nvar _cashNoDeposit = null;\n' +
-  ['cashNoteHtml', 'confirmCashOrGo', 'addLinkedDeposit', 'removeLinkedDeposits', 'restoreLinkedDeposits', 'linkedDepositTotal']
+  ['cashNoteHtml', 'cashShortText', 'confirmCashOrGo', 'addLinkedDeposit', 'removeLinkedDeposits', 'restoreLinkedDeposits', 'linkedDepositTotal']
     .map((n) => extractFunction(appJs, n)).join('\n'), ctx);
 const run = (code) => vm.runInContext(code, ctx);
 
@@ -87,16 +87,16 @@ ctx.state.accounts = [over];
 ctx.state.trades = [{ ...open, id: 'o_t', accountId: 'o1', entry: 800 }];
 sheets.length = 0;
 const overNote = run('cashNoteHtml(state.accounts[0], 1000, null)');
-assert('the note keeps the older gap apart from this buy', /This buy needs \S*1,?000\.00/.test(overNote) &&
-  /Already \S*7,?000\.00 over its recorded cash/.test(overNote) && !/8,?000/.test(overNote));
+assert('the note counts cash below zero as 0 and asks only for this buy', /Not enough cash in XTB 2/.test(overNote) &&
+  /You have \S*\b0(\.00)?\. You need \S*1,?000\.00 more for this buy\./.test(overNote) && !/[78],?000/.test(overNote));
 run('confirmCashOrGo(state.accounts[0], 1000, null, function(d){ this.__saved = d; })');
-assert('the prompt offers a deposit for this buy only', sheets.length === 1 && !/8,?000/.test(sheets[0].opts.body + sheets[0].opts.ok) &&
-  /already \S*7,?000\.00 over/.test(sheets[0].opts.body));
+assert('the prompt offers a deposit for this buy only', sheets.length === 1 && !/[78],?000/.test(sheets[0].opts.body + sheets[0].opts.ok) &&
+  /1,?000\.00 deposit/.test(sheets[0].opts.ok));
 sheets[0].cb();
 assert('that deposit is exactly the cost of the buy', ctx.__saved === 1000);
-ctx.state.trades = [{ ...open, id: 'o_t', accountId: 'o1', entry: 100 }]; // exactly 0 cash
-assert('with exactly no cash there is no older gap to mention', /No cash left/.test(run('cashNoteHtml(state.accounts[0], 1000, null)')) &&
-  !/Already/.test(run('cashNoteHtml(state.accounts[0], 1000, null)')));
+ctx.state.trades = [{ ...open, id: 'o_t', accountId: 'o1', entry: 70 }]; // 300 cash left
+assert('with some cash the note asks only for the difference',
+  /You have \S*300\.00\. You need \S*700\.00 more/.test(run('cashNoteHtml(state.accounts[0], 1000, null)')));
 ctx.state.accounts = [acc]; ctx.state.trades = [open];
 
 const margin = { id: 'm1', name: 'IBKR', type: 'margin', startingCapital: 1000, transactions: [] };

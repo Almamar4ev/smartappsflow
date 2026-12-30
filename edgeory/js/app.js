@@ -1851,10 +1851,12 @@ function cashNoteHtml(acc, cost, excludeId) {
   var left = cash - cost, have = Math.max(cash, 0);
   if (left >= -0.005) return esc(acc.name) + ' cash ' + fmtMoney(cash) + ' · ' + fmtMoney(left) + ' left after this buy';
   if (acc.type === 'margin') return esc(acc.name) + ' cash ' + fmtMoney(have) + ' · <b>' + fmtMoney(-left) + ' on margin</b>';
-  // Already below zero before this buy: keep the older gap apart from what this buy needs.
-  if (cash < 0.005) return '<span style="color:var(--red)">No cash left in ' + esc(acc.name) + '. This buy needs ' + fmtMoney(cost) + '.</span>' +
-    (cash < -0.005 ? '<br>Already ' + fmtMoney(-cash) + ' over its recorded cash.' : '');
-  return '<span style="color:var(--red)">' + fmtMoney(-left) + ' more than the ' + fmtMoney(have) + ' cash in ' + esc(acc.name) + '</span>';
+  return '<b style="color:var(--red)">Not enough cash in ' + esc(acc.name) + '</b><br>' + cashShortText(have, cost);
+}
+// What the account has and what this buy still needs. Cash already below zero counts as 0:
+// that is an older gap, not part of this buy.
+function cashShortText(have, cost) {
+  return 'You have ' + fmtMoney(have) + '. You need ' + fmtMoney(cost - have) + ' more for this buy.';
 }
 // Before saving a buy on a cash account that cannot pay for it: offer to record the
 // missing amount as a deposit linked to this buy. onGo(depositAmount) saves; 0 = none.
@@ -1869,8 +1871,7 @@ function confirmCashOrGo(acc, cost, excludeId, onGo) {
   _cashNoDeposit = function(){ closeModal('confirmSheet'); var fn = onGo; _cashNoDeposit = null; fn(0); };
   confirmSheet({
     title: 'Not enough cash in ' + acc.name,
-    body: 'This buy costs ' + fmtMoney(cost) + ' and ' + acc.name + ' has ' + (have < 0.005 ? 'no cash left' : fmtMoney(have)) +
-      (cash < -0.005 ? ' (already ' + fmtMoney(-cash) + ' over its recorded cash)' : '') + '. Add the missing ' + fmtMoney(short) + ' as a deposit?',
+    body: cashShortText(have, cost) + ' Add it as a deposit?',
     ok: 'Add ' + fmtMoney(short) + ' deposit',
     extra: '<button type="button" class="btn btn-secondary" style="width:100%;justify-content:center" onclick="_cashNoDeposit && _cashNoDeposit()">Save without deposit</button>' +
       '<p style="font-size:calc(12px*var(--fz));color:var(--text3);margin-top:10px">Trading on margin? Set the account type to Margin in Accounts.</p>'
