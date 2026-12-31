@@ -3732,7 +3732,7 @@ function buildAnalyticsCharts() {
   var dc = document.getElementById('dayChart');
   if (dc) {
     if (dayChart) dayChart.destroy();
-    dayChart = new Chart(dc, {type:'bar', data:{labels:dayNames, datasets:[{data:dayPnl.map(function(v){return parseFloat(v.toFixed(2));}), backgroundColor:dayPnl.map(function(v){return v>=0?'#00d68f40':'#ff4d6d40';}), borderColor:dayPnl.map(function(v){return v>=0?'#00d68f':'#ff4d6d';}), borderWidth:1}]}, options:cd});
+    dayChart = new Chart(dc, {type:'bar', data:{labels:dayNames, datasets:[{data:dayPnl.map(function(v){return parseFloat(v.toFixed(2));}), backgroundColor:dayPnl.map(function(v){return v>=0?'#00d68f40':'#ff4d6d40';}), borderColor:dayPnl.map(function(v){return v>=0?'#00d68f':'#ff4d6d';}), borderWidth:1}]}, options:Object.assign({}, cd, {onClick:function(evt, els){ if (els && els.length) openMonthTradesModal('ins:wd:' + els[0].index); }})});
   }
 
   // Build full monthPnl map for all years
@@ -3835,7 +3835,12 @@ function closeTradeDetail() {
 function openMonthTradesModal(monthKey) {
   _detailFromMonth = null;
   _openMonthKey = monthKey;
-  // monthKey = 'YYYY-MM'
+  // monthKey = 'YYYY-MM', or 'ins:…' for the trades behind a number in Insights
+  if (monthKey.indexOf('ins:') === 0) {
+    var L = insightsList(monthKey);
+    if (L.trades.length) showTradesList(L.label, L.trades, L); else showToast('No trades to show', 'info');
+    return;
+  }
   var trades;
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
@@ -3847,34 +3852,39 @@ function openMonthTradesModal(monthKey) {
   };
   var parts = monthKey.split('-');
   var label = (monthNames[parts[1]] || parts[1]) + ' ' + parts[0];
-  var totalPnl = monthTrades.reduce(function(s,t){ return s+calcPnl(t); },0);
-  var wins = monthTrades.filter(isWin).length;
+  showTradesList(label, monthTrades, {});
+}
+// o.pnl: P&L of a trade in this list (default: the whole trade). o.open: open trades, shown at cost.
+function showTradesList(label, monthTrades, o) {
+  var pnlOf = o.pnl || calcPnl, costOf = function(t){ return calcPositionState(t).cost; };
+  var totalPnl = monthTrades.reduce(function(s,t){ return s+(o.open ? costOf(t) : pnlOf(t)); },0);
+  var wins = monthTrades.filter(o.pnl ? function(t){ return pnlOf(t) > 0.005; } : isWin).length;
   var wr = fmtWinRate(wins/monthTrades.length*100);
   var titleEl = document.getElementById('detailModalTitle');
-  if (titleEl) { titleEl.textContent = ''; titleEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px">' + cicon('calendar',15,'var(--blue)') + ' ' + label + '</span>'; }
+  if (titleEl) { titleEl.textContent = ''; titleEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px">' + cicon(o.open ? 'clipboard' : 'calendar',15,'var(--blue)') + ' ' + esc(label) + '</span>'; }
   var body = document.getElementById('tradeDetailBody');
   if (!body) return;
-  var sCol = totalPnl >= 0 ? 'var(--green)' : 'var(--red)';
+  var sCol = o.open ? 'var(--blue)' : totalPnl >= 0 ? 'var(--green)' : 'var(--red)';
   var html =
-    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">' +
-      '<div class="stat-card" style="--accent:' + sCol + '"><div class="stat-label">Total P&L</div><div class="stat-value" style="color:' + sCol + ';font-size:calc(16px*var(--fz))">' + fmtPnl(totalPnl) + '</div></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr' + (o.open ? '' : ' 1fr') + ';gap:8px;margin-bottom:16px">' +
+      '<div class="stat-card" style="--accent:' + sCol + '"><div class="stat-label">' + (o.open ? 'At cost' : 'Total P&L') + '</div><div class="stat-value" style="color:' + sCol + ';font-size:calc(16px*var(--fz))">' + (o.open ? fmtMoney(totalPnl) : fmtPnl(totalPnl)) + '</div></div>' +
       '<div class="stat-card"><div class="stat-label">Trades</div><div class="stat-value" style="color:var(--blue);font-size:calc(16px*var(--fz))">' + monthTrades.length + '</div></div>' +
-      '<div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value" style="color:var(--blue);font-size:calc(16px*var(--fz))">' + wr + '</div></div>' +
+      (o.open ? '' : '<div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value" style="color:var(--blue);font-size:calc(16px*var(--fz))">' + wr + '</div></div>') +
     '</div>' +
     '<div style="display:flex;flex-direction:column;gap:8px">';
-  monthTrades.sort(function(a,b){ return b.exit_date.localeCompare(a.exit_date); });
+  monthTrades.sort(function(a,b){ return String((o.open ? b.entry_date : b.exit_date) || '').localeCompare(String((o.open ? a.entry_date : a.exit_date) || '')); });
   monthTrades.forEach(function(t){
-    var pnl = calcPnl(t);
-    var pnlCol = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+    var pnl = o.open ? costOf(t) : pnlOf(t);
+    var pnlCol = o.open ? 'var(--text)' : pnl >= 0 ? 'var(--green)' : 'var(--red)';
     html +=
       '<div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:8px;padding:10px 14px;cursor:pointer" onclick="openTradeDetailInPlace(&apos;' + eid(t.id) + '&apos;)">' +
         '<div>' +
           '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700">' + esc(t.ticker) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + fmtDate(t.entry_date) + ' &#8594; ' + fmtDate(t.exit_date) + '</div>' +
+          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + fmtDate(t.entry_date) + ' &#8594; ' + (t.status === 'open' ? 'open' : fmtDate(t.exit_date)) + '</div>' +
         '</div>' +
         '<div style="text-align:right">' +
-          '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700;color:' + pnlCol + '">' + fmtPnl(pnl) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:' + pnlCol + ';font-family:var(--mono)">' + (calcInvestedValue(t)>0 ? fmtPct(pnl/calcInvestedValue(t)*100) : '') + '</div>' +
+          '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700;color:' + pnlCol + '">' + (o.open ? fmtMoney(pnl) : fmtPnl(pnl)) + '</div>' +
+          '<div style="font-size:calc(11px*var(--fz));color:' + pnlCol + ';font-family:var(--mono)">' + (!o.open && !o.pnl && calcInvestedValue(t)>0 ? fmtPct(pnl/calcInvestedValue(t)*100) : '') + '</div>' +
         '</div>' +
       '</div>';
   });

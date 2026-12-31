@@ -304,3 +304,4 @@ Edgeory Pro — 31 ديسمبر 2026 (فرع feat/edgeory-save-to-phone، لم �
 5. سياسة الخصوصية: فقرتان عن Drive والشراء، وجملة Limited Use.
 6. الاختبارات: pro-tests وinsights-tests وdrive-tests وsave-tests.
 7. قرار المالك: المستخدم المجاني الجديد يحفظ النسخة في الهاتف فقط (Save to phone). زر Share للنسخة صار ضمن Pro. لا تغيير على المستخدمين الحاليين ولا على الويب.
+8. Insights: لمس رسم Largest drop يعرض اليوم والربح والصفقة، وكل سطر وعمود يفتح صفقاته.

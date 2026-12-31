@@ -971,7 +971,20 @@ html.tour-on .content.view-enter > *{animation:none!important}
 .ins-rows{padding:0 16px 8px}
 .ins-head+.ins-rows{padding-top:12px}
 .ins-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border);font-size:calc(14px*var(--fz))}
-.ins-row span:first-child{color:var(--text2)}
+.ins-row>span:first-child{color:var(--text2)}
+.ins-tap{display:block;width:100%;background:none;border:0;border-top:1px solid var(--border);border-radius:0;color:inherit;font-family:inherit;text-align:left;cursor:pointer}
+.ins-row.ins-tap{display:flex}
+.ins-tap:active{background:var(--surface2)}
+.ins-tap em{font-style:normal;font-weight:400;color:var(--text3);margin-left:8px}
+.ins-chart{touch-action:pan-y;cursor:crosshair}
+.ins-read{margin:0 16px 12px;min-height:calc(54px*var(--fz));background:var(--surface2);border-radius:10px;display:flex;align-items:center}
+.ins-read .hint{flex:1;text-align:center;font-size:calc(13px*var(--fz));color:var(--text2)}
+.ins-read .read{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0}
+.ins-read .read>span{flex:1;min-width:0}
+.ins-read .read>.n{text-align:right}
+.ins-read b{display:block;font-size:calc(14px*var(--fz));font-weight:600}
+.ins-read small{display:block;font-size:calc(12px*var(--fz));color:var(--text2);margin-top:2px}
+.ins-hint{font-size:calc(12px*var(--fz));color:var(--text3);text-align:center;padding:0 0 12px}
 .ins-row .n{font-weight:600;text-align:right}
 .ins-note{margin:8px 16px 16px;padding:11px 12px;background:var(--surface2);border-radius:10px;font-size:calc(13px*var(--fz));line-height:1.45;color:var(--text2)}
 .ins-note b{color:var(--text)}

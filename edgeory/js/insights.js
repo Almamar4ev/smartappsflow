@@ -29,11 +29,12 @@ function calcLargestDrop(pts) {
 
 var HOLD_GROUPS = [['Same day', 0, 0], ['1 to 7 days', 1, 7], ['1 to 4 weeks', 8, 28], ['1 to 3 months', 29, 91], ['Over 3 months', 92, Infinity]];
 var HOLD_MIN = 5; // fewer closed trades than this say nothing yet
+function _inHold(t, g) { var d = t.exit_date ? calcTradeDuration(t) : null; return d !== null && d >= g[1] && d <= g[2]; }
 function calcHoldingGroups(closed) {
-  return HOLD_GROUPS.map(function (g) {
-    var list = closed.filter(function (t) { var d = t.exit_date ? calcTradeDuration(t) : null; return d !== null && d >= g[1] && d <= g[2]; });
+  return HOLD_GROUPS.map(function (g, i) {
+    var list = closed.filter(function (t) { return _inHold(t, g); });
     var sum = list.reduce(function (s, t) { return s + calcPnl(t); }, 0);
-    return { name: g[0], n: list.length, avg: list.length ? sum / list.length : 0, wins: list.length ? list.filter(isWin).length / list.length * 100 : 0 };
+    return { i: i, name: g[0], n: list.length, avg: list.length ? sum / list.length : 0, wins: list.length ? list.filter(isWin).length / list.length * 100 : 0 };
   }).filter(function (g) { return g.n; });
 }
 
@@ -52,8 +53,9 @@ function calcMoneySpread(trades, accounts) {
   accounts.forEach(function (a) { if (accountTracksCash(a)) cash += Math.max(0, calcAccountCash(a, state.trades)); });
   var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.value - a.value; });
   if (!list.length) return null;
+  list.forEach(function (x) { x.names = [x.name]; });
   var total = list.reduce(function (s, x) { return s + x.value; }, 0) + cash, top = list[0], rows = list.slice(0, 5);
-  if (list.length > 6) rows.push({ name: 'Other (' + (list.length - 5) + ')', value: list.slice(5).reduce(function (s, x) { return s + x.value; }, 0) });
+  if (list.length > 6) rows.push({ name: 'Other (' + (list.length - 5) + ')', value: list.slice(5).reduce(function (s, x) { return s + x.value; }, 0), names: list.slice(5).map(function (x) { return x.name; }) });
   else if (list.length === 6) rows.push(list[5]);
   if (cash > 0.005) rows.push({ name: 'Cash', value: cash, cash: true });
   rows.forEach(function (r) { r.pct = r.value / total * 100; });
@@ -61,18 +63,81 @@ function calcMoneySpread(trades, accounts) {
 }
 
 function _insHead(title, sub) { return '<div class="ins-head"><b>' + title + '</b><small>' + sub + '</small></div>'; }
-function _insRow(label, value, color) { return '<div class="ins-row"><span>' + label + '</span><span class="n"' + (color ? ' style="color:' + color + '"' : '') + '>' + value + '</span></div>'; }
+// key: what insightsList() opens when the row is tapped; '' = a plain row.
+function _insTap(key) { return key ? '<button type="button" class="ins-tap ' : '<div class="'; }
+function _insTapEnd(key) { return key ? '</button>' : '</div>'; }
+function _insClick(key) { return key ? ' onclick="openMonthTradesModal(\'ins:' + key + '\')"' : ''; }
+var INS_GO = '<em aria-hidden="true">›</em>';
+function _insRow(label, value, color, key) { return _insTap(key) + 'ins-row"' + _insClick(key) + '><span>' + label + '</span><span class="n"' + (color ? ' style="color:' + color + '"' : '') + '>' + value + (key ? INS_GO : '') + '</span>' + _insTapEnd(key); }
 function _insEmpty(title, sub, text) { return '<div class="panel">' + _insHead(title, sub) + '<div class="ins-note">' + text + '</div></div>'; }
 
-function dropPanelHtml(pts) {
+// ── The trades behind a number ──────────────────────────────────────────────
+var _insSyms = []; // the names behind each row of "Where your money is"
+function _insTrades() { return filterAccountId === 'all' ? state.trades : state.trades.filter(function (t) { return t.accountId === filterAccountId; }); }
+// Trades that made or lost money on a day, with what they made that day (a part sale counts).
+function tradesOnDay(trades, day) {
+  var out = [];
+  trades.forEach(function (t) {
+    var ev = tradeRealizedEvents(t).filter(function (e) { return e.d === day; });
+    if (ev.length) out.push({ t: t, pnl: ev.reduce(function (s, e) { return s + e.pnl; }, 0) });
+  });
+  return out;
+}
+// 'ins:hold:2', 'ins:day:2026-05-05', 'ins:wd:1' (Monday), 'ins:sym:0' -> { label, trades, pnl?, open? }
+function insightsList(key) {
+  var p = key.split(':'), all = _insTrades(), closed = all.filter(function (t) { return t.status === 'closed'; });
+  if (p[1] === 'hold') return { label: 'Held: ' + HOLD_GROUPS[p[2]][0].toLowerCase(), trades: closed.filter(function (t) { return _inHold(t, HOLD_GROUPS[p[2]]); }) };
+  if (p[1] === 'wd') return { label: 'Closed on a ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][p[2]], trades: closed.filter(function (t) { return t.exit_date && parseLocalDate(t.exit_date).getDay() === +p[2]; }) };
+  if (p[1] === 'day') {
+    var on = tradesOnDay(all, p[2]), by = {};
+    on.forEach(function (x) { by[x.t.id] = x.pnl; });
+    return { label: fmtDateLong(p[2]), trades: on.map(function (x) { return x.t; }), pnl: function (t) { return by[t.id]; } };
+  }
+  var names = _insSyms[p[2]] || [];
+  return { label: names.length === 1 ? 'Open: ' + names[0] : 'Other open trades', open: true,
+    trades: all.filter(function (t) { return t.status === 'open' && names.indexOf(String(t.ticker || '').toUpperCase()) >= 0; }) };
+}
+
+// ── Largest drop: touch the chart to read any day ───────────────────────────
+var _drop = null; // { pts, high: [highest so far], X, Y, trades }
+var DROP_HINT = '<span class="hint">Touch the chart to see any day</span>';
+function dropTouch(e) {
+  var svg = document.getElementById('dropSvg'), r = svg && svg.getBoundingClientRect();
+  if (!_drop || !r || !r.width) return;
+  dropShow(dropNearest((e.clientX - r.left) / r.width * 326));
+}
+function dropNearest(x) {
+  var best = 0;
+  _drop.pts.forEach(function (p, i) { if (Math.abs(_drop.X(p.t) - x) < Math.abs(_drop.X(_drop.pts[best].t) - x)) best = i; });
+  return best;
+}
+function dropShow(i) {
+  var p = _drop.pts[i], x = _drop.X(p.t), g = document.getElementById('dropCross'), out = document.getElementById('dropRead');
+  if (!g || !out) return;
+  g.innerHTML = '<line x1="' + x + '" x2="' + x + '" y1="10" y2="148" stroke="var(--text3)"/><circle cx="' + x + '" cy="' + _drop.Y(p.pnl) + '" r="6" fill="var(--blue)" stroke="var(--surface)" stroke-width="2.5"/>';
+  out.innerHTML = dropReadHtml(i);
+}
+function dropReadHtml(i) {
+  var p = _drop.pts[i], day = _eqDay(p.t), on = tradesOnDay(_drop.trades, day), below = _drop.high[i] - p.pnl;
+  var what = !on.length ? 'No trade closed' : on.length === 1 ? esc(on[0].t.ticker) + ' ' + fmtPnl(on[0].pnl)
+    : on.length + ' trades ' + fmtPnl(on.reduce(function (s, o) { return s + o.pnl; }, 0));
+  var key = on.length ? 'day:' + day : '';
+  return _insTap(key) + 'read"' + _insClick(key) + '><span><b>' + fmtDateLong(day) + '</b><small>' + what + '</small></span><span class="n"><b>' + fmtPnl(p.pnl) + '</b><small>' +
+    (below > 0.005 ? fmtMoney(below) + ' below your high' : 'At your high') + '</small></span>' + (key ? INS_GO : '') + _insTapEnd(key);
+}
+
+function dropPanelHtml(pts, trades) {
   var title = 'Largest drop', sub = 'The biggest fall of your closed profit from a high point. Also called max drawdown.';
   var d = calcLargestDrop(pts);
   if (!d) return _insEmpty(title, sub, 'No drop yet. Your closed profit has only gone up.');
+  var top = -Infinity;
+  _drop = { pts: pts, trades: trades || [], high: pts.map(function (p) { return (top = Math.max(top, p.pnl)); }) };
+  var dayKey = function (p) { var k = _eqDay(p.t); return tradesOnDay(_drop.trades, k).length ? 'day:' + k : ''; };
   return '<div class="panel">' + _insHead(title, sub) +
     '<div class="ins-hero"><span class="n" style="color:var(--red)">-' + fmtMoney(d.drop) + '</span>' + (d.pct !== null ? '<small class="n">' + d.pct.toFixed(1) + '% of your money</small>' : '') + '</div>' +
-    '<div class="ins-chart">' + dropChartSvg(pts, d) + '</div><div class="ins-rows">' +
-    _insRow('High point', fmtPnl(d.high.pnl) + ' · ' + fmtDateLong(_eqDay(d.high.t))) +
-    _insRow('Low point', fmtPnl(d.low.pnl) + ' · ' + fmtDateLong(_eqDay(d.low.t))) +
+    '<div class="ins-chart" onpointerdown="dropTouch(event)" onpointermove="dropTouch(event)">' + dropChartSvg(pts, d) + '</div><div class="ins-read" id="dropRead" aria-live="polite">' + DROP_HINT + '</div><div class="ins-rows">' +
+    _insRow('High point', fmtPnl(d.high.pnl) + ' · ' + fmtDateLong(_eqDay(d.high.t)), '', dayKey(d.high)) +
+    _insRow('Low point', fmtPnl(d.low.pnl) + ' · ' + fmtDateLong(_eqDay(d.low.t)), '', dayKey(d.low)) +
     _insRow('Time to recover', d.recoverDays === null ? 'Not yet' : plural(d.recoverDays, 'day', 'days')) +
     _insRow('Now', d.belowHigh > 0.005 ? fmtMoney(d.belowHigh) + ' below your high' : 'At your highest', d.belowHigh > 0.005 ? 'var(--red)' : 'var(--green)') + '</div></div>';
 }
@@ -86,6 +151,7 @@ function dropChartSvg(pts, d) {
   var step = _niceStep(Math.max(hi - lo, 1)); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
   var t0 = pts[0].t, t1 = pts[pts.length - 1].t;
   var X = function (t) { return L + (t - t0) / Math.max(t1 - t0, 1) * (W - L - R); }, Y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+  if (_drop) { _drop.X = X; _drop.Y = Y; }
   var line = function (a) { return a.map(function (p, i) { return (i ? 'L' : 'M') + X(p.t).toFixed(1) + ' ' + Y(p.pnl).toFixed(1); }).join(''); };
   var lab = function (v) { var a = Math.abs(v), s = a >= 1e6 ? +(a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? +(a / 1e3).toFixed(1) + 'K' : (+a.toFixed(2)).toLocaleString('en-US'); return (v < 0 ? '-' : '') + s; };
   var out = '';
@@ -96,7 +162,7 @@ function dropChartSvg(pts, d) {
   out += '<rect x="' + x0 + '" y="' + T + '" width="' + Math.max(x1 - x0, 1) + '" height="' + (H - T - B) + '" fill="var(--red-bg)"/>' +
     '<path d="' + line(pts) + '" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>' +
     '<path d="' + line(pts.filter(function (p) { return p.t >= d.high.t && p.t <= d.low.t; })) + '" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' + dot(d.high) + dot(d.low);
-  return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Closed profit over time, with the largest drop marked">' + out + '</svg>';
+  return '<svg id="dropSvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Closed profit over time, with the largest drop marked">' + out + '<g id="dropCross"></g></svg>';
 }
 
 function holdingPanelHtml(closed) {
@@ -108,9 +174,9 @@ function holdingPanelHtml(closed) {
   var zero = neg > 0 ? Math.max(2, Math.min(72, neg / (pos + neg) * 72)) : 0, unit = 72 / Math.max(pos + neg, 0.01);
   var rows = g.map(function (x) {
     var w = Math.min(72, Math.abs(x.avg) * unit), few = x.n < HOLD_MIN, minus = x.avg < 0;
-    return '<div class="hold' + (few ? ' few' : '') + '"><div><b>' + x.name + '</b><small class="n">' + plural(x.n, 'trade', 'trades') + ' · ' + Math.round(x.wins) + '% wins</small></div>' +
+    return _insTap('hold:' + x.i) + 'hold' + (few ? ' few' : '') + '"' + _insClick('hold:' + x.i) + '><div><b>' + x.name + '</b><small class="n">' + plural(x.n, 'trade', 'trades') + ' · ' + Math.round(x.wins) + '% wins' + INS_GO + '</small></div>' +
       '<div class="hold-bar"><i style="left:' + zero + '%"></i><u style="' + (minus ? 'left:' + Math.max(0, zero - w) + '%;border-radius:4px 0 0 4px;background:var(--red)' : 'left:' + zero + '%;border-radius:0 4px 4px 0;background:var(--green)') + ';width:' + w + '%"></u>' +
-      '<span class="n" style="left:calc(' + (zero + (minus ? 0 : w)) + '% + 8px)">' + fmtPnl(x.avg) + '</span></div>' + (few ? '<small>Too few trades to judge yet</small>' : '') + '</div>';
+      '<span class="n" style="left:calc(' + (zero + (minus ? 0 : w)) + '% + 8px)">' + fmtPnl(x.avg) + '</span></div>' + (few ? '<small>Too few trades to judge yet</small>' : '') + '</button>';
   }).join('');
   var best = g.filter(function (x) { return x.n >= HOLD_MIN && x.avg > 0.005; }).sort(function (a, b) { return b.avg - a.avg; })[0];
   return '<div class="panel">' + _insHead(title, sub) + '<div class="ins-rows">' + rows + '</div><div class="ins-note">' +
@@ -122,11 +188,13 @@ function moneyPanelHtml(trades, accounts) {
   var title = 'Where your money is', sub = 'Open trades at cost, plus cash.';
   var m = calcMoneySpread(trades, accounts);
   if (!m) return _insEmpty(title, sub, 'No open trades right now.');
+  _insSyms = m.rows.map(function (r) { return r.names || null; });
   var topPct = m.top.value / m.total * 100, loss = m.top.value * 0.1;
   return '<div class="panel">' + _insHead(title, sub) +
     '<div class="ins-hero"><span class="n">' + Math.round(topPct) + '%</span><small>in one symbol, ' + esc(m.top.name) + '</small></div><div class="ins-rows">' +
     m.rows.map(function (r, i) {
-      return '<div class="spread"><div><b>' + esc(r.name) + '</b><span class="n"><small>' + fmtMoney(r.value) + '</small> ' + (r.pct < 1 ? '<1' : Math.round(r.pct)) + '%</span></div><div class="spread-bar"><i style="width:' + Math.max(r.pct, 0.5) + '%;background:' + (r.cash ? 'var(--text3)' : i === 0 ? 'var(--gold)' : 'var(--blue)') + '"></i></div></div>';
+      var key = r.names ? 'sym:' + i : '';
+      return _insTap(key) + 'spread"' + _insClick(key) + '><div><b>' + esc(r.name) + '</b><span class="n"><small>' + fmtMoney(r.value) + '</small> ' + (r.pct < 1 ? '<1' : Math.round(r.pct)) + '%' + (key ? INS_GO : '') + '</span></div><div class="spread-bar"><i style="width:' + Math.max(r.pct, 0.5) + '%;background:' + (r.cash ? 'var(--text3)' : i === 0 ? 'var(--gold)' : 'var(--blue)') + '"></i></div>' + _insTapEnd(key);
     }).join('') + '</div><div class="ins-note"><b>If ' + esc(m.top.name) + (m.top.allLong ? ' falls 10%' : ' moves 10% against you') + ',</b> you lose about ' + fmtMoney(loss) + ', or ' + (topPct / 10).toFixed(1) + '% of your money.</div></div>';
 }
 
@@ -141,7 +209,7 @@ function insightsLockedHtml(n) {
 function renderInsights(trades, closed, profitFactorCard) {
   if (!isPro()) return insightsLockedHtml(closed.length);
   var accounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function (a) { return a.id === filterAccountId; });
-  return dropPanelHtml(equitySeries(trades, accounts)) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
-    (closed.length ? '<div class="panel"><div class="panel-header"><div class="panel-title">P&amp;L by Day of Week</div></div><div class="chart-wrap"><canvas id="dayChart"></canvas></div></div>' +
+  return dropPanelHtml(equitySeries(trades, accounts), trades) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
+    (closed.length ? '<div class="panel"><div class="panel-header"><div class="panel-title">P&amp;L by Day of Week</div></div><div class="chart-wrap"><canvas id="dayChart"></canvas></div><div class="ins-hint">Tap a bar to see its trades</div></div>' +
       '<div class="stats-row ins-pf">' + profitFactorCard + '</div>' + renderDurationStats(closed) : '');
 }

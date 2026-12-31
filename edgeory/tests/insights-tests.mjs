@@ -48,6 +48,29 @@ ok('many symbols: five and the rest', m.rows.length === 6 && m.rows[5].name === 
 ok('nothing open says so', /No open trades/.test(ctx.moneyPanelHtml([trade({})], [acc])));
 ok('a symbol cannot inject markup', !/<img/.test(ctx.moneyPanelHtml([open('<IMG SRC=X>', 5)], []).toLowerCase().replace(/&lt;img/g, '')));
 
+// The trades behind each number
+const part = trade({ id: 'part', status: 'open', exit: null, exit_date: null, qty: 6, original_qty: 10, partial_closes: [{ id: 'p', qty: 4, price: 15, date: '2026-01-02', fees: 0, fees_mode: '$', basis: 10 }] });
+ctx.filterAccountId = 'all'; ctx.state.trades = [...closed, part, open('BBB', 5), open('A&B', 9)];
+ok('a holding group opens exactly its trades', g.every((x) => ctx.insightsList('ins:hold:' + x.i).trades.length === x.n));
+let list = ctx.insightsList('ins:day:2026-01-02');
+ok('a day opens the trades that paid that day, part sales too', list.trades.some((t) => t.id === 'part') && near(list.pnl(part), 20));
+ok('a weekday opens the trades closed on it', ctx.insightsList('ins:wd:5').trades.every((t) => new Date(t.exit_date + 'T12:00').getDay() === 5) && ctx.insightsList('ins:wd:5').trades.length > 0);
+let html = ctx.moneyPanelHtml(ctx.state.trades, [acc]);
+const syms = [...html.matchAll(/ins:sym:(\d+)/g)].map((m) => ctx.insightsList('ins:sym:' + m[1]));
+ok('a symbol opens its open trades, cash opens nothing', syms.length === 3 && syms.every((s) => s.open && s.trades.length === 1 && s.trades[0].status === 'open'));
+ctx.filterAccountId = 'other';
+ok('only the chosen account is listed', ctx.insightsList('ins:hold:0').trades.length === 0);
+ctx.filterAccountId = 'all';
+const one = trade({ ticker: '<b>X', exit: 48, exit_date: '1970-01-03' });
+const chart = pts([[1, 0], [2, 380], [3, 100], [4, 100]]);
+html = ctx.dropPanelHtml(chart, [one]);
+ok('the high point opens its day, a day without trades does not', /ins:day:1970-01-03/.test(html) && !/ins:day:1970-01-04/.test(html));
+const at = (i) => ctx.dropNearest(vm(ctx, i));
+function vm(c, i) { return 44 + i / 3 * (326 - 44 - 8); }
+ok('a touch finds the nearest day', at(0) === 0 && at(1.1) === 1 && at(1.9) === 2 && ctx.dropNearest(-50) === 0 && ctx.dropNearest(999) === 3);
+ok('it reads the day, the profit and the trade, safely', /03 Jan 1970/.test(ctx.dropReadHtml(1)) && /At your high/.test(ctx.dropReadHtml(1)) && /&lt;b&gt;X/.test(ctx.dropReadHtml(1)) && !/<b>X/.test(ctx.dropReadHtml(1)));
+ok('and how far below the high it was', /280(\.00)? below your high/.test(ctx.dropReadHtml(2)) && /No trade closed/.test(ctx.dropReadHtml(2)));
+
 const free = load({ store: { tl_early: '0' } }).ctx;
 ok('without Pro only the description shows', /See what makes you money/.test(free.renderInsights(closed, closed, 'PF')) && !/PF|ins-chart|dayChart/.test(free.renderInsights(closed, closed, 'PF')));
 const over = read('js/app.js').split('function renderAnalytics()')[1].split('\n}\n')[0].split("_anTab === 'insights') {")[1].split('  }\n').slice(1).join('');
