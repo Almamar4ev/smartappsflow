@@ -2602,6 +2602,10 @@ function reportData(sel) {
     openCost: open.reduce(function(s, o){ return s + o.cost; }, 0)
   };
 }
+function reportAccountName(sel) {
+  var acc = sel.accId === 'all' ? null : state.accounts.find(function(a){ return a.id === sel.accId; });
+  return acc ? acc.name : 'All Accounts';
+}
 function reportPeriodLabel(sel) {
   if (sel.from && sel.to) return sel.from + ' to ' + sel.to;
   if (sel.from) return 'From ' + sel.from;
@@ -2720,37 +2724,8 @@ function exportExcel() {
   if (typeof XLSX === 'undefined') { showToast('Excel library not loaded — connect to internet first', 'error'); return; }
   var R = reportData();
   if (!R.rows.length && !R.open.length) { showToast('No trades in this period', 'error'); return; }
-  var pnlHdr = 'Net P&L' + (currCode() === 'NONE' ? '' : ' (' + currCode() + ')');
-  var n2 = function(v){ return parseFloat((v || 0).toFixed(2)); }, n4 = function(v){ return parseFloat((v || 0).toFixed(4)); };
-  var rows = R.rows.map(function(r){
-    var o = { Symbol: r.t.ticker, Direction: r.t.direction, Type: r.t.type || '', Status: r.statusLabel,
-      'Entry Date': r.t.entry_date || '', 'Sell Date': r.last, 'Avg Entry': n4(calcAvgPrice(r.t)), 'Avg Exit': n4(r.avgExit),
-      'Shares Sold': r.qty, 'Cost of Shares Sold': n2(r.cost), Fees: reportFeeText(r.t) };
-    o[pnlHdr] = n2(r.pnl);
-    o['P&L (%)'] = r.cost > 0 ? n2(r.pnl / r.cost * 100) : 0;
-    o.Notes = r.t.notes || '';
-    return o;
-  });
-  var ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Symbol: 'No sells in this period' }]);
-  XLSX.utils.sheet_add_aoa(ws, [
-    ['SUMMARY · ' + reportPeriodLabel(R.sel)],
-    ['Realized P&L', n2(R.pnl)],
-    ['P&L % on shares sold', R.pct != null ? n2(R.pct) : 0],
-    ['Trades closed', R.closed],
-    ['Partly sold', R.partly],
-    ['Win rate (trades closed in the period, whole-trade result)', R.closed ? (R.wins / R.closed * 100).toFixed(1) + '%' : '—'],
-    ['Open positions at cost' + (R.sel.to ? ' on ' + R.sel.to : ' (today)'), n2(R.openCost)],
-    ['P&L counts the sells made in this period, on the day they happened.']
-  ], { origin: { r: rows.length + 3, c: 0 } });
-  ws['!cols'] = [{wch:10},{wch:10},{wch:12},{wch:11},{wch:12},{wch:12},{wch:11},{wch:11},{wch:11},{wch:16},{wch:14},{wch:13},{wch:10},{wch:20}];
   var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Realized');
-  var ows = XLSX.utils.json_to_sheet(R.open.length ? R.open.map(function(o){
-    return { Symbol: o.t.ticker, Direction: o.t.direction, 'Entry Date': o.t.entry_date || '', 'Shares Held': o.qty,
-      'Avg Cost': n4(o.avg), 'Cost': n2(o.cost), Notes: o.t.notes || '' };
-  }) : [{ Symbol: 'No open positions' }]);
-  ows['!cols'] = [{wch:10},{wch:10},{wch:12},{wch:12},{wch:11},{wch:12},{wch:20}];
-  XLSX.utils.book_append_sheet(wb, ows, 'Open positions');
+  reportSheets(R, reportAccountName(R.sel)).forEach(function(x){ XLSX.utils.book_append_sheet(wb, x[1], x[0]); }); // report-page.js
   var b64 = XLSX.write(wb, {type:'base64', bookType:'xlsx'});
   saveReport('edgeory-report-' + today() + '.xlsx', b64, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   closeModal('reportModal');
@@ -2767,11 +2742,7 @@ function exportPDF() {
   var pageW = 297, margin = 10, rowH = 7, cs = currSym();
   var money = function(v){ return cs + fmtReportNum(v); };
   var signed = function(v){ return (v >= 0 ? '+' : '-') + cs + fmtReportNum(Math.abs(v)); };
-  var accName = (function(){
-    if (R.sel.accId === 'all') return 'All Accounts';
-    var acc = state.accounts.find(function(a){ return a.id === R.sel.accId; });
-    return acc ? acc.name : 'All Accounts';
-  })();
+  var accName = reportAccountName(R.sel);
 
   // With sells in the period a page of numbers and charts comes first (report-page.js);
   // only open positions: the short header below is enough.
