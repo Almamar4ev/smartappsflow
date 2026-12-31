@@ -2649,6 +2649,58 @@ function saveFileSmart(filename, base64, mime) {
     } catch(e){ showToast('Download failed: ' + e.message, 'error'); return Promise.resolve(false); }
   }
 }
+// "Save to phone": Android's save window (native-android/SaveFilePlugin.java), where the
+// user picks the folder. The share sheet does not list the phone's file manager.
+function canSaveToPhone() {
+  var Cap = window.Capacitor;
+  return isNativeApp() && !!(Cap && Cap.Plugins && Cap.Plugins.SaveFile && Cap.Plugins.Filesystem);
+}
+// Resolves true once the file is saved; false if the user cancelled or it failed.
+function saveToPhone(filename, base64, mime) {
+  var P = window.Capacitor.Plugins, FS = P.Filesystem;
+  var clean = function() { FS.deleteFile({ path: filename, directory: 'CACHE' }).catch(function(){}); };
+  return FS.writeFile({ path: filename, data: base64, directory: 'CACHE' })
+    .then(function(){ return P.SaveFile.save({ name: filename, mime: mime }); })
+    .then(function(r){
+      clean();
+      if (!r || !r.saved) return false;
+      showToast('File saved', 'success');
+      return true;
+    })
+    .catch(function(){
+      clean();
+      showToast('Could not save the file. Try Share instead.', 'error');
+      return false;
+    });
+}
+function saveSheetRow(onclick, ico, color, label, cap) {
+  return moreItem(onclick, icon(ico, 20), label + '<span class="it-cap">' + cap + '</span>', '›', color);
+}
+function showSaveSheet(title, body) {
+  var modal = document.getElementById('saveSheet');
+  if (!modal) {
+    modal = document.createElement('div'); modal.id = 'saveSheet'; modal.className = 'modal-overlay';
+    modal.innerHTML = '<div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="saveSheetTitle"><div class="modal-header"><div class="modal-title" id="saveSheetTitle"></div><button class="icon-btn" aria-label="Close" onclick="closeModal(\'saveSheet\')"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body" id="saveSheetBody"></div></div>';
+    document.body.appendChild(modal);
+  }
+  document.getElementById('saveSheetTitle').textContent = title;
+  document.getElementById('saveSheetBody').innerHTML = body;
+  openModal('saveSheet');
+}
+// PDF and Excel reports: in the Android app, ask where the file goes.
+var _reportFile = null;
+function saveReport(filename, base64, mime) {
+  if (!canSaveToPhone()) { saveFileSmart(filename, base64, mime); return; }
+  _reportFile = { name: filename, data: base64, mime: mime };
+  showSaveSheet('Save report', '<div class="grp">' +
+    saveSheetRow('sendReport(true)', 'save', 'var(--green)', 'Save to phone', 'Choose a folder, such as Downloads') +
+    saveSheetRow('sendReport(false)', 'link', 'var(--blue)', 'Share', 'Google Drive, WhatsApp, email') + '</div>');
+}
+function sendReport(toPhone) {
+  var f = _reportFile; _reportFile = null;
+  closeModal('saveSheet');
+  if (f) (toPhone ? saveToPhone : saveFileSmart)(f.name, f.data, f.mime);
+}
 function reportFeeText(t) { return t.fees_mode === '%' ? (t.fees || 0) + '% of profit' : currSym() + (t.fees || 0); }
 function exportExcel() {
   if (typeof XLSX === 'undefined') { showToast('Excel library not loaded — connect to internet first', 'error'); return; }
@@ -2686,7 +2738,7 @@ function exportExcel() {
   ows['!cols'] = [{wch:10},{wch:10},{wch:12},{wch:12},{wch:11},{wch:12},{wch:20}];
   XLSX.utils.book_append_sheet(wb, ows, 'Open positions');
   var b64 = XLSX.write(wb, {type:'base64', bookType:'xlsx'});
-  saveFileSmart('edgeory-report-' + today() + '.xlsx', b64, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  saveReport('edgeory-report-' + today() + '.xlsx', b64, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   closeModal('reportModal');
 }
 
@@ -2772,7 +2824,7 @@ function exportPDF() {
     doc.text('Page ' + p + ' of ' + totalPages, pageW - margin, 203, {align: 'right'});
   }
   var b64 = doc.output('datauristring').split('base64,').pop();
-  saveFileSmart('edgeory-report-' + today() + '.pdf', b64, 'application/pdf');
+  saveReport('edgeory-report-' + today() + '.pdf', b64, 'application/pdf');
   closeModal('reportModal');
 }
 
@@ -2791,7 +2843,7 @@ function stripPhotos(stateObj) {
   copy.trades.forEach(function(t){ t.photos = []; });
   return copy;
 }
-function downloadBackup(includePhotos) {
+function downloadBackup(includePhotos, toPhone) {
   try {
     var stateToSave = includePhotos ? state : stripPhotos(state);
     var lsGet = function(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return localStorage.getItem(k); } };
@@ -2802,36 +2854,34 @@ function downloadBackup(includePhotos) {
     var json = JSON.stringify(backup, null, 2);
     var date = localDateStr(new Date());
     var b64 = btoa(unescape(encodeURIComponent(json)));
-    saveFileSmart('edgeory-backup-' + (includePhotos?'full':'trades') + '-' + date + '.json', b64, 'application/json').then(function(ok){
-      if (!ok) return; // cancelled share sheet: not a backup
+    (toPhone ? saveToPhone : saveFileSmart)('edgeory-backup-' + (includePhotos?'full':'trades') + '-' + date + '.json', b64, 'application/json').then(function(ok){
+      if (!ok) return; // cancelled or failed: not a backup
       try { localStorage.setItem('tl_last_backup', date); } catch(e2) {}
       if (currentView === 'more' || currentView === 'accounts') renderMain();
     });
   } catch(e) { showToast('Backup failed: ' + e.message, 'error'); }
 }
+var _backupPhotos = true;
 function backupData() {
-  var fullKB = getBackupSizeKB(true); var tradesKB = getBackupSizeKB(false);
-  var fullMB = fullKB > 1024 ? (fullKB/1024).toFixed(1)+' MB' : fullKB+' KB';
-  var tradesMB = tradesKB > 1024 ? (tradesKB/1024).toFixed(1)+' MB' : tradesKB+' KB';
-  var modal = document.getElementById('backupModal');
-  if (!modal) {
-    modal = document.createElement('div'); modal.id = 'backupModal'; modal.className = 'modal-overlay';
-    modal.innerHTML = '<div class="modal" style="max-width:340px"><div class="modal-header"><div class="modal-title">Backup Data</div><button class="icon-btn" onclick="closeModal(\'backupModal\')"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body" id="backupModalBody"></div></div>';
-    document.body.appendChild(modal);
-  }
-  document.getElementById('backupModalBody').innerHTML =
-    '<p style="color:var(--text2);font-size:calc(13px*var(--fz));margin-bottom:16px">Choose what to include in your backup:</p>' +
-    '<div style="display:grid;gap:10px">' +
-      '<div style="background:var(--surface2);border-radius:12px;padding:16px;cursor:pointer;border:1px solid var(--border2)" onclick="downloadBackup(true);closeModal(\'backupModal\')">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="font-weight:700;font-size:calc(14px*var(--fz))">Full Backup</div><div style="font-family:var(--mono);font-size:calc(12px*var(--fz));color:var(--gold)">' + fullMB + '</div></div>' +
-        '<div style="font-size:calc(12px*var(--fz));color:var(--text3)">All trades + photos + calculator saves</div>' +
-      '</div>' +
-      '<div style="background:var(--surface2);border-radius:12px;padding:16px;cursor:pointer;border:1px solid var(--border2)" onclick="downloadBackup(false);closeModal(\'backupModal\')">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="font-weight:700;font-size:calc(14px*var(--fz))">Trades Only</div><div style="font-family:var(--mono);font-size:calc(12px*var(--fz));color:var(--green)">' + tradesMB + '</div></div>' +
-        '<div style="font-size:calc(12px*var(--fz));color:var(--text3)">All trade data, no photos — small file</div>' +
-      '</div>' +
-    '</div><p style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:14px;text-align:center">Save to Google Drive or send via WhatsApp</p>';
-  openModal('backupModal');
+  _backupPhotos = true;
+  renderBackupSheet();
+}
+function renderBackupSheet() {
+  var photos = state.trades.reduce(function(n, t){ return n + (t.photos ? t.photos.length : 0); }, 0);
+  var size = function(withPhotos) { var kb = getBackupSizeKB(withPhotos); return kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.max(kb, 1) + ' KB'; };
+  var withPhotos = _backupPhotos && photos > 0;
+  showSaveSheet('Back up data',
+    '<div class="n" style="font-size:calc(14px*var(--fz));color:var(--text2);margin-bottom:12px">' + plural(state.trades.length, 'trade', 'trades') + ', ' + plural(state.accounts.length, 'account', 'accounts') + ' · ' + size(withPhotos) + '</div>' +
+    (photos ? '<button type="button" class="sw-row" role="switch" aria-checked="' + withPhotos + '" onclick="_backupPhotos=!_backupPhotos;renderBackupSheet()"><span>Include photos<span class="it-cap">' + plural(photos, 'photo', 'photos') + '. Makes a larger file</span></span><span class="sw' + (withPhotos ? ' on' : '') + '"><i></i></span></button>' : '') +
+    '<div class="grp">' + (isNativeApp()
+      ? (canSaveToPhone() ? saveSheetRow('startBackup(true)', 'save', 'var(--green)', 'Save to phone', 'Choose a folder, such as Downloads') : '') +
+        saveSheetRow('startBackup(false)', 'link', 'var(--blue)', 'Share', 'Google Drive, WhatsApp, email')
+      : saveSheetRow('startBackup(false)', 'save', 'var(--green)', 'Download', 'Saves a file on this device')) + '</div>');
+}
+function startBackup(toPhone) {
+  var photos = _backupPhotos && state.trades.some(function(t){ return t.photos && t.photos.length; });
+  closeModal('saveSheet');
+  downloadBackup(photos, toPhone);
 }
 function _readErrText(e) {
   if (!e) return 'unknown';

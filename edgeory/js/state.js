@@ -10,7 +10,7 @@ var APP_PACKAGE_ID = 'com.tradelog.pro'; // Play package — never rename
 // Shown once after each web release, whether the user tapped Update or the new
 // version applied by itself after the app was closed (Later). Must equal sw.js
 // CACHE / UPDATE_NOTE — tests/pwa-tests.mjs enforces it.
-var WHATS_NEW_ID = 'edgeory-v47';
+var WHATS_NEW_ID = 'edgeory-v48';
 var WHATS_NEW_TEXT = 'Edgeory 1.2.2: performance improvements and small enhancements.';
 
 // ==========================================================================
