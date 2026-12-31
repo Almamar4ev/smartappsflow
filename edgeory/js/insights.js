@@ -205,10 +205,26 @@ function insightsLockedHtml(n) {
     row('Where your money is', 'How much depends on one symbol') + row('Best days', 'Profit by day of the week') + row('Profit factor', 'What you make for each ' + esc(currSym()) + '1 you lose') +
     '<button class="btn btn-primary pro-buy" onclick="openPro()">See Edgeory Pro</button></div>';
 }
+// Without Pro: the user's own results, blurred, each under the question it answers
+// (owner, 31 Dec 2026: a new user must see what Pro adds before paying).
+function insightsTeaserHtml(trades, closed, accounts) {
+  var pts = equitySeries(trades, accounts), cards = '';
+  // One big button: the ids, handlers and buttons of the real panel are taken out.
+  var one = function (question, html) {
+    cards += '<button type="button" class="panel ins-tease" onclick="openPro()"><b>' + question + '</b><div inert aria-hidden="true">' +
+      html.replace(/ (?:id|on[a-z]+)="[^"]*"/g, '').replace(/<(\/?)button/g, '<$1div') + '</div></button>';
+  };
+  if (calcLargestDrop(pts)) one('How much did you lose in your worst stretch?', dropPanelHtml(pts, trades));
+  if (calcHoldingGroups(closed).length) one('Which trades pay you more: short or long?', holdingPanelHtml(closed));
+  if (calcMoneySpread(trades, accounts)) one('How much depends on one symbol?', moneyPanelHtml(trades, accounts));
+  if (!cards) return insightsLockedHtml(closed.length);
+  return '<div class="panel ins-lock"><h3>Your answers are ready</h3><p>Worked out from the ' + plural(closed.length, 'trade', 'trades') + ' you closed.</p>' +
+    '<button class="btn btn-primary pro-buy" onclick="openPro()">See them with Pro</button></div>' + cards;
+}
 // profitFactor: the existing stat card; built in renderAnalytics from the same numbers as before.
 function renderInsights(trades, closed, profitFactorCard) {
-  if (!isPro()) return insightsLockedHtml(closed.length);
   var accounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function (a) { return a.id === filterAccountId; });
+  if (!isPro()) return closed.length ? insightsTeaserHtml(trades, closed, accounts) : insightsLockedHtml(0);
   return dropPanelHtml(equitySeries(trades, accounts), trades) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
     (closed.length ? '<div class="panel"><div class="panel-header"><div class="panel-title">P&amp;L by Day of Week</div></div><div class="chart-wrap"><canvas id="dayChart"></canvas></div><div class="ins-hint">Tap a bar to see its trades</div></div>' +
       '<div class="stats-row ins-pf">' + profitFactorCard + '</div>' + renderDurationStats(closed) : '');

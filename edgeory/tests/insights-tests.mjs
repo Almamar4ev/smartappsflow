@@ -72,7 +72,12 @@ ok('it reads the day, the profit and the trade, safely', /03 Jan 1970/.test(ctx.
 ok('and how far below the high it was', /280(\.00)? below your high/.test(ctx.dropReadHtml(2)) && /No trade closed/.test(ctx.dropReadHtml(2)));
 
 const free = load({ store: { tl_early: '0' } }).ctx;
-ok('without Pro only the description shows', /See what makes you money/.test(free.renderInsights(closed, closed, 'PF')) && !/PF|ins-chart|dayChart/.test(free.renderInsights(closed, closed, 'PF')));
+free.filterAccountId = 'all';
+ok('no closed trades, no Pro: only the description', /See what makes you money/.test(free.renderInsights([], [], 'PF')) && !/PF|ins-chart|dayChart/.test(free.renderInsights([], [], 'PF')));
+const tease = free.renderInsights([...many, trade({ exit: 2, exit_date: '2026-02-02' }), open('BBB', 5)], [...many, trade({ exit: 2, exit_date: '2026-02-02' })], 'PF');
+ok('without Pro the results are blurred under their questions', (tease.match(/ins-tease/g) || []).length === 3 && /Your answers are ready/.test(tease) && !/PF|dayChart/.test(tease));
+ok('and a tap anywhere on them only opens Pro', !/openMonthTradesModal|dropTouch|id="/.test(tease) && (tease.match(/onclick="openPro\(\)"/g) || []).length === 4 && (tease.match(/<button/g) || []).length === 4);
+ok('a question without an answer is left out', !/worst stretch/.test(free.renderInsights(many, many, 'PF')) && /short or long/.test(free.renderInsights(many, many, 'PF')));
 const over = read('js/app.js').split('function renderAnalytics()')[1].split('\n}\n')[0].split("_anTab === 'insights') {")[1].split('  }\n').slice(1).join('');
 ok('the free overview keeps its cards and has none of the Pro ones', /Win Rate/.test(over) && /ROI/.test(over) && !/Profit Factor|dayChart|renderDurationStats/.test(over));
 done();
