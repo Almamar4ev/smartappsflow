@@ -53,7 +53,7 @@ function renderFilterBar() {
     });
     badge.innerHTML = '<select class="filter-select" onchange="setAccountFilter(this.value)">' + opts + '</select>';
   } else if (currentView === 'accounts') {
-    badge.innerHTML = '<button class="btn btn-primary btn-sm keep-mobile" onclick="openNewAccountModal()">+ New</button>';
+    badge.innerHTML = '<button class="btn btn-primary btn-sm keep-mobile" onclick="openNewAccountModal()">+ New' + (canAddAccount() ? '' : PRO_CHIP) + '</button>';
   } else {
     badge.innerHTML = '';
   }
@@ -1342,6 +1342,7 @@ function renderAccountsView() {
 // ACCOUNT MODAL
 // ==========================================================================
 function openNewAccountModal() {
+  if (!proAllowsAccount()) return;
   var titleEl = document.getElementById('accountModalTitle');
   if (titleEl) titleEl.textContent = 'New Account';
   var n = document.getElementById('f_acc_name'); if (n) n.value = '';
@@ -1550,6 +1551,7 @@ function saveAccount() {
       acc.broker = document.getElementById('acc_broker').value;
     }
   } else {
+    if (!proAllowsAccount()) return;
     var newAcc = {id: 'acc_' + Date.now(), name: name, startingCapital: capital,
       broker: document.getElementById('acc_broker').value, type: _accType,
       transactions: [], createdAt: new Date().toISOString()};
@@ -2992,9 +2994,10 @@ function applyBackupText(text, noQuestion) {
 // With Google Drive on this phone, ask where the backup is.
 function restoreData() {
   if (!driveAuth()) { restoreFromFile(); return; }
-  showSaveSheet('Restore backup', '<div class="grp">' +
-    saveSheetRow('driveRestore()', 'link', 'var(--blue)', 'From Google Drive', 'Backups made by Automatic backup') +
-    saveSheetRow('closeModal(\'saveSheet\');restoreFromFile()', 'folder', 'var(--green)', 'From a file', 'A backup you saved yourself') + '</div>');
+  // Drive stays here without Pro too: someone who paid, on a new phone, may look new at first.
+  var drive = saveSheetRow('driveRestore()', 'link', 'var(--blue)', 'From Google Drive', 'Backups made by Automatic backup');
+  var file = saveSheetRow('closeModal(\'saveSheet\');restoreFromFile()', 'folder', 'var(--green)', 'From a file', 'A backup you saved yourself');
+  showSaveSheet('Restore backup', '<div class="grp">' + (isPro() ? drive + file : file + drive) + '</div>');
 }
 function restoreFromFile() {
   // Android WebView/Capacitor: (1) do not detach <input> before click returns a file,

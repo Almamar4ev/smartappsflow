@@ -67,6 +67,15 @@ ok('an expired token is replaced once', (await p.ctx.driveBackup(false)) === 'do
 ok('and not forever', k === 'consent' && q.web().length === 2);
 ok('the token is never stored', !/k\d"/.test(JSON.stringify(q.store)));
 
+// Free since before Pro: the right follows the user's Google Drive to a new phone.
+p = phone(); await p.ctx.driveBackup(true); ok('a buyer is not marked as an early user', !('early' in p.fs[0].appProperties));
+p.store.tl_early = '1'; await p.ctx.driveBackup(true);
+ok('an early user is, outside the backup text', p.fs[0].appProperties.early === '1' && !/early/.test(p.fs[0].body));
+const marked = p.fs;
+p = phone({ n: 0, files: marked, cfg: null, pro: null }); ok('a new phone starts without Pro', !p.ctx.isPro());
+await p.ctx.driveRestore(); ok('opening the backups in Drive gives it back', p.ctx.isPro() && p.store.tl_early === '1');
+p = phone({ n: 0, files: [file('z', '2026-01-01', 'otherphone', 3)], cfg: null, pro: null }); await p.ctx.driveRestore();
+ok("someone else's backups give nothing", !p.ctx.isPro() && p.store.tl_early === '0');
 p = phone({ pro: null }); ok('no Pro: nothing is sent', (await p.ctx.driveBackup(true)) === 'off' && p.web().length === 0);
 p.ctx.driveTouch(); ok('and nothing is planned', p.ctx._drive.timer === null);
 p = phone({ cfg: { email: 'me@example.com', auto: false } }); p.ctx.driveTouch(); p.ctx.driveFlush(); await tick();

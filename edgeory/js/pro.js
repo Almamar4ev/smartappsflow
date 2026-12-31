@@ -2,7 +2,7 @@
 // Classic script, loaded after app.js. isPro() is the one check every Pro feature uses.
 //
 // - Free: logging trades, accounts, journal, calculators, basic analytics, manual backup,
-//   restore, Trading 212 file. Pro: automatic backup, full analytics, screenshot import
+//   restore, Trading 212 file, 2 accounts. Pro: any number of accounts, automatic backup, full analytics, screenshot import
 //   and PDF/Excel reports (the last two with a few free tries).
 // - Whoever used Edgeory before Pro keeps everything free (decideEarlyUser).
 // - The purchase belongs to the buyer's Google account. Google Play is asked on every
@@ -15,6 +15,7 @@ var PRO_PRODUCT_ID = 'edgeory_pro_lifetime';
 var PRO_TEST_PRICE = '$4.99';
 var PRO_PENDING = 'Payment is pending. Pro opens as soon as Google Play confirms it.';
 var FREE_TRIES = 3;
+var FREE_ACCOUNTS = 2;
 var PRO_CHIP = '<span class="pro-chip">PRO</span>';
 var _pro = { phase: 'idle', note: '', price: '', ready: null, lastSync: 0, taps: [] };
 
@@ -61,9 +62,18 @@ function proAllows(kind) {
   openPro();
   return false;
 }
-function openPro() {
+// Only adding is limited (owner, 31 Dec 2026): accounts that exist, or come back from a
+// backup, always keep working.
+function canAddAccount() { return isPro() || state.accounts.length < FREE_ACCOUNTS; }
+function proAllowsAccount() {
+  if (canAddAccount()) return true;
+  openPro('Free includes ' + FREE_ACCOUNTS + ' accounts. Pro has no limit.');
+  return false;
+}
+// why: a line on top of the page when a limit brought the user here.
+function openPro(why) {
   _modalStack.slice().forEach(closeModal);
-  _pro.phase = 'idle'; _pro.note = ''; _pro.from = currentView;
+  _pro.phase = 'idle'; _pro.note = ''; _pro.why = why || ''; _pro.from = currentView;
   setView('pro');
   initProBilling();
 }
@@ -180,13 +190,14 @@ function renderPro() {
       '<button class="btn pro-restore" onclick="restorePro()"' + (busy ? ' disabled' : '') + '>Restore purchase</button>' +
       (PRO_BILLING === 'test' ? '<p class="pro-note">Test build: nothing is charged.</p>' : '');
   }
-  return '<div class="pro-head"><h2>Know what works.<br>Never lose a trade.</h2>' + (isPro() ? '' : '<p>Pay once. No subscription.</p>') + '</div>' +
+  return (_pro.why && !isPro() ? '<p class="pro-why" role="status">' + esc(_pro.why) + '</p>' : '') + '<div class="pro-head"><h2>Know what works.<br>Never lose a trade.</h2>' + (isPro() ? '' : '<p>Pay once. No subscription.</p>') + '</div>' +
     '<div class="grp">' +
       row(driveIcon(20), 'Automatic backup', (native ? '' : 'In the Android app. ') + 'Every change is saved to your Google Drive. New phone? Get it all back.') +
       row(icon('trending', 20), 'Full analytics', 'Largest drop, holding time, best months and days, profit factor and where your money is.') +
       row(icon('camera', 20), 'Screenshot import', (native ? '' : 'In the Android app. ') + 'Add trades from broker screenshots, as many as you like.') +
       row(icon('doc', 20), 'PDF and Excel reports', 'Any period, ready to print or share.') +
+      row(icon('bank', 20), 'Unlimited accounts', 'One for each broker or strategy. Free includes ' + FREE_ACCOUNTS + '.') +
     '</div>' + foot +
     (_pro.note ? '<p class="pro-note" role="status">' + esc(_pro.note) + '</p>' : '') +
-    (isPro() ? '' : '<p class="pro-note">Logging trades, accounts, journal, calculators and saving a backup to your phone stay free.</p>');
+    (isPro() ? '' : '<p class="pro-note">Logging trades, ' + FREE_ACCOUNTS + ' accounts, journal, calculators and saving a backup to your phone stay free.</p>');
 }

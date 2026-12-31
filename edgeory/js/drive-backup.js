@@ -92,9 +92,14 @@ function driveList() {
     .then(function (j) {
       return ((j && j.files) || []).filter(function (f) { return f && /^edgeory-.*\.json$/.test(f.name || ''); }).map(function (f) {
         var p = f.appProperties || {};
-        return { id: String(f.id), when: f.modifiedTime, day: String(p.day || ''), device: String(p.device || ''), trades: parseInt(p.trades, 10) || 0, accounts: parseInt(p.accounts, 10) || 0, photos: p.photos === '1' };
+        return { id: String(f.id), when: f.modifiedTime, day: String(p.day || ''), device: String(p.device || ''), trades: parseInt(p.trades, 10) || 0, accounts: parseInt(p.accounts, 10) || 0, photos: p.photos === '1', early: p.early === '1' };
       });
     });
+}
+// Someone who had Edgeory before Pro keeps it free on a new phone too. The mark is a property of
+// the Drive file, in a folder only Edgeory can open; it is never in the backup text, which can be passed on.
+function driveKeepEarly(files) {
+  if (_lsGet('tl_early') !== '1' && files.some(function (f) { return f.early; })) _lsSet('tl_early', '1');
 }
 // Resumable upload in two steps: works for any size, and an interrupted one leaves the old file whole.
 function driveUpload(body, meta, id) {
@@ -161,6 +166,7 @@ function driveBackup(force) {
     var target = driveTarget(files, device, day, trades);
     var meta = { name: 'edgeory-' + device + '-' + day + '.json', mimeType: 'application/json',
       appProperties: { device: device, day: day, trades: String(trades), accounts: String(accounts), photos: photos ? '1' : '0' } };
+    if (_lsGet('tl_early') === '1') meta.appProperties.early = '1';
     if (!target) meta.parents = ['appDataFolder'];
     return driveUpload(body, meta, target && target.id).then(function () {
       if (driveCfg()) driveSet({ last: new Date().toISOString(), trades: trades, accounts: accounts, print: print, error: '' });
@@ -255,6 +261,7 @@ function driveRestore() {
     if (cfg && e && e.kind === 'consent') return driveToken(cfg.email, true).then(driveList);
     throw e;
   }).then(function (files) {
+    driveKeepEarly(files);
     driveBusy('');
     _drive.files = files;
     if (!files.length) { showToast('No backup in this Google Drive', 'info'); return; }

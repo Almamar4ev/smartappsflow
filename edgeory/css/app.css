@@ -949,6 +949,8 @@ html.tour-on .content.view-enter > *{animation:none!important}
 .pro-card small,.pro-row small{display:block;font-size:calc(13px*var(--fz));color:var(--text2);margin-top:2px;line-height:1.4}
 .pro-row{display:flex;gap:14px;padding:13px 16px;border-bottom:1px solid var(--border);align-items:flex-start}
 .grp>.pro-row:last-child{border-bottom:none}
+.btn-primary .pro-chip{background:#fff;color:var(--blue);margin-left:8px}
+.pro-why{margin-bottom:14px;padding:11px 14px;border-radius:12px;background:var(--blue-bg);color:var(--text);font-size:calc(14px*var(--fz));font-weight:600}
 .pro-head{padding:6px 6px 16px}
 .pro-head h2{font-size:calc(24px*var(--fz));font-weight:700;line-height:1.25}
 .pro-head p{font-size:calc(14px*var(--fz));color:var(--text2);margin-top:8px}

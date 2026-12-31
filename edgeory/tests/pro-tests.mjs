@@ -64,5 +64,18 @@ ok('the web points to the Android app and cannot sell', /Get it on Google Play/.
 for (let i = 0; i < 9; i++) a.ctx.proVersionTap();
 ok('the test switch does nothing in the real app', !('tl_pro_as_new' in a.store));
 a.store.tl_early = '1'; a.store.tl_pro_as_new = '1'; ok('and a leftover test mark takes nothing away', a.ctx.isPro());
+{
+  const n = load({ store: { tl_early: '0' }, state: { accounts: [{ id: 'a' }], trades: [] } });
+  ok('a free user can add a second account', n.ctx.proAllowsAccount() && n.ctx.currentView !== 'pro');
+  n.ctx.state.accounts.push({ id: 'b' });
+  ok('the third opens Pro and says why', !n.ctx.proAllowsAccount() && n.ctx.currentView === 'pro' && /pro-why[^>]*>Free includes 2 accounts/.test(n.ctx.renderPro()) && n.ctx.state.accounts.length === 2);
+  n.ctx.openPro(); ok('opened from elsewhere it says nothing about accounts on top', !/pro-why/.test(n.ctx.renderPro()));
+  n.store.tl_pro = '1'; n.ctx.state.accounts = Array.from({ length: 30 }, (_, i) => ({ id: 'x' + i }));
+  ok('Pro has no limit', n.ctx.proAllowsAccount());
+  n.store.tl_pro = null; delete n.store.tl_pro; n.store.tl_early = '1';
+  ok('nor do users from before Pro', n.ctx.proAllowsAccount());
+  ok('both ways to a new account ask first', /function openNewAccountModal\(\) \{\s+if \(!proAllowsAccount\(\)\) return;/.test(app) && /if \(!proAllowsAccount\(\)\) return;\s+var newAcc/.test(app));
+  ok('restoring never drops or locks accounts', !/canAddAccount|proAllowsAccount|FREE_ACCOUNTS/.test(app.slice(app.indexOf('function applyBackupText('), app.indexOf('function restoreFromFile('))));
+}
 ok('locked features check Pro', ['exportExcel', 'exportPDF', 'openReportModal', 'startScreenshotImport'].every((n) => new RegExp('function ' + n + '\\([^)]*\\) \\{[\\s\\S]{0,260}proAllows\\(').test(app)));
 await T(); done();
