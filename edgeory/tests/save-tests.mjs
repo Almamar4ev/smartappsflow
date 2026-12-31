@@ -11,7 +11,7 @@ function assert(name, cond) {
 const part = (from, to) => app.slice(app.indexOf(from), app.indexOf(to, app.indexOf(from)));
 const code = part('function canSaveToPhone()', 'function reportFeeText(') + part('function getBackupSizeKB(', 'function _readErrText(');
 
-async function phone({ native = true, plugin = true, save = () => Promise.resolve({ saved: true }), photos = 0 } = {}) {
+async function phone({ native = true, plugin = true, save = () => Promise.resolve({ saved: true }), photos = 0, pro = true } = {}) {
   const log = [], store = {}, els = {};
   const el = () => ({ set innerHTML(v) { this.html = v; }, get innerHTML() { return this.html; }, textContent: '' });
   const Plugins = { Filesystem: {
@@ -27,7 +27,7 @@ async function phone({ native = true, plugin = true, save = () => Promise.resolv
     saveFileSmart: (n) => { log.push(['share', n]); return Promise.resolve(true); },
     moreItem: (click, i, label) => '<b onclick="' + click + '">' + label + '</b>', icon: () => '',
     plural: (n, a, b) => n + ' ' + (n === 1 ? a : b), localDateStr: () => '2026-12-31', normalizeFontSize: (v) => v, currCode: () => 'USD',
-    countTry: (k) => log.push(['try', k]), currentView: 'x', renderMain() {}, btoa, unescape, encodeURIComponent, JSON, Math, Date, Promise,
+    isPro: () => pro, countTry: (k) => log.push(['try', k]), currentView: 'x', renderMain() {}, btoa, unescape, encodeURIComponent, JSON, Math, Date, Promise,
   };
   vm.runInNewContext(code, ctx);
   const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -76,6 +76,13 @@ assert('then saves the report', p.log.some((l) => l[0] === 'save' && l[1] === 'r
 assert('a saved report counts one try', p.log.filter((l) => l[0] === 'try' && l[1] === 'report').length === 1);
 p = await phone({ save: () => Promise.resolve({ saved: false }) }); p.ctx.saveReport('r.pdf', 'x', 'application/pdf'); p.ctx.sendReport(true); await p.settle();
 assert('a cancelled report costs nothing', !p.has('try'));
+
+p = await phone({ pro: false }); p.ctx.backupData();
+assert('without Pro the backup is saved to the phone only', /startBackup\(true\)/.test(p.sheet()) && !/startBackup\(false\)/.test(p.sheet()));
+p = await phone({ pro: false, plugin: false }); p.ctx.backupData();
+assert('but never left with no way to save', /startBackup\(false\)/.test(p.sheet()));
+p = await phone({ pro: false, native: false }); p.ctx.backupData();
+assert('the web app still downloads without Pro', /Download/.test(p.sheet()));
 
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);

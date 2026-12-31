@@ -188,5 +188,5 @@ function renderPro() {
       row(icon('doc', 20), 'PDF and Excel reports', 'Any period, ready to print or share.') +
     '</div>' + foot +
     (_pro.note ? '<p class="pro-note" role="status">' + esc(_pro.note) + '</p>' : '') +
-    (isPro() ? '' : '<p class="pro-note">Logging trades, accounts, journal, calculators and manual backup stay free.</p>');
+    (isPro() ? '' : '<p class="pro-note">Logging trades, accounts, journal, calculators and saving a backup to your phone stay free.</p>');
 }

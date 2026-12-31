@@ -2886,7 +2886,8 @@ function renderBackupSheet() {
     (photos ? '<button type="button" class="sw-row" role="switch" aria-checked="' + withPhotos + '" onclick="_backupPhotos=!_backupPhotos;renderBackupSheet()"><span>Include photos<span class="it-cap">' + plural(photos, 'photo', 'photos') + '. Makes a larger file</span></span><span class="sw' + (withPhotos ? ' on' : '') + '"><i></i></span></button>' : '') +
     '<div class="grp">' + (isNativeApp()
       ? (canSaveToPhone() ? saveSheetRow('startBackup(true)', 'save', 'var(--green)', 'Save to phone', 'Choose a folder, such as Downloads') : '') +
-        saveSheetRow('startBackup(false)', 'link', 'var(--blue)', 'Share', 'Google Drive, WhatsApp, email')
+        // Sharing a backup is Pro; free users save the file on the phone (owner, 31 Dec 2026).
+        (isPro() || !canSaveToPhone() ? saveSheetRow('startBackup(false)', 'link', 'var(--blue)', 'Share', 'Google Drive, WhatsApp, email') : '')
       : saveSheetRow('startBackup(false)', 'save', 'var(--green)', 'Download', 'Saves a file on this device')) + '</div>');
 }
 function startBackup(toPhone) {
