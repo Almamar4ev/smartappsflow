@@ -27,7 +27,7 @@ async function phone({ native = true, plugin = true, save = () => Promise.resolv
     saveFileSmart: (n) => { log.push(['share', n]); return Promise.resolve(true); },
     moreItem: (click, i, label) => '<b onclick="' + click + '">' + label + '</b>', icon: () => '',
     plural: (n, a, b) => n + ' ' + (n === 1 ? a : b), localDateStr: () => '2026-12-31', normalizeFontSize: (v) => v, currCode: () => 'USD',
-    currentView: 'x', renderMain() {}, btoa, unescape, encodeURIComponent, JSON, Math, Date, Promise,
+    countTry: (k) => log.push(['try', k]), currentView: 'x', renderMain() {}, btoa, unescape, encodeURIComponent, JSON, Math, Date, Promise,
   };
   vm.runInNewContext(code, ctx);
   const settle = () => new Promise((r) => setTimeout(r, 5));
@@ -65,12 +65,17 @@ assert('without the plugin only sharing is offered', !/startBackup\(true\)/.test
 p = await phone({ native: false }); p.ctx.backupData();
 assert('the web app offers a download', /Download/.test(p.sheet()) && !/Save to phone/.test(p.sheet()));
 p.ctx.saveReport('r.pdf', 'x', 'application/pdf');
-assert('a web report downloads straight away', p.has('share'));
+await p.settle();
+assert('a web report downloads straight away and counts one try', p.has('share') && p.log.filter((l) => l[0] === 'try').length === 1);
 
 p = await phone(); p.ctx.saveReport('r.pdf', 'x', 'application/pdf');
 assert('a phone report asks first', /sendReport\(true\)/.test(p.sheet()) && !p.has('save') && !p.has('share'));
 p.ctx.sendReport(true); await p.settle();
 assert('then saves the report', p.log.some((l) => l[0] === 'save' && l[1] === 'r.pdf' && l[2] === 'application/pdf') && !p.store.tl_last_backup);
+
+assert('a saved report counts one try', p.log.filter((l) => l[0] === 'try' && l[1] === 'report').length === 1);
+p = await phone({ save: () => Promise.resolve({ saved: false }) }); p.ctx.saveReport('r.pdf', 'x', 'application/pdf'); p.ctx.sendReport(true); await p.settle();
+assert('a cancelled report costs nothing', !p.has('try'));
 
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);

@@ -6,7 +6,7 @@ function setView(view, accountId) {
   if (view !== 'trades') { window._tradeFilter = 'all'; window._tradeSearch = ''; }
   if (view === 'calendar') { tradeLayout = 'calendar'; view = 'trades'; }
   currentView = view;
-  var titles = {dashboard:'Dashboard',trades:'Trade Log',calendar:'Calendar',calculators:'Calculators',analytics:'Analytics',accounts:'Accounts',journal:'Daily Journal',more:'More',formulas:'Formulas & Definitions',import:'Import from screenshot','import-review':'Review import'};
+  var titles = {dashboard:'Dashboard',trades:'Trade Log',calendar:'Calendar',calculators:'Calculators',analytics:'Analytics',accounts:'Accounts',journal:'Daily Journal',more:'More',formulas:'Formulas & Definitions',import:'Import from screenshot','import-review':'Review import',pro:'Edgeory Pro',drive:'Automatic backup'};
   var titleEl = document.getElementById('topbarTitle');
   if (titleEl) titleEl.textContent = titles[view] || '';
   document.querySelectorAll('.nav-item').forEach(function(el){ el.classList.remove('active'); });
@@ -38,7 +38,7 @@ function markViewEnter(view) {
 }
 
 function goBackFromMore() {
-  setView('more');
+  setView(currentView === 'pro' && _pro.from === 'analytics' ? 'analytics' : 'more');
 }
 
 function renderFilterBar() {
@@ -663,6 +663,8 @@ function renderMain() {
   else if (currentView === 'formulas')    mc.innerHTML = renderFormulasPage();
   else if (currentView === 'import')      mc.innerHTML = renderImportGuide();
   else if (currentView === 'import-review') mc.innerHTML = renderImportReview();
+  else if (currentView === 'pro')         mc.innerHTML = renderPro();
+  else if (currentView === 'drive')       mc.innerHTML = renderDrive();
   if (currentView === 'calculators') {
     setTimeout(function(){ switchCalc('pos'); renderPosSaved(); renderCompoundSaved(); renderAvgSaved(); }, 60);
   }
@@ -2520,6 +2522,7 @@ function saveAddBuy(deposit) {
 // EXPORT / REPORT
 // ==========================================================================
 function openReportModal() {
+  if (!proAllows('report')) return;
   // Populate account select
   var sel = document.getElementById('rep_account');
   if (sel) {
@@ -2685,12 +2688,14 @@ function showSaveSheet(title, body) {
   }
   document.getElementById('saveSheetTitle').textContent = title;
   document.getElementById('saveSheetBody').innerHTML = body;
+  var toast = document.getElementById('toast');
+  if (toast && toast.classList) toast.classList.remove('show'); // it would cover the sheet's buttons
   openModal('saveSheet');
 }
 // PDF and Excel reports: in the Android app, ask where the file goes.
 var _reportFile = null;
 function saveReport(filename, base64, mime) {
-  if (!canSaveToPhone()) { saveFileSmart(filename, base64, mime); return; }
+  if (!canSaveToPhone()) { saveFileSmart(filename, base64, mime).then(reportSaved); return; }
   _reportFile = { name: filename, data: base64, mime: mime };
   showSaveSheet('Save report', '<div class="grp">' +
     saveSheetRow('sendReport(true)', 'save', 'var(--green)', 'Save to phone', 'Choose a folder, such as Downloads') +
@@ -2699,10 +2704,12 @@ function saveReport(filename, base64, mime) {
 function sendReport(toPhone) {
   var f = _reportFile; _reportFile = null;
   closeModal('saveSheet');
-  if (f) (toPhone ? saveToPhone : saveFileSmart)(f.name, f.data, f.mime);
+  if (f) (toPhone ? saveToPhone : saveFileSmart)(f.name, f.data, f.mime).then(reportSaved);
 }
+function reportSaved(ok) { if (ok) countTry('report'); }
 function reportFeeText(t) { return t.fees_mode === '%' ? (t.fees || 0) + '% of profit' : currSym() + (t.fees || 0); }
 function exportExcel() {
+  if (!proAllows('report')) return;
   if (typeof XLSX === 'undefined') { showToast('Excel library not loaded — connect to internet first', 'error'); return; }
   var R = reportData();
   if (!R.rows.length && !R.open.length) { showToast('No trades in this period', 'error'); return; }
@@ -2743,6 +2750,7 @@ function exportExcel() {
 }
 
 function exportPDF() {
+  if (!proAllows('report')) return;
   var jsPDFLib = (window.jspdf || window.jsPDF);
   if (!jsPDFLib) { showToast('PDF library not loaded — connect to internet first', 'error'); return; }
   var jsPDF = jsPDFLib.jsPDF;
@@ -2843,14 +2851,17 @@ function stripPhotos(stateObj) {
   copy.trades.forEach(function(t){ t.photos = []; });
   return copy;
 }
+// Everything a backup holds: the file the user saves and the Google Drive copy are the same.
+function buildBackup(includePhotos) {
+  var lsGet = function(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return localStorage.getItem(k); } };
+  return {version:'tl_v3', schemaVersion:3, date:new Date().toISOString(), includesPhotos:includePhotos, state:includePhotos ? state : stripPhotos(state),
+    savedCalcs:{pos:JSON.parse(localStorage.getItem('tl_pos_calcs')||'[]'),comp:JSON.parse(localStorage.getItem('tl_comp_calcs')||'[]'),avg:JSON.parse(localStorage.getItem('tl_avg_calcs')||'[]')},
+    journals: lsGet('tl_journals'), templates: lsGet('tl_templates'), profile: lsGet('tl_profile'),
+    benchmark: lsGet('tl_benchmark'), prefs: {theme: localStorage.getItem('tl_theme'), font: normalizeFontSize(localStorage.getItem('tl_font')), showCurrency: localStorage.getItem('tl_show_currency'), currency: currCode()}};
+}
 function downloadBackup(includePhotos, toPhone) {
   try {
-    var stateToSave = includePhotos ? state : stripPhotos(state);
-    var lsGet = function(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return localStorage.getItem(k); } };
-    var backup = {version:'tl_v3', schemaVersion:3, date:new Date().toISOString(), includesPhotos:includePhotos, state:stateToSave,
-      savedCalcs:{pos:JSON.parse(localStorage.getItem('tl_pos_calcs')||'[]'),comp:JSON.parse(localStorage.getItem('tl_comp_calcs')||'[]'),avg:JSON.parse(localStorage.getItem('tl_avg_calcs')||'[]')},
-      journals: lsGet('tl_journals'), templates: lsGet('tl_templates'), profile: lsGet('tl_profile'),
-      benchmark: lsGet('tl_benchmark'), prefs: {theme: localStorage.getItem('tl_theme'), font: normalizeFontSize(localStorage.getItem('tl_font')), showCurrency: localStorage.getItem('tl_show_currency'), currency: currCode()}};
+    var backup = buildBackup(includePhotos);
     var json = JSON.stringify(backup, null, 2);
     var date = localDateStr(new Date());
     var b64 = btoa(unescape(encodeURIComponent(json)));
@@ -2935,24 +2946,14 @@ function readTextFromFile(file, onDone, onFail) {
   run();
 }
 
-function restoreData() {
-  // Android WebView/Capacitor: (1) do not detach <input> before click returns a file,
-  // (2) do not detach before the File bytes are copied — removing early makes FileReader fail.
-  var input = document.createElement('input');
-  input.type = 'file';
-  input.accept = '.json,application/json,text/json,text/plain,*/*';
-  input.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
-  var cleanup = function() {
-    if (input.parentNode) input.parentNode.removeChild(input);
-  };
-  var applyBackupText = function(text) {
-    try {
-      var backup = JSON.parse(text);
-      var raw = backup.state || backup;
-      if (!raw || !Array.isArray(raw.accounts) || !Array.isArray(raw.trades)) { showToast('Invalid backup file', 'error'); return; }
-      var loaded = sanitizeState(raw);
-      confirmSheet({ title: 'This will replace ALL current data. Continue?', ok: 'Replace', neutral: true,
-        extra: '<button class="btn btn-secondary" onclick="closeModal(\'confirmSheet\');backupData()">Back up first</button>' }, function() {
+// Replaces everything on this device with a backup. noQuestion: only when there is nothing here to lose.
+function applyBackupText(text, noQuestion) {
+  try {
+    var backup = JSON.parse(text);
+    var raw = backup.state || backup;
+    if (!raw || !Array.isArray(raw.accounts) || !Array.isArray(raw.trades)) { showToast('Invalid backup file', 'error'); return; }
+    var loaded = sanitizeState(raw);
+    var replaceAll = function() {
       if (!applyLoadedState(loaded)) { showToast('Invalid backup file', 'error'); return; }
       // "Replace ALL": data this device has but the backup does not (an older backup
       // without journals, templates or saved calculations) is cleared, not kept.
@@ -2981,8 +2982,28 @@ function restoreData() {
       }
       save(); renderSidebar(); renderMain();
       showToast('Backup restored successfully!', 'success');
-      });
-    } catch(err) { showToast('Restore failed: ' + err.message, 'error'); }
+    };
+    if (noQuestion) { replaceAll(); return; }
+    confirmSheet({ title: 'This will replace ALL current data. Continue?', ok: 'Replace', neutral: true,
+      extra: '<button class="btn btn-secondary" onclick="closeModal(\'confirmSheet\');backupData()">Back up first</button>' }, replaceAll);
+  } catch(err) { showToast('Restore failed: ' + err.message, 'error'); }
+}
+// With Google Drive on this phone, ask where the backup is.
+function restoreData() {
+  if (!driveAuth()) { restoreFromFile(); return; }
+  showSaveSheet('Restore backup', '<div class="grp">' +
+    saveSheetRow('driveRestore()', 'link', 'var(--blue)', 'From Google Drive', 'Backups made by Automatic backup') +
+    saveSheetRow('closeModal(\'saveSheet\');restoreFromFile()', 'folder', 'var(--green)', 'From a file', 'A backup you saved yourself') + '</div>');
+}
+function restoreFromFile() {
+  // Android WebView/Capacitor: (1) do not detach <input> before click returns a file,
+  // (2) do not detach before the File bytes are copied — removing early makes FileReader fail.
+  var input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json,text/json,text/plain,*/*';
+  input.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
+  var cleanup = function() {
+    if (input.parentNode) input.parentNode.removeChild(input);
   };
   input.onchange = function(e) {
     var file = e.target.files && e.target.files[0];
@@ -3576,8 +3597,8 @@ function renderAnalytics() {
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
   var closed = trades.filter(function(t){ return t.status === 'closed'; });
-  if (!closed.length) {
-    return '<div class="no-account-msg"><div style="font-size:calc(48px*var(--fzh))"></div><h3>No closed trades yet</h3><p>Close some trades to see your analytics.</p></div>';
+  if (_anTab !== 'insights' && !closed.length) {
+    return analyticsTabsHtml() + '<div class="no-account-msg" style="margin-top:14px"><div style="font-size:calc(48px*var(--fzh))"></div><h3>No closed trades yet</h3><p>Close some trades to see your analytics.</p></div>';
   }
   var pnls = closed.map(function(t){ return calcPnl(t); });
   var totalPnl = pnls.reduce(function(s,v){ return s+v; },0);
@@ -3624,15 +3645,6 @@ function renderAnalytics() {
   if (curStreakVal > 0) curStreakColor = 'var(--green)';
   else if (curStreakVal < 0) curStreakColor = 'var(--red)';
 
-  // P&L by day of week
-  var dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var dayPnl = [0,0,0,0,0,0,0], dayCnt = [0,0,0,0,0,0,0];
-  closed.forEach(function(t){
-    if (!t.exit_date) return;
-    var d = parseLocalDate(t.exit_date).getDay();
-    dayPnl[d] += calcPnl(t); dayCnt[d]++;
-  });
-
   // Monthly P&L
   var monthPnl = {};
   closed.forEach(function(t){
@@ -3647,13 +3659,16 @@ function renderAnalytics() {
   var grossLoss = Math.abs(losses.reduce(function(s,v){return s+v;},0));
   var pf = grossLoss > 0 ? (grossWin/grossLoss).toFixed(2) : '∞';
 
-  return '<div style="display:flex;flex-direction:column;gap:14px">' +
+  if (_anTab === 'insights') {
+    return '<div style="display:flex;flex-direction:column;gap:14px">' + analyticsTabsHtml() + renderInsights(trades, closed,
+      statCard('Profit Factor', pf, pf === '\u221e' ? 'No losses · closed only' : (pf >= 1 ? 'Above 1.0 is good' : 'Below 1.0: losing'), pf === '\u221e' ? 'var(--green)' : (pf >= 1 ? 'var(--green)' : 'var(--red)'))) + '</div>';
+  }
+  return '<div style="display:flex;flex-direction:column;gap:14px">' + analyticsTabsHtml() +
     // Summary stats
     '<div class="stats-row">' +
       statCard('Win Rate', wr, plural(wins.length,'win','wins') + ' · ' + plural(losses.length,'loss','losses'), 'var(--blue)') +
       statCard('Avg Win/Loss', (rr !== '—' && String(rr).indexOf('×') < 0 ? rr + '×' : rr), 'Avg win ÷ avg loss', 'var(--gold)') +
       statCard('ROI', roi, 'On invested trade value', pnlColor(totalPnl)) +
-      statCard('Profit Factor', pf, pf === '\u221e' ? 'No losses · closed only' : (pf >= 1 ? 'Above 1.0 is good' : 'Below 1.0: losing'), pf === '\u221e' ? 'var(--green)' : (pf >= 1 ? 'var(--green)' : 'var(--red)')) +
       statCard('Avg Win', fmtPnl(avgWin), 'Per winning trade', 'var(--green)') +
       statCard('Avg Loss', (avgLoss > 0 ? '-' : '') + fmtMoney(avgLoss), 'Per losing trade', avgLoss > 0 ? 'var(--red)' : 'var(--text3)') +
       statCard('Fees paid', fmtMoney(calcTotalFees(closed)), 'Total fees paid', 'var(--red)') +
@@ -3678,8 +3693,6 @@ function renderAnalytics() {
       '</div>' +
     '</div>' +
     // Charts
-    '<div class="panel"><div class="panel-header"><div class="panel-title">P&L by Day of Week</div></div>' +
-      '<div class="chart-wrap"><canvas id="dayChart"></canvas></div></div>' +
     '<div class="panel" id="monthlyPanel">' +
       '<div class="panel-header"><div class="panel-title" style="display:inline-flex;align-items:center;gap:6px">' + cicon('calendar',15,'var(--blue)') + ' Monthly P&L</div></div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px">' +
@@ -3696,7 +3709,6 @@ function renderAnalytics() {
     // Trade log summary table
     '<div class="panel"><div class="panel-header"><div class="panel-title">Top Performers</div></div>' +
       '<div class="table-wrap">' + renderTradesTable(closed.slice().sort(function(a,b){ return calcPnl(b)-calcPnl(a); }).slice(0,5)) + '</div></div>' +
-    renderDurationStats(closed) +
   '</div>';
 }
 
@@ -4643,18 +4655,19 @@ function renderMore() {
     var label = c.code === 'NONE' ? 'No symbol' : c.code + (c.sym.trim() !== c.code ? ' (' + c.sym.trim() + ')' : '');
     return '<option value="' + c.code + '"' + (c.code === cur ? ' selected' : '') + '>' + label + '</option>';
   }).join('');
-  return '<div class="cap" style="padding:2px 4px 0">Tools</div>' +
+  return proCardHtml() + '<div class="cap" style="padding:2px 4px 0">Tools</div>' +
     '<div class="grp">' +
       moreItem("setView('accounts')", icon('user',18), 'Accounts<span class="it-cap">Deposits and withdrawals</span>', state.accounts.length + ' ›', 'var(--blue)') +
       moreItem("setView('journal')", icon('book',18), 'Daily journal', 'Today ›', 'var(--blue)') +
-      moreItem("openReportModal()", icon('trending',18), 'Export report', 'PDF · Excel ›', 'var(--blue)') +
+      moreItem("openReportModal()", icon('trending',18), 'Export report' + (isPro() ? '' : PRO_CHIP + '<span class="it-cap">' + triesText('report', 'report', 'reports') + '</span>'), 'PDF · Excel ›', 'var(--blue)') +
     '</div>' +
     '<div class="cap" style="padding:2px 4px 0">Your data</div>' +
     '<div class="grp">' +
-      moreItem("backupData()", icon('save',18), 'Back up data' + (lastBackup ? '<span class="it-cap">Last backup ' + esc(fmtDateLong(lastBackup)) + '</span>' : '<span class="it-cap warn">No backup yet. Save a copy of your trades</span>'), '›', 'var(--green)') +
+      driveMoreRow() +
+      moreItem("backupData()", icon('save',18), 'Back up data' + (driveCfg() && driveCfg().last && isPro() ? '<span class="it-cap">Save a file yourself</span>' : lastBackup ? '<span class="it-cap">Last backup ' + esc(fmtDateLong(lastBackup)) + '</span>' : '<span class="it-cap warn">No backup yet. Save a copy of your trades</span>'), '›', 'var(--green)') +
       moreItem("restoreData()", icon('folder',18), 'Restore backup', '›', 'var(--green)') +
       // Screenshot import reads text with ML Kit on the phone: Android app only, hidden on the web.
-      (isNativeApp() ? moreItem("setView('import')", icon('camera',18), 'Import from screenshot', '4 brokers ›', 'var(--green)') : '') +
+      (isNativeApp() ? moreItem("setView('import')", icon('camera',18), 'Import from screenshot' + (isPro() ? '' : PRO_CHIP + '<span class="it-cap">' + triesText('import', 'import', 'imports') + '</span>'), '4 brokers ›', 'var(--green)') : '') +
       moreItem("importCSV()", icon('doc',18), 'Import from Trading 212<span class="it-cap">Export with Orders only, up to 12 months a file</span>', 'CSV ›', 'var(--green)') +
     '</div>' +
     '<div class="cap" style="padding:2px 4px 0">Preferences</div>' +
@@ -4678,7 +4691,7 @@ function renderMore() {
       moreItem("shareApp()", icon('link',18), 'Share app') +
       moreItem("rateApp()", icon('trophy',18), 'Rate Edgeory', '›', 'var(--gold)') +
     '</div>' +
-    '<div style="text-align:center;font-size:calc(12px*var(--fz));color:var(--text3);padding:4px 0">Edgeory ' + esc(APP_VERSION) + ' · data stays on this device</div>';
+    '<div style="text-align:center;font-size:calc(12px*var(--fz));color:var(--text3);padding:4px 0" onclick="proVersionTap()">Edgeory ' + esc(APP_VERSION) + (driveCfg() ? ' · backed up to your Google Drive' : ' · data stays on this device') + '</div>';
 }
 function renderFormulasPage() {
   var cards = document.querySelectorAll('#formulasModal .formula-card');
@@ -4962,6 +4975,7 @@ function startScreenshotImport(merge) {
     showToast('Available in the Android app', 'info');
     return;
   }
+  if (!proAllows('import')) return;
   _importMerge = !!merge;
   var input = document.createElement('input');
   input.type = 'file';
@@ -5225,6 +5239,7 @@ function confirmScreenshotImport(deposit) {
   if (deposit > 0) addLinkedDeposit(state.accounts.find(function(a){ return a.id === accId; }), deposit, first.date, trade.id, null, ticker);
   _importDraft = null;
   save();
+  countTry('import');
   renderSidebar();
   haptic('success');
   setView('trades');
@@ -5322,7 +5337,7 @@ function backStep() {
   }
   var drawer = document.getElementById('sideDrawer');
   if (drawer && drawer.classList.contains('open')) { closeDrawer(); return 'handled'; }
-  if (MORE_VIEWS[currentView]) { setView('more'); return 'handled'; }
+  if (MORE_VIEWS[currentView]) { goBackFromMore(); return 'handled'; }
   if (currentView !== 'dashboard') { setView('dashboard'); return 'handled'; }
   if (Date.now() - _backExitAt > 2000) {
     _backExitAt = Date.now();
@@ -5391,6 +5406,7 @@ function initApp() {
   // Must run before anything saves state, so a first-time visitor is not mistaken for a returning one.
   var returningUser = false;
   try { returningUser = !!(localStorage.getItem('tl_v3') || localStorage.getItem('tl_state_v2') || localStorage.getItem('tl_state')); } catch(e) {}
+  var proFirstRun = decideEarlyUser(returningUser);
   try { localStorage.removeItem('tl_sp500_cache'); } catch(e) {}
   initSheetSwipe();
   var verEl = document.getElementById('appVersionLabel');
@@ -5402,7 +5418,12 @@ function initApp() {
   // apps can change them while Edgeory is in the background: paint them again.
   setTimeout(function(){ syncSystemBars(); }, 1800);
   setTimeout(function(){ syncSystemBars(); }, 3500);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) syncSystemBars(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) { driveFlush(); return; }
+    syncSystemBars();
+    onProVisible();
+    driveTouch();
+  });
   try { updateCurrencyLabels(); } catch(e) {}
 
   // Load state from localStorage synchronously (always sanitize — IDs flow into onclick).
@@ -5427,7 +5448,10 @@ function initApp() {
   try {
     if (window.indexedDB) {
       loadFromDB(function() {
+        // The browser lost the small copy but the full one is here: still an early user.
+        if (proFirstRun && state.accounts.length) _lsSet('tl_early', '1');
         try { renderSidebar(); renderMain(); } catch(e) {}
+        driveTouch(); // anything the last session could not send
       });
     }
   } catch(e) {}
@@ -5452,6 +5476,7 @@ function initApp() {
     try { initWebBack(); } catch(e) {}
   }
   try { recordFirstInstall(); } catch(e) {}
+  setTimeout(function(){ initProBilling(); }, 3000);
   try { maybeShowWhatsNew(returningUser); } catch(e) {}
   setTimeout(function(){ try { if (typeof maybeOfferTour === 'function') maybeOfferTour(); } catch(e) {} }, 1200);
   setTimeout(function(){ try { maybeShowIosStorageTip(); } catch(e) {} }, 2600);

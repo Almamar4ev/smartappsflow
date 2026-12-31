@@ -59,6 +59,14 @@ jobs:
           cp index.html www/index.html
           cp css/app.css www/css/app.css
           cp js/*.js www/js/
+          # A manual build of a branch is only for trying the app on a phone: Pro is
+          # "bought" there without Google Play. main and pull requests keep real billing.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            sed -i "s/^var PRO_BILLING = 'play';/var PRO_BILLING = 'test';/" www/js/pro.js
+            grep -q "^var PRO_BILLING = 'test';" www/js/pro.js
+          else
+            grep -q "^var PRO_BILLING = 'play';" www/js/pro.js
+          fi
           # PWA assets: manifest.json and sw.js are required and must exist.
           cp manifest.json www/manifest.json
           cp sw.js www/sw.js
@@ -126,6 +134,9 @@ jobs:
           test -f "$DST/MainActivity.java"
           cp native-android/*.java "$DST/"
           grep -q 'registerPlugin(SystemBarsPlugin.class)' "$DST/MainActivity.java"
+          # DriveAuthPlugin asks Google for the automatic backup permission.
+          sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.android.gms:play-services-auth:21.5.1"/' android/app/build.gradle
+          grep -q 'play-services-auth:21.5.1' android/app/build.gradle
 
       # Capacitor 8 brings an Android Gradle Plugin and Gradle that support android-36.
       - name: Show Android Gradle Plugin + Gradle versions

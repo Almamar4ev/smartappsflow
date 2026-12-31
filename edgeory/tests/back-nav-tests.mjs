@@ -33,7 +33,8 @@ function makeEnv() {
     stack: ['root'], // history entries; last = current
   };
   const ctx = {
-    MORE_VIEWS: { journal: 1, accounts: 1, formulas: 1, import: 1, 'import-review': 1 },
+    MORE_VIEWS: { journal: 1, accounts: 1, formulas: 1, import: 1, 'import-review': 1, pro: 1, drive: 1 },
+    _pro: { from: 'analytics' },
     _modalStack: env.modals,
     get currentView() { return env.view; },
     setView(v) { env.view = v; env.log.push('view:' + v); },
@@ -55,7 +56,7 @@ function makeEnv() {
   vm.createContext(ctx);
   vm.runInContext(
     'var _backExitAt = 0; var _webGuardOn = false, _webGuardTimer = null;\n' +
-    ['backStep', 'pushWebBackGuard', 'initWebBack'].map((n) => extractFunction(appJs, n)).join('\n') +
+    ['goBackFromMore', 'backStep', 'pushWebBackGuard', 'initWebBack'].map((n) => extractFunction(appJs, n)).join('\n') +
     '\ninitWebBack();', ctx);
   env.tap = () => { if (docListeners.pointerdown) docListeners.pointerdown(); };
   env.back = () => {

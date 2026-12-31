@@ -1,0 +1,68 @@
+// Edgeory Pro: who has it, the free tries, and Google Play (real js/pro.js, stub store).
+import { load, checker, read } from './pro-helper.mjs';
+const { ok, done } = checker('Edgeory — Pro tests');
+const T = () => new Promise((r) => setTimeout(r, 5));
+
+ok('the source sells through Google Play, never the pretend store', /^var PRO_BILLING = 'play';$/m.test(read('js/pro.js')));
+const yml = read('../.github/workflows/build-tradelogpro.yml');
+ok('only a manual build of a branch switches to the pretend store', /workflow_dispatch \] && \[ "\$GITHUB_REF" != refs\/heads\/main \]/.test(yml) && yml.split("PRO_BILLING = 'test'").length === 3);
+
+let a = load();
+ok('the first run reports itself once', a.ctx.decideEarlyUser(false) === true && a.ctx.decideEarlyUser(true) === false);
+ok('a new user has no Pro, and later data does not change that', a.store.tl_early === '0' && !a.ctx.isPro());
+a = load(); a.ctx.decideEarlyUser(true);
+ok('someone with data before Pro keeps everything', a.ctx.isPro() && a.ctx.triesLeft('report') === Infinity);
+const app = read('js/app.js');
+ok('early status is decided before anything is saved', app.indexOf('decideEarlyUser(returningUser)') < app.indexOf('applyTheme(localStorage', app.indexOf('function initApp()')));
+a.store.tl_pro = '1';
+ok('neither status nor purchase goes into a backup', !/tl_early|tl_pro\b|tl_tries|tl_drive/.test(JSON.stringify(a.ctx.buildBackup(true))) && !/tl_early|tl_pro\b|tl_tries|tl_drive/.test(app.slice(app.indexOf('function buildBackup('), app.indexOf('function downloadBackup('))));
+
+a = load({ store: { tl_early: '0' } });
+ok('three free reports', a.ctx.triesLeft('report') === 3 && a.ctx.triesText('report', 'report', 'reports') === '3 free reports left');
+a.ctx.countTry('report'); a.ctx.countTry('report');
+ok('one left reads as one', a.ctx.triesText('report', 'report', 'reports') === '1 free report left' && a.ctx.proAllows('report'));
+a.ctx.countTry('report');
+ok('then the Pro page opens instead', a.ctx.proAllows('report') === false && a.ctx.currentView === 'pro');
+ok('reports and imports are counted apart', a.ctx.triesLeft('import') === 3);
+a.store.tl_tries_import = 'abc'; ok('a damaged counter is not a lockout', a.ctx.triesLeft('import') === 3);
+
+function store(over = {}) {
+  const calls = [];
+  const P = { getPurchases: () => Promise.resolve({ purchases: over.purchases || [] }), getProduct: () => Promise.resolve({ product: { priceString: '€4.99' } }),
+    purchaseProduct: () => { calls.push('buy'); return over.buy ? over.buy() : Promise.resolve({ purchaseState: '1' }); },
+    acknowledgePurchase: (o) => { calls.push('ack:' + o.purchaseToken); return Promise.resolve(); }, restorePurchases: () => Promise.resolve(), ...over.api };
+  return { ...load({ store: { tl_early: '0', ...over.store }, plugins: { NativePurchases: P } }), calls };
+}
+const mine = (o) => ({ productIdentifier: 'edgeory_pro_lifetime', purchaseState: '1', ...o });
+let s = store(); await s.ctx.initProBilling(); s.ctx.openPro();
+ok('the price comes from Google Play', /Get Pro · €4\.99/.test(s.ctx.renderPro()) && !/\$4\.99/.test(s.ctx.renderPro()));
+await s.ctx.buyPro();
+ok('buying opens Pro', s.ctx.isPro() && s.store.tl_pro === '1' && /You have Edgeory Pro/.test(s.ctx.renderPro()));
+s = store({ purchases: [mine({ isAcknowledged: false, purchaseToken: 'k' })] }); await s.ctx.initProBilling();
+ok('a purchase on this account is found at launch and acknowledged', s.ctx.isPro() && s.calls.includes('ack:k'));
+s = store({ store: { tl_pro: '1' } }); await s.ctx.initProBilling();
+ok('a refund closes Pro', !s.ctx.isPro());
+s = store({ store: { tl_pro: '1' }, api: { getPurchases: () => Promise.reject(new Error('offline')) } }); await s.ctx.initProBilling();
+ok('offline keeps Pro', s.ctx.isPro());
+s = store({ purchases: [mine({ purchaseState: '2' }), { productIdentifier: 'other', purchaseState: '1' }] }); await s.ctx.initProBilling();
+ok('a pending payment or another product is not Pro', !s.ctx.isPro());
+const err = (code) => () => Promise.reject(Object.assign(new Error('x'), { code }));
+s = store({ buy: err('USER_CANCELED') }); s.ctx.openPro(); await s.ctx.buyPro();
+ok('closing Google Play says nothing', !s.ctx.isPro() && !/role="status"/.test(s.ctx.renderPro()));
+s = store({ buy: err('PURCHASE_PENDING') }); s.ctx.openPro(); await s.ctx.buyPro();
+ok('a pending payment is explained', !s.ctx.isPro() && /Payment is pending/.test(s.ctx.renderPro()));
+let owned = []; s = store({ buy: () => { owned = [mine()]; return err('ITEM_ALREADY_OWNED')(); }, api: { getPurchases: () => Promise.resolve({ purchases: owned }) } });
+await s.ctx.buyPro();
+ok('already bought opens Pro', s.ctx.isPro());
+s = store({ buy: err('NETWORK_ERROR') }); s.ctx.openPro(); await s.ctx.buyPro();
+ok('a failure says nothing was charged and can be tried again', /not charged/.test(s.ctx.renderPro()) && !/disabled/.test(s.ctx.renderPro()));
+s = store(); s.ctx.openPro(); await s.ctx.restorePro();
+ok('restore without a purchase says so', /No purchase found/.test(s.ctx.renderPro()));
+
+a = load({ store: { tl_early: '0' } });
+ok('the web points to the Android app and cannot sell', /Get it on Google Play/.test(a.ctx.renderPro()) && !/Restore purchase/.test(a.ctx.renderPro()));
+for (let i = 0; i < 9; i++) a.ctx.proVersionTap();
+ok('the test switch does nothing in the real app', !('tl_pro_as_new' in a.store));
+a.store.tl_early = '1'; a.store.tl_pro_as_new = '1'; ok('and a leftover test mark takes nothing away', a.ctx.isPro());
+ok('locked features check Pro', ['exportExcel', 'exportPDF', 'openReportModal', 'startScreenshotImport'].every((n) => new RegExp('function ' + n + '\\([^)]*\\) \\{[\\s\\S]{0,260}proAllows\\(').test(app)));
+await T(); done();

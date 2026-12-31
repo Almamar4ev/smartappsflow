@@ -18,7 +18,7 @@ var WHATS_NEW_TEXT = 'Edgeory 1.2.2: performance improvements and small enhancem
 // ==========================================================================
 var state = {accounts:[],trades:[],activeAccountId:null};
 var currentView = 'dashboard';
-var MORE_VIEWS = { accounts: 1, journal: 1, formulas: 1, import: 1, 'import-review': 1 };
+var MORE_VIEWS = { accounts: 1, journal: 1, formulas: 1, import: 1, 'import-review': 1, pro: 1, drive: 1 };
 var tradeLayout = 'list';
 var _importDraft = null;
 var _importMerge = false;

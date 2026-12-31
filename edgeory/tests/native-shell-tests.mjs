@@ -22,7 +22,7 @@ assert('our system bar plugin has its own name', bars !== 'SystemBars');
 assert('the theme code calls our plugin', read('js/theme.js').includes('P.' + bars + '.setStyle('));
 const main = read('native-android/MainActivity.java');
 assert('every native plugin is registered before super.onCreate',
-  ['SystemBarsPlugin', 'InstallInfoPlugin', 'SaveFilePlugin'].every((c) => { const i = main.indexOf('registerPlugin(' + c + '.class)'); return i > 0 && i < main.indexOf('super.onCreate(savedInstanceState)'); }));
+  ['SystemBarsPlugin', 'InstallInfoPlugin', 'SaveFilePlugin', 'DriveAuthPlugin'].every((c) => { const i = main.indexOf('registerPlugin(' + c + '.class)'); return i > 0 && i < main.indexOf('super.onCreate(savedInstanceState)'); }));
 
 const start = app.indexOf('function recordFirstInstall()');
 const code = app.slice(start, app.indexOf('\n}\n', start) + 2);
@@ -49,10 +49,10 @@ assert('the date never goes into the backup file', app.split('tl_first_install')
 
 // Every plugin the app calls must exist under exactly that name. A wrong name gives no error,
 // only a missing plugin: screenshot import never worked on phones before 1.2.2 because of it.
-const native = ['SystemBarsPlugin', 'InstallInfoPlugin', 'SaveFilePlugin'].map((f) => /@CapacitorPlugin\(name = "([^"]+)"\)/.exec(read('native-android/' + f + '.java'))[1]);
+const native = ['SystemBarsPlugin', 'InstallInfoPlugin', 'SaveFilePlugin', 'DriveAuthPlugin'].map((f) => /@CapacitorPlugin\(name = "([^"]+)"\)/.exec(read('native-android/' + f + '.java'))[1]);
 const installed = Object.keys(pkg.dependencies).filter((n) => existsSync(new URL('../node_modules/' + n + '/dist/esm/index.js', import.meta.url)))
   .map((n) => (/registerPlugin\(['"]([^'"]+)/.exec(read('node_modules/' + n + '/dist/esm/index.js')) || [])[1]).filter(Boolean);
-const called = [...new Set(['app', 'theme', 'state', 'storage'].flatMap((f) => [...read('js/' + f + '.js').matchAll(/\b(?:Plugins|P)\.([A-Z]\w+)/g)].map((m) => m[1])))];
+const called = [...new Set(['app', 'theme', 'state', 'storage', 'pro', 'drive-backup'].flatMap((f) => [...read('js/' + f + '.js').matchAll(/\b(?:Plugins|P)\.([A-Z]\w+)/g)].map((m) => m[1])))];
 if (installed.length) {
   const wrong = called.filter((n) => !native.includes(n) && !installed.includes(n));
   assert('every plugin the app calls is installed under that name' + (wrong.length ? ' (unknown: ' + wrong + ')' : ''), wrong.length === 0 && called.length >= 8);

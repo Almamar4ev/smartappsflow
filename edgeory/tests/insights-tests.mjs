@@ -1,0 +1,55 @@
+// Insights: largest drop, holding time, where the money is (real js/insights.js). Invented trades.
+import { load, checker, read } from './pro-helper.mjs';
+const { ok, done } = checker('Edgeory — Insights tests');
+const day = 86400000, near = (a, b) => Math.abs(a - b) < 0.01;
+const pts = (list) => list.map(([d, pnl, bal]) => ({ t: d * day, pnl, bal: bal ?? 1000 + pnl }));
+let n = 0;
+const trade = (o) => ({ id: 't' + ++n, accountId: 'a', ticker: 'AAA', direction: 'Long', status: 'closed', entry: 10, exit: 11, qty: 10, original_qty: 10, entry_date: '2026-01-01', exit_date: '2026-01-02', fees: 0, fees_mode: '$', add_buys: [], partial_closes: [], ...o });
+const { ctx } = load({ store: { tl_early: '1' } });
+
+let d = ctx.calcLargestDrop(pts([[1, 0], [2, 500], [3, 200], [4, 350], [5, 100], [9, 600], [10, 550]]));
+ok('the drop runs from the high to the lowest point after it', near(d.drop, 400) && d.high.pnl === 500 && d.low.pnl === 100);
+ok('as a share of the money at the high', near(d.pct, 400 / 1500 * 100));
+ok('days to get back to the high', d.recoverDays === 4);
+ok('and where it stands now', near(d.belowHigh, 50));
+d = ctx.calcLargestDrop(pts([[1, 0, 1000], [2, 500, 1500], [3, 100, 5100], [4, 100, 600]]));
+ok('a deposit or withdrawal does not change the drop', near(d.drop, 400) && near(d.pct, 400 / 1500 * 100));
+ok('not recovered yet', d.recoverDays === null);
+ok('no percent without a known balance', ctx.calcLargestDrop(pts([[1, 0, 0], [2, -50, -50]])).pct === null);
+ok('losing from the start is a drop from zero', near(ctx.calcLargestDrop(pts([[1, 0], [2, -50]])).drop, 50));
+ok('only profits: no drop', ctx.calcLargestDrop(pts([[1, 0], [2, 50], [3, 90]])) === null && /No drop yet/.test(ctx.dropPanelHtml(pts([[1, 0], [2, 50]]))));
+ok('no trades: no drop', ctx.calcLargestDrop([]) === null);
+const later = pts([[1, 0], [2, 300], [3, 0], [4, 400], [5, 100]]);
+ok('of two equal drops the first is kept', ctx.calcLargestDrop(later).low.t === 3 * day);
+
+const closed = [trade({}), trade({ exit_date: '2026-01-01' }), trade({ exit_date: '2026-01-08' }), trade({ exit_date: '2026-01-09', exit: 5 }), trade({ exit_date: '2026-06-01' }), trade({ entry_date: '' }), trade({ exit_date: '' })];
+const g = ctx.calcHoldingGroups(closed);
+ok('trades go to the right group, empty groups are left out', g.map((x) => x.name + ':' + x.n).join() === 'Same day:1,1 to 7 days:2,1 to 4 weeks:1,Over 3 months:1');
+ok('averages and wins', near(g[1].avg, 10) && g[1].wins === 100 && near(g[2].avg, -50) && g[2].wins === 0);
+ok('a few trades never become "your best"', /Too few trades/.test(ctx.holdingPanelHtml(closed)) && !/Your best results/.test(ctx.holdingPanelHtml(closed)));
+const many = Array.from({ length: 5 }, () => trade({}));
+ok('five are enough', /Your best results: 1 to 7 days/.test(ctx.holdingPanelHtml(many)) && !/Too few/.test(ctx.holdingPanelHtml(many)));
+ok('a losing group is never the best', !/Your best results/.test(ctx.holdingPanelHtml(many.map((t) => ({ ...t, exit: 9 })))));
+ok('bars and values stay inside the row', [...ctx.holdingPanelHtml(closed).matchAll(/left:([\d.]+)%[^"]*;width:([\d.]+)%/g)].every((m) => +m[1] >= 0 && +m[1] + +m[2] <= 72.01));
+
+const open = (ticker, qty, o) => trade({ ticker, qty, original_qty: qty, status: 'open', exit: null, exit_date: null, ...o });
+const acc = { id: 'a', name: 'A', type: 'cash', startingCapital: 1000, transactions: [{ id: 'x', type: 'deposit', amount: 1000, date: '2026-01-01' }] };
+let trades = [open('AAA', 40), open('aaa', 10), open('BBB', 20), trade({})];
+ctx.state.trades = trades; ctx.state.accounts = [acc];
+let m = ctx.calcMoneySpread(trades, [acc]);
+ok('one symbol in several trades is counted together', m.top.name === 'AAA' && near(m.top.value, 500));
+ok('cash is what is left in the account', near(m.rows.find((r) => r.cash).value, 1000 - 700 + 10));
+ok('shares add up to 100%', near(m.rows.reduce((s, r) => s + r.pct, 0), 100));
+ok('a fall is worked out on the biggest symbol', /If AAA falls 10%,<\/b> you lose about \$50/.test(ctx.moneyPanelHtml(trades, [acc])));
+ok('a short is worded as moving against you', /moves 10% against you/.test(ctx.moneyPanelHtml([open('SSS', 10, { direction: 'Short' })], [])));
+trades = 'ABCDEFGH'.split('').map((x, i) => open(x, 10 + i));
+m = ctx.calcMoneySpread(trades, []);
+ok('many symbols: five and the rest', m.rows.length === 6 && m.rows[5].name === 'Other (3)' && near(m.rows.reduce((s, r) => s + r.pct, 0), 100));
+ok('nothing open says so', /No open trades/.test(ctx.moneyPanelHtml([trade({})], [acc])));
+ok('a symbol cannot inject markup', !/<img/.test(ctx.moneyPanelHtml([open('<IMG SRC=X>', 5)], []).toLowerCase().replace(/&lt;img/g, '')));
+
+const free = load({ store: { tl_early: '0' } }).ctx;
+ok('without Pro only the description shows', /See what makes you money/.test(free.renderInsights(closed, closed, 'PF')) && !/PF|ins-chart|dayChart/.test(free.renderInsights(closed, closed, 'PF')));
+const over = read('js/app.js').split('function renderAnalytics()')[1].split('\n}\n')[0].split("_anTab === 'insights') {")[1].split('  }\n').slice(1).join('');
+ok('the free overview keeps its cards and has none of the Pro ones', /Win Rate/.test(over) && /ROI/.test(over) && !/Profit Factor|dayChart|renderDurationStats/.test(over));
+done();

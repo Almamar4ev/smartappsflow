@@ -3,7 +3,7 @@
   "version": "1.2.2",
   "description": "Edgeory - Trading Journal",
   "scripts": {
-    "test": "node tests/financial-tests.mjs && node tests/security-tests.mjs && node tests/runtime-guard-tests.mjs && node tests/pwa-tests.mjs && node tests/display-tests.mjs && node tests/phase101-tests.mjs && node tests/format-tests.mjs && node tests/screenshot-import-tests.mjs && node tests/calculator-tests.mjs && node tests/back-nav-tests.mjs && node tests/saved-calc-tests.mjs && node tests/cash-tests.mjs && node tests/audit-tests.mjs && node tests/photo-storage-tests.mjs && node tests/native-shell-tests.mjs && node tests/save-tests.mjs"
+    "test": "node tests/financial-tests.mjs && node tests/security-tests.mjs && node tests/runtime-guard-tests.mjs && node tests/pwa-tests.mjs && node tests/display-tests.mjs && node tests/phase101-tests.mjs && node tests/format-tests.mjs && node tests/screenshot-import-tests.mjs && node tests/calculator-tests.mjs && node tests/back-nav-tests.mjs && node tests/saved-calc-tests.mjs && node tests/cash-tests.mjs && node tests/audit-tests.mjs && node tests/photo-storage-tests.mjs && node tests/native-shell-tests.mjs && node tests/save-tests.mjs && node tests/pro-tests.mjs && node tests/insights-tests.mjs && node tests/drive-tests.mjs"
   },
   "dependencies": {
     "@capacitor-community/in-app-review": "8.0.0",
@@ -16,6 +16,7 @@
     "@capacitor/share": "8.0.4",
     "@capacitor/splash-screen": "8.0.3",
     "@capacitor/status-bar": "8.0.6",
+    "@capgo/native-purchases": "8.11.2",
     "@pantrist/capacitor-plugin-ml-kit-text-recognition": "8.1.1"
   },
   "devDependencies": {
