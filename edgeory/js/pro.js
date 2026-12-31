@@ -183,7 +183,7 @@ function renderPro() {
   return '<div class="pro-head"><h2>Know what works.<br>Never lose a trade.</h2>' + (isPro() ? '' : '<p>Pay once. No subscription.</p>') + '</div>' +
     '<div class="grp">' +
       row(driveIcon(20), 'Automatic backup', (native ? '' : 'In the Android app. ') + 'Every change is saved to your Google Drive. New phone? Get it all back.') +
-      row(icon('trending', 20), 'Full analytics', 'Largest drop, holding time, best days, profit factor and where your money is.') +
+      row(icon('trending', 20), 'Full analytics', 'Largest drop, holding time, best months and days, profit factor and where your money is.') +
       row(icon('camera', 20), 'Screenshot import', (native ? '' : 'In the Android app. ') + 'Add trades from broker screenshots, as many as you like.') +
       row(icon('doc', 20), 'PDF and Excel reports', 'Any period, ready to print or share.') +
     '</div>' + foot +

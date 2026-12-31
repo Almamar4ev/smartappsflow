@@ -978,7 +978,7 @@ html.tour-on .content.view-enter > *{animation:none!important}
 .ins-tap em{font-style:normal;font-weight:400;color:var(--text3);margin-left:8px}
 .ins-chart{touch-action:pan-y;cursor:crosshair}
 .ins-read{margin:0 16px 12px;min-height:calc(54px*var(--fz));background:var(--surface2);border-radius:10px;display:flex;align-items:center}
-.ins-read .hint{flex:1;text-align:center;font-size:calc(13px*var(--fz));color:var(--text2)}
+.ins-read .read-hint{flex:1;text-align:center;font-size:calc(13px*var(--fz));color:var(--text2)}
 .ins-read .read{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0}
 .ins-read .read>span{flex:1;min-width:0}
 .ins-read .read>.n{text-align:right}
@@ -1011,6 +1011,8 @@ html.tour-on .content.view-enter > *{animation:none!important}
 .ins-tease>b{display:block;padding:16px 16px 4px;font-size:calc(16px*var(--fz));font-weight:600}
 .ins-tease>div{height:190px;overflow:hidden;filter:blur(7px);pointer-events:none;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
 .ins-tease .panel{border:0;box-shadow:none;margin:0}
+.tease-bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding:16px 16px 0}
+.tease-bars i{flex:1;max-width:60px;border-radius:4px 4px 0 0}
 .ins-tease .ins-hero{filter:blur(9px)}
 .ins-tease .ins-head,.ins-tease .ins-read{display:none}
 .stats-row.ins-pf{grid-template-columns:1fr}

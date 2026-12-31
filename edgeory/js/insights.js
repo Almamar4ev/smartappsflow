@@ -100,7 +100,7 @@ function insightsList(key) {
 
 // ── Largest drop: touch the chart to read any day ───────────────────────────
 var _drop = null; // { pts, high: [highest so far], X, Y, trades }
-var DROP_HINT = '<span class="hint">Touch the chart to see any day</span>';
+var DROP_HINT = '<span class="read-hint">Touch the chart to see any day</span>';
 function dropTouch(e) {
   var svg = document.getElementById('dropSvg'), r = svg && svg.getBoundingClientRect();
   if (!_drop || !r || !r.width) return;
@@ -202,8 +202,15 @@ function insightsLockedHtml(n) {
   var row = function (a, b) { return '<div class="pro-row"><span class="pro-ico"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><span><b>' + a + '</b><small>' + b + '</small></span></div>'; };
   return '<div class="panel ins-lock"><h3>See what makes you money</h3><p>' + (n ? 'From the ' + plural(n, 'trade', 'trades') + ' you already closed.' : 'Ready as soon as you close a trade.') + '</p>' +
     row('Largest drop', 'How far you fell, and how long it took to recover') + row('Holding time', 'Which trades pay you more: short or long') +
-    row('Where your money is', 'How much depends on one symbol') + row('Best days', 'Profit by day of the week') + row('Profit factor', 'What you make for each ' + esc(currSym()) + '1 you lose') +
+    row('Where your money is', 'How much depends on one symbol') + row('Best months and days', 'Profit by month and by day of the week') + row('Profit factor', 'What you make for each ' + esc(currSym()) + '1 you lose') +
     '<button class="btn btn-primary pro-buy" onclick="openPro()">See Edgeory Pro</button></div>';
+}
+// The last 12 months with closed trades as plain bars; the real chart needs a canvas.
+function teaseMonths(closed) {
+  var by = {};
+  closed.forEach(function (t) { if (t.exit_date) { var m = t.exit_date.slice(0, 7); by[m] = (by[m] || 0) + calcPnl(t); } });
+  var v = Object.keys(by).sort().slice(-12).map(function (m) { return by[m]; }), top = Math.max.apply(null, v.map(Math.abs)) || 1;
+  return v.map(function (x) { return '<i style="height:' + Math.max(4, Math.abs(x) / top * 100).toFixed(0) + '%;background:var(' + (x < 0 ? '--red' : '--blue') + ')"></i>'; }).join('');
 }
 // Without Pro: the user's own results, blurred, each under the question it answers
 // (owner, 31 Dec 2026: a new user must see what Pro adds before paying).
@@ -217,6 +224,7 @@ function insightsTeaserHtml(trades, closed, accounts) {
   if (calcLargestDrop(pts)) one('How much did you lose in your worst stretch?', dropPanelHtml(pts, trades));
   if (calcHoldingGroups(closed).length) one('Which trades pay you more: short or long?', holdingPanelHtml(closed));
   if (calcMoneySpread(trades, accounts)) one('How much depends on one symbol?', moneyPanelHtml(trades, accounts));
+  if (closed.some(function (t) { return t.exit_date; })) one('Which months and days pay you best?', '<div class="tease-bars">' + teaseMonths(closed) + '</div>');
   if (!cards) return insightsLockedHtml(closed.length);
   return '<div class="panel ins-lock"><h3>Your answers are ready</h3><p>Worked out from the ' + plural(closed.length, 'trade', 'trades') + ' you closed.</p>' +
     '<button class="btn btn-primary pro-buy" onclick="openPro()">See them with Pro</button></div>' + cards;
@@ -226,6 +234,6 @@ function renderInsights(trades, closed, profitFactorCard) {
   var accounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function (a) { return a.id === filterAccountId; });
   if (!isPro()) return closed.length ? insightsTeaserHtml(trades, closed, accounts) : insightsLockedHtml(0);
   return dropPanelHtml(equitySeries(trades, accounts), trades) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
-    (closed.length ? '<div class="panel"><div class="panel-header"><div class="panel-title">P&amp;L by Day of Week</div></div><div class="chart-wrap"><canvas id="dayChart"></canvas></div><div class="ins-hint">Tap a bar to see its trades</div></div>' +
+    (closed.length ? monthlyPanelHtml() + '<div class="panel"><div class="panel-header"><div class="panel-title">P&amp;L by Day of Week</div></div><div class="chart-wrap"><canvas id="dayChart"></canvas></div><div class="ins-hint">Tap a bar to see its trades</div></div>' +
       '<div class="stats-row ins-pf">' + profitFactorCard + '</div>' + renderDurationStats(closed) : '');
 }

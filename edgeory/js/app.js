@@ -3693,8 +3693,15 @@ function renderAnalytics() {
         '</div>' +
       '</div>' +
     '</div>' +
-    // Charts
-    '<div class="panel" id="monthlyPanel">' +
+    // Trade log summary table
+    '<div class="panel"><div class="panel-header"><div class="panel-title">Top Performers</div></div>' +
+      '<div class="table-wrap">' + renderTradesTable(closed.slice().sort(function(a,b){ return calcPnl(b)-calcPnl(a); }).slice(0,5)) + '</div></div>' +
+  '</div>';
+}
+
+// In Insights, next to the days of the week (owner, 31 Dec 2026).
+function monthlyPanelHtml() {
+  return '<div class="panel" id="monthlyPanel">' +
       '<div class="panel-header"><div class="panel-title" style="display:inline-flex;align-items:center;gap:6px">' + cicon('calendar',15,'var(--blue)') + ' Monthly P&L</div></div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px">' +
         '<button class="icon-btn" onclick="changeMonthYear(-1)" id="monthYearPrev" style="width:34px;height:34px;font-size:calc(16px*var(--fz))">&#9664;</button>' +
@@ -3705,12 +3712,8 @@ function renderAnalytics() {
         '<button class="icon-btn" onclick="changeMonthYear(1)" id="monthYearNext" style="width:34px;height:34px;font-size:calc(16px*var(--fz))">&#9654;</button>' +
       '</div>' +
       '<div class="chart-wrap"><canvas id="monthChart"></canvas></div>' +
-      '<div style="font-size:calc(12px*var(--fz));color:var(--text3);text-align:center;padding:4px 0 10px;font-family:var(--mono)">Tap a bar to see that month trades</div>' +
-    '</div>' +
-    // Trade log summary table
-    '<div class="panel"><div class="panel-header"><div class="panel-title">Top Performers</div></div>' +
-      '<div class="table-wrap">' + renderTradesTable(closed.slice().sort(function(a,b){ return calcPnl(b)-calcPnl(a); }).slice(0,5)) + '</div></div>' +
-  '</div>';
+      '<div style="font-size:calc(12px*var(--fz));color:var(--text3);text-align:center;padding:4px 0 10px;font-family:var(--mono)">Tap a bar to see its trades</div>' +
+    '</div>';
 }
 
 var dayChart, monthChart;
