@@ -5,7 +5,7 @@ const T = () => new Promise((r) => setTimeout(r, 5));
 
 ok('the source sells through Google Play, never the pretend store', /^var PRO_BILLING = 'play';$/m.test(read('js/pro.js')));
 const yml = read('../.github/workflows/build-tradelogpro.yml');
-ok('only a manual build of a branch switches to the pretend store', /workflow_dispatch \] && \[ "\$GITHUB_REF" != refs\/heads\/main \]/.test(yml) && yml.split("PRO_BILLING = 'test'").length === 3);
+ok('only a manual build of a branch switches to the pretend store', /workflow_dispatch \] && \[ "\$GITHUB_REF" != refs\/heads\/main \] && \[ "\$BILLING" != play \]; then/.test(yml) && /options: \[test, play\]\r?\n\s+default: test/.test(yml) && yml.split("PRO_BILLING = 'test'").length === 3);
 
 let a = load();
 ok('the first run reports itself once', a.ctx.decideEarlyUser(false) === true && a.ctx.decideEarlyUser(true) === false);

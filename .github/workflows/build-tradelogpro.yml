@@ -15,6 +15,12 @@ on:
       - 'edgeory/**'
       - '.github/workflows/build-tradelogpro.yml'
   workflow_dispatch:
+    inputs:
+      billing:
+        description: 'Branch builds only. test: Pro is bought without Google Play. play: the real store, for a bundle that goes to a Play test track.'
+        type: choice
+        options: [test, play]
+        default: test
 
 jobs:
   build:
@@ -54,14 +60,17 @@ jobs:
         run: npm test
 
       - name: Prepare web folder
+        env:
+          BILLING: ${{ inputs.billing }}
         run: |
           mkdir -p www/css www/js
           cp index.html www/index.html
           cp css/app.css www/css/app.css
           cp js/*.js www/js/
           # A manual build of a branch is only for trying the app on a phone: Pro is
-          # "bought" there without Google Play. main and pull requests keep real billing.
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+          # "bought" there without Google Play, unless billing=play was chosen. main and
+          # pull requests always keep real billing.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ] && [ "$BILLING" != play ]; then
             sed -i "s/^var PRO_BILLING = 'play';/var PRO_BILLING = 'test';/" www/js/pro.js
             grep -q "^var PRO_BILLING = 'test';" www/js/pro.js
           else
