@@ -432,6 +432,7 @@ function detectAppRuntime(loc, cap) {
       </div>
       <div id="reportPreviewStats" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px"></div>
       <div style="font-family:var(--mono);font-size:calc(12px*var(--fz));letter-spacing:.6px;color:var(--text2);text-transform:uppercase;margin-bottom:10px;font-weight:600">Export Format</div>
+      <div class="rep-tries" id="repTries" hidden></div>
       <div style="display:flex;gap:10px">
         <button class="btn btn-secondary" style="flex:1;justify-content:center;font-size:calc(15px*var(--fz));height:48px" onclick="exportExcel()">Excel (.xlsx)</button>
         <button class="btn btn-secondary" style="flex:1;justify-content:center;font-size:calc(15px*var(--fz));height:48px" onclick="exportPDF()">PDF</button>
@@ -770,6 +771,7 @@ function detectAppRuntime(loc, cap) {
 <script src="js/equity.js"></script>
 <script src="js/pro.js"></script>
 <script src="js/insights.js"></script>
+<script src="js/report-page.js"></script>
 <script src="js/drive-backup.js"></script>
 <script src="js/tour.js"></script>
 </body>

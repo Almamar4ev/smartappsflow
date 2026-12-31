@@ -950,6 +950,9 @@ html.tour-on .content.view-enter > *{animation:none!important}
 .pro-row{display:flex;gap:14px;padding:13px 16px;border-bottom:1px solid var(--border);align-items:flex-start}
 .grp>.pro-row:last-child{border-bottom:none}
 .btn-primary .pro-chip{background:#fff;color:var(--blue);margin-left:8px}
+.rep-tries{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:var(--blue-bg);font-size:calc(14px*var(--fz));font-weight:600}
+.rep-tries[hidden]{display:none}
+.rep-tries button{background:none;border:0;padding:8px 0 8px 8px;color:var(--blue);font:inherit;cursor:pointer}
 .pro-why{margin-bottom:14px;padding:11px 14px;border-radius:12px;background:var(--blue-bg);color:var(--text);font-size:calc(14px*var(--fz));font-weight:600}
 .pro-head{padding:6px 6px 16px}
 .pro-head h2{font-size:calc(24px*var(--fz));font-weight:700;line-height:1.25}

@@ -28,6 +28,7 @@ const ASSETS = [
   './js/equity.js',
   './js/pro.js',
   './js/insights.js',
+  './js/report-page.js',
   './js/drive-backup.js',
   './js/tour.js',
   './icon-192.png',

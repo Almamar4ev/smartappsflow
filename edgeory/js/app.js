@@ -2525,6 +2525,11 @@ function saveAddBuy(deposit) {
 // ==========================================================================
 function openReportModal() {
   if (!proAllows('report')) return;
+  var tries = document.getElementById('repTries');
+  if (tries) {
+    tries.hidden = isPro();
+    tries.innerHTML = isPro() ? '' : '<span>' + triesText('report', 'report', 'reports') + '</span><button type="button" onclick="openPro()">Get Pro</button>';
+  }
   // Populate account select
   var sel = document.getElementById('rep_account');
   if (sel) {
@@ -2768,6 +2773,11 @@ function exportPDF() {
     return acc ? acc.name : 'All Accounts';
   })();
 
+  // With sells in the period a page of numbers and charts comes first (report-page.js);
+  // only open positions: the short header below is enough.
+  var y = 46;
+  if (R.rows.length) { drawReportSummary(doc, R, accName); doc.addPage(); y = 14; }
+  else {
   doc.setFontSize(16); doc.setFont(undefined, 'bold'); doc.setTextColor(30, 30, 30);
   doc.text(APP_NAME + ' — Trading Report', margin, 14);
   doc.setFontSize(8); doc.setFont(undefined, 'normal');
@@ -2782,8 +2792,8 @@ function exportPDF() {
   summary.forEach(function(t, k){ doc.text(t, margin + (k % 3) * 92, 28 + Math.floor(k / 3) * 6); });
   doc.setTextColor(120, 120, 120);
   doc.text('P&L counts the sells made in this period, on the day they happened. Win rate judges each trade closed in the period by its whole result.', margin, 40);
+  }
 
-  var y = 46;
   function header(cols, colW) {
     doc.setFontSize(7); doc.setFont(undefined, 'bold');
     var x = margin;
