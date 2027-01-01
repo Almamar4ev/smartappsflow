@@ -99,6 +99,17 @@ p = phone({ cfg: null, auth: { chooseAccount: () => Promise.resolve({ cancelled:
 ok('backing out of the account list changes nothing', !p.cfg() && !p.log.some((l) => l[0] === 'toast'));
 p = phone({ pro: null, cfg: null, files: [there] }); await p.ctx.driveRestore();
 ok('restoring works without Pro and connects nothing', p.log.some((l) => l[0] === 'sheet' && /7 trades/.test(l[2])) && !p.cfg());
+const sheetOf = (x) => x.log.filter((l) => l[0] === 'sheet').at(-1);
+p = phone({ pro: null, cfg: null, files: [] }); await p.ctx.driveRestore();
+ok('restoring with no backup there says so, with the account', sheetOf(p)[1] === 'No backup found' && /me@example\.com/.test(sheetOf(p)[2]) && /driveRestore\(true\)/.test(sheetOf(p)[2]) && /restoreFromFile/.test(sheetOf(p)[2]) && !p.ctx._drive.busy);
+p = phone({ pro: null, cfg: null, auth: { chooseAccount: () => Promise.resolve({ cancelled: true }) } }); await p.ctx.driveRestore();
+ok('closing the account list while restoring is answered too', sheetOf(p)[1] === 'Google Drive is not connected' && !p.ctx._drive.busy);
+for (const [name, answer, title, text] of [['closing the permission screen', { cancelled: true }, 'Google Drive is not connected', /permission/], ['no Drive permission', { refused: true }, 'Could not check Google Drive', /tick the Drive box/]]) {
+  p = phone({ auth: { token: (o) => Promise.resolve(o.interactive ? answer : { needsConsent: true }) } }); await p.ctx.driveRestore();
+  ok(name + ' is answered', sheetOf(p)[1] === title && text.test(sheetOf(p)[2]) && !p.ctx._drive.busy);
+}
+p = phone({ auth: { token: () => Promise.resolve({ refused: true }) } }); await p.ctx.driveBackup(true).catch(() => {});
+ok('a backup without permission asks to connect again', p.cfg().error === 'consent');
 p = phone({ cfg: { email: 'old@example.com', auto: true }, auth: { chooseAccount: () => Promise.resolve({ email: 'new@example.com' }) } });
 await p.ctx.driveBackup(false); await p.ctx.driveConnect();
 ok('another account gets its own token', p.calls.filter((c) => c.auth).map((c) => c.auth.email).join() === 'old@example.com,new@example.com' && p.cfg().email === 'new@example.com');
@@ -106,5 +117,6 @@ p.ctx.driveOff(); ok('turning off forgets the account and leaves the files', !p.
 
 const java = read('native-android/DriveAuthPlugin.java');
 ok("the only permission is Edgeory's own folder", [...java.matchAll(/googleapis\.com\/auth\/[\w.]+/g)].map((m) => m[0]).join() === 'googleapis.com/auth/drive.appdata');
+ok('only closing the Google screen counts as a cancel', /getStatusCode\(\) == CommonStatusCodes\.CANCELED/.test(java) && /"refused", true/.test(java));
 ok('the build adds the Google library', /play-services-auth:21\.5\.1/.test(read('../.github/workflows/build-tradelogpro.yml')));
 done();

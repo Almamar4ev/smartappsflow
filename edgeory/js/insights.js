@@ -88,20 +88,20 @@ function bestWeekday(trades) {
     return { i: i, name: name, n: on.length, sum: on.reduce(function (s, x) { return s + x.pnl; }, 0) };
   }).filter(function (d) { return d.n >= HOLD_MIN && d.sum > 0.005; }).sort(function (a, b) { return b.sum - a.sum; })[0] || null;
 }
-function glanceHeroHtml(closed) {
-  var won = 0, lost = 0;
-  closed.forEach(function (t) { var p = calcPnl(t); if (p > BE_EPS) won += p; else if (p < -BE_EPS) lost -= p; });
-  if (!lost) return won ? '<div class="ins-hero"><span class="n" style="color:var(--green)">' + fmtPnl(won) + '</span><small>and no losing trade yet</small></div>' : '';
-  return '<div class="ins-hero"><span class="n" style="color:var(' + (won >= lost ? '--green' : '--red') + ')">' + esc(currSym()) + _fmtAbs(won / lost, 2, 2) + '</span><small>made for every ' + esc(currSym()) + '1 lost</small></div>';
-}
+function _insTimes(x) { return _fmtAbs(x, x < 10 ? 2 : 1, x < 10 ? 2 : 1).replace(/\.0+$/, '') + ' times'; }
 function glancePanelHtml(trades, closed, accounts) {
   var title = 'At a glance', left = HOLD_MIN - closed.length;
   if (left > 0) return _insEmpty(title, 'Your best holding time, best day and profit factor.', '<b>' + closed.length + ' of ' + HOLD_MIN + ' closed trades.</b> Close ' + left + ' more and your summary appears here.');
   var row = function (label, sub, value, key) { return _insRow(label + '<small>' + sub + '</small>', value, '', key); };
   var h = bestHolding(calcHoldingGroups(closed)), d = bestWeekday(trades), m = calcMoneySpread(trades, accounts);
-  return '<div class="panel">' + _insHead(title, 'From your ' + closed.length + ' closed trades.') + glanceHeroHtml(closed) + '<div class="ins-rows">' +
+  // Part sales of open trades count too, so this equals Home and Profit by month.
+  var sold = realizedTrades(trades, function () { return true; }), won = 0, lost = 0;
+  sold.forEach(function (x) { var p = x.pnl; if (p > BE_EPS) won += p; else if (p < -BE_EPS) lost -= p; });
+  return '<div class="panel">' + _insHead(title, 'From everything you sold, ' + sold.length + ' trades.') +
+    '<div class="ins-hero"><span class="n" style="color:' + pnlColor(won - lost) + '">' + fmtPnl(won - lost) + '</span><small>total profit</small></div><div class="ins-rows">' +
+    (won || lost ? row('Profit factor', 'Won ' + fmtMoney(won) + ', lost ' + fmtMoney(lost), lost ? _insTimes(won / lost) : 'No losses', '') : '') +
     (h ? row('Best holding time', h.n + ' trades, ' + Math.round(h.wins) + '% wins', h.name, 'hold:' + h.i) : '') +
-    (d ? row('Best day', d.n + ' trades, ' + fmtPnl(d.sum), d.name, 'wd:' + d.i) : '') +
+    (d ? row('Best day to sell', d.n + ' trades, ' + fmtPnl(d.sum), d.name, 'wd:' + d.i) : '') +
     (m ? row('Most in one symbol', fmtMoney(m.top.value) + ' at cost', esc(m.top.name) + ' · ' + Math.round(m.top.value / m.total * 100) + '%', 'sym:0') : '') + '</div></div>';
 }
 function weekdayPanelHtml(trades) {
@@ -131,13 +131,13 @@ function tradesOnDay(trades, day) {
 function tradesListOf(label, list) {
   var by = {};
   list.forEach(function (x) { by[x.t.id] = x; });
-  return { label: label, trades: list.map(function (x) { return x.t; }), pnl: function (t) { return by[t.id].pnl; }, cost: function (t) { return by[t.id].cost; } };
+  return { label: label, trades: list.map(function (x) { return x.t; }), pnl: function (t) { return by[t.id].pnl; }, cost: function (t) { return by[t.id].cost; }, soldOn: function (t) { return by[t.id].last; } };
 }
 // 'ins:hold:2', 'ins:day:2026-05-05', 'ins:wd:1' (Monday), 'ins:sym:0' -> { label, trades, pnl?, open? }
 function insightsList(key) {
   var p = key.split(':'), all = _insTrades(), closed = all.filter(function (t) { return t.status === 'closed'; });
   if (p[1] === 'hold') return { label: 'Held: ' + HOLD_GROUPS[p[2]][0].toLowerCase(), trades: closed.filter(function (t) { return _inHold(t, HOLD_GROUPS[p[2]]); }) };
-  if (p[1] === 'wd') return tradesListOf('Sold on a ' + WEEKDAYS[p[2]], realizedTrades(all, function (d) { return _weekdayOf(d) === +p[2]; }));
+  if (p[1] === 'wd') return tradesListOf('Sold on ' + WEEKDAYS[p[2]] + 's', realizedTrades(all, function (d) { return _weekdayOf(d) === +p[2]; }));
   if (p[1] === 'day') return tradesListOf(fmtDateLong(p[2]), tradesOnDay(all, p[2]));
   var names = _insSyms[p[2]] || [];
   return { label: names.length === 1 ? 'Open: ' + names[0] : 'Other open trades', open: true,
@@ -261,7 +261,7 @@ function insightsLockedHtml(n) {
   return '<div class="panel ins-lock"><h3>See what makes you money</h3><p>' + (n ? 'From the ' + plural(n, 'trade', 'trades') + ' you already closed.' : 'Ready as soon as you close a trade.') + '</p>' +
     row('Largest drop', 'How far you fell, and how long it took to recover') + row('Holding time', 'Which trades pay you more: short or long') +
     row('Where your money is', 'How much depends on one symbol') + row('Best months and days', 'Profit by month and by day of the week') + row('Profit factor', 'What you make for each ' + esc(currSym()) + '1 you lose') +
-    '<button class="btn btn-primary pro-buy" onclick="openPro()">See Edgeory Pro</button></div>';
+    '<button class="btn btn-primary pro-buy" onclick="openPro()">Get Pro</button></div>';
 }
 // The last 12 months with results as plain bars; the real chart needs a canvas.
 function teaseMonths(trades) {
@@ -284,7 +284,7 @@ function insightsTeaserHtml(trades, closed, accounts) {
   if (closed.some(function (t) { return t.exit_date; })) one('Which months and days pay you best?', '<div class="tease-bars">' + teaseMonths(trades) + '</div>');
   if (!cards) return insightsLockedHtml(closed.length);
   return '<div class="panel ins-lock"><h3>Your answers are ready</h3><p>Worked out from the ' + plural(closed.length, 'trade', 'trades') + ' you closed.</p>' +
-    '<button class="btn btn-primary pro-buy" onclick="openPro()">See them with Pro</button></div>' + cards;
+    '<button class="btn btn-primary pro-buy" onclick="openPro()">Get Pro</button></div>' + cards;
 }
 function renderInsights(trades, closed) {
   var accounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function (a) { return a.id === filterAccountId; });

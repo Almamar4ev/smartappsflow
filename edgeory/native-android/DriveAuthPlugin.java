@@ -22,6 +22,7 @@ import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.ClearTokenRequest;
 import com.google.android.gms.auth.api.identity.Identity;
 import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.common.api.CommonStatusCodes;
 import com.google.android.gms.common.api.Scope;
 import java.util.Collections;
 
@@ -62,7 +63,7 @@ public class DriveAuthPlugin extends Plugin {
         else call.resolve(new JSObject().put("email", email));
     }
 
-    /** Resolves { token }, { needsConsent: true } when Google must ask and interactive is false, or { cancelled: true }. */
+    /** Resolves { token }, { needsConsent: true } when Google must ask and interactive is false, { refused: true } without the Drive permission, or { cancelled: true }. */
     @PluginMethod
     public void token(PluginCall call) {
         String email = call.getString("email", "");
@@ -113,20 +114,22 @@ public class DriveAuthPlugin extends Plugin {
         PluginCall call = waiting;
         waiting = null;
         if (call == null) return;
-        if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+        if (result.getData() == null) {
             call.resolve(new JSObject().put("cancelled", true));
             return;
         }
         try {
             finish(call, client().getAuthorizationResultFromIntent(result.getData()));
         } catch (ApiException e) {
-            fail(call, e);
+            // Only closing Google's screen is a cancel; anything else is reported with its code.
+            if (e.getStatusCode() == CommonStatusCodes.CANCELED) call.resolve(new JSObject().put("cancelled", true));
+            else fail(call, e);
         }
     }
 
     private void finish(PluginCall call, AuthorizationResult result) {
         // Google's screen lets the user leave the Drive box unticked.
-        if (result.getAccessToken() == null || !result.getGrantedScopes().contains(SCOPE)) call.resolve(new JSObject().put("cancelled", true));
+        if (result.getAccessToken() == null || !result.getGrantedScopes().contains(SCOPE)) call.resolve(new JSObject().put("refused", true));
         else call.resolve(new JSObject().put("token", result.getAccessToken()));
     }
 

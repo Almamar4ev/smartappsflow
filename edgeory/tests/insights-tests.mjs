@@ -105,10 +105,16 @@ ok('one trade has no longest or shortest', an.holdingRangeHtml([trade({})]) === 
 const gl = (list, accs = [acc]) => ctx.glancePanelHtml(list, list.filter((t) => t.status === 'closed'), accs);
 ctx.state.trades = [...many, trade({ exit: 7.5, exit_date: '2026-01-05' }), open('BBB', 50)];
 html = gl(ctx.state.trades);
-ok('the summary: made for every 1 lost, best time, best day, biggest symbol', /\$2\.00<\/span><small>made for every \$1 lost/.test(html) && /ins:hold:1/.test(html) && /1 to 7 days/.test(html) && /ins:wd:5/.test(html) && /Friday/.test(html) && /ins:sym:0/.test(html) && /BBB/.test(html));
+ok('the summary: total profit, won and lost, best time, best day, biggest symbol', /\+\$25<\/span><small>total profit/.test(html) && /Profit factor<small>Won \$50, lost \$25<\/small>/.test(html) && />2 times</.test(html) && /ins:hold:1/.test(html) && /1 to 7 days/.test(html) && /ins:wd:5/.test(html) && /Friday/.test(html) && /ins:sym:0/.test(html) && /BBB/.test(html));
+const half = trade({ ticker: 'HALF', status: 'open', exit: null, exit_date: null, qty: 10, original_qty: 10, partial_closes: [{ id: 'p', date: '2026-01-06', price: 19, qty: 1, fees: 0, fees_mode: '$' }] });
+const withPart = [...many, half], monthsSum = Object.values(ctx.realizedBy(withPart, ctx._monthOf)).reduce((s, x) => s + x, 0);
+ok('a part sale of an open trade counts, so the total equals Profit by month', near(monthsSum, 59) && /\+\$59<\/span><small>total profit/.test(gl(withPart)) && /From everything you sold, 6 trades\./.test(gl(withPart)));
+ok('the times are short', ctx._insTimes(58.797) === '58.8 times' && ctx._insTimes(2.98) === '2.98 times' && ctx._insTimes(0.4) === '0.40 times' && ctx._insTimes(10) === '10 times');
 ok('fewer than five closed trades: how many are left', /<b>3 of 5 closed trades\.<\/b> Close 2 more/.test(gl(many.slice(0, 3))) && !/ins-hero/.test(gl(many.slice(0, 3))));
-ok('no losing trade, or only break-even, never shows infinity', /no losing trade yet/.test(gl(many)) && !/ins-hero|Infinity|NaN|∞/.test(gl(many.map((t) => ({ ...t, exit: 10 })))));
-ok('losing more than winning is red, with no best time or day', /--red\)">\$0\.00/.test(gl(many.map((t) => ({ ...t, exit: 9 })))) && !/Best/.test(gl(many.map((t) => ({ ...t, exit: 9 })))));
+const flat = gl(many.map((t) => ({ ...t, exit: 10 }))), worse = gl(many.map((t) => ({ ...t, exit: 9 })));
+ok('no losing trade, or only break-even, never shows infinity', /No losses/.test(gl(many)) && !/Profit factor|Infinity|NaN|∞/.test(flat) && /\$0<\/span><small>total profit/.test(flat));
+ok('losing more than winning is red, with no best time or day', /--red\)">-\$50<\/span>/.test(worse) && /0 times/.test(worse) && !/Best/.test(worse));
+ok('a weekday list knows the day each trade was sold, part sales too', fri.soldOn(part) === '2026-01-02' && fri.label === 'Sold on Fridays');
 ok('four trades on a day are not called the best day', ctx.bestWeekday(many.slice(0, 4)) === null && ctx.bestWeekday(many).n === 5);
 ok('the account list is on Analytics too', /currentView === 'analytics'\) \{\n    if \(!state\.accounts\.length\)/.test(read('js/app.js')));
 
@@ -118,7 +124,7 @@ const free = load({ store: { tl_early: '0' } }).ctx;
 free.filterAccountId = 'all';
 ok('no closed trades, no Pro: only the description', /See what makes you money/.test(free.renderInsights([], [])) && !/At a glance|ins-chart|dayChart/.test(free.renderInsights([], [])));
 const tease = free.renderInsights([...many, trade({ exit: 2, exit_date: '2026-02-02' }), open('BBB', 5)], [...many, trade({ exit: 2, exit_date: '2026-02-02' })]);
-ok('without Pro the results are blurred under their questions', (tease.match(/ins-tease/g) || []).length === 4 && /Your answers are ready/.test(tease) && !/At a glance|dayChart/.test(tease));
+ok('without Pro the results are blurred under their questions', (tease.match(/ins-tease/g) || []).length === 4 && /Your answers are ready/.test(tease) && />Get Pro</.test(tease) && !/At a glance|dayChart/.test(tease));
 ok('and a tap anywhere on them only opens Pro', !/openMonthTradesModal|dropTouch|id="/.test(tease) && (tease.match(/onclick="openPro\(\)"/g) || []).length === 5 && (tease.match(/<button/g) || []).length === 5);
 ok('the months are in Insights, beside the days of the week', /monthlyPanelHtml\(\) \+ weekdayPanelHtml\(/.test(read('js/insights.js')) && /id="monthChart"/.test(read('js/app.js').split('function monthlyPanelHtml()')[1].split('\n}\n')[0]));
 ok('a question without an answer is left out', !/worst stretch/.test(free.renderInsights(many, many)) && /short or long/.test(free.renderInsights(many, many)));

@@ -347,7 +347,8 @@ function realizedTrades(trades, inDay) {
   var out = [];
   trades.forEach(function(t){
     var ev = tradeRealizedEvents(t).filter(function(e){ return e.d && inDay(e.d); });
-    if (ev.length) out.push({ t: t, pnl: ev.reduce(function(s,e){ return s + e.pnl; }, 0), cost: ev.reduce(function(s,e){ return s + e.cost; }, 0) });
+    if (ev.length) out.push({ t: t, pnl: ev.reduce(function(s,e){ return s + e.pnl; }, 0), cost: ev.reduce(function(s,e){ return s + e.cost; }, 0),
+      last: ev.map(function(e){ return e.d; }).sort().pop() });
   });
   return out;
 }

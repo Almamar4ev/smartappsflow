@@ -320,7 +320,14 @@ Edgeory Pro — 31 ديسمبر 2026 (فرع feat/edgeory-save-to-phone، لم �
    - نسبة Largest drop تظهر فقط إذا كان رصيد كل حساب معروفا.
    - أطول صفقة وأقصرها باسم سهمها الصحيح، و«1 day» بدل «1 days».
 18. شكل Insights الجديد (موافقة المالك على المعاينة، 1 يناير 2027):
-   - At a glance أول الصفحة: الربح مقابل كل 1 خسارة (Profit factor)، وأفضل مدة، وأفضل يوم، وأكبر سهم. تظهر بعد 5 صفقات مغلقة، وقبلها سطر «3 of 5 closed trades».
+   - At a glance أول الصفحة: مجموع الربح، وProfit factor، وأفضل مدة، وأفضل يوم، وأكبر سهم. تظهر بعد 5 صفقات مغلقة، وقبلها سطر «3 of 5 closed trades».
    - قائمة الحسابات في أعلى Analytics.
    - Profit by month وProfit by day of the week بشكل واحد: أخضر وأحمر من ألوان الثيم، والعمود كله يلمس، وأسهم السنة 44 بكسل. السبت والأحد يظهران فقط إذا بيع فيهما شيء.
    - Trade Duration اندمجت في Holding time: Average وLongest وShortest.
+19. ملاحظات المالك بعد تجربة 204 (1 يناير 2027):
+   - زر «See them with Pro» صار «Get Pro».
+   - كلمة PRO بجانب Export report وImport from screenshot تظهر فقط بعد انتهاء المرات المجانية الثلاث (triesChip في pro.js). Automatic backup تبقى معه لأنه بلا مرات مجانية.
+   - Restore من Google Drive ينتهي دائما بنتيجة واضحة: القائمة، أو «No backup found» مع الحساب، أو «Google Drive is not connected»، أو «Could not check Google Drive». وكود أندرويد يفرق بين الإلغاء وعدم وضع علامة الإذن والخطأ.
+   - قائمة اليوم أو الشهر: يوم البيع أولا مع اسمه «Sold Fri, 08 May 2026»، ثم يوم الشراء. والترتيب بيوم البيع.
+   - At a glance: مجموع الربح بدل جملة «made for every $1 lost». ويحسب البيع الجزئي من الصفقات المفتوحة، فيساوي مجموع Profit by month.
+   - أسهم السنة تظهر فقط إذا كان البيع في أكثر من سنة. والمربع الغامق فوق الأعمدة لا يظهر على الهاتف.

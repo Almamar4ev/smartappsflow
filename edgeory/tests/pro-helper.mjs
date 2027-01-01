@@ -21,7 +21,7 @@ export function load({ store = {}, plugins = null, state = { accounts: [], trade
   for (const f of ['state', 'icons', 'storage', 'finance', 'sanitize']) vm.runInContext(read('js/' + f + '.js'), ctx);
   const theme = read('js/theme.js'), nf = theme.indexOf('function normalizeFontSize(');
   vm.runInContext(theme.slice(nf, theme.indexOf('\n}\n', nf) + 3), ctx);
-  const needed = ['isNativeApp', 'moreItem', 'accountTracksCash', 'calcAccountCash', 'realizedEquityEvents', 'stripPhotos', 'buildBackup', 'getJournals', ...appFns];
+  const needed = ['isNativeApp', 'moreItem', 'saveSheetRow', 'accountTracksCash', 'calcAccountCash', 'realizedEquityEvents', 'stripPhotos', 'buildBackup', 'getJournals', ...appFns];
   vm.runInContext(needed.filter((n) => app.includes('function ' + n + '(')).map(fn).join('\n'), ctx);
   Object.assign(ctx, { _modalStack: [], closeModal() {}, renderMain: () => log.push(['render']), setView: (v) => { ctx.currentView = v; log.push(['view', v]); },
     showToast: (m, t) => log.push(['toast', m, t]), showSaveSheet: (t, b) => log.push(['sheet', t, b]), confirmSheet: (o, cb) => { log.push(['confirm', o.title]); cb(); },

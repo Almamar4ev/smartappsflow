@@ -3688,6 +3688,7 @@ var _monthChartYear = null;
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 // Green and red bars for Insights. The whole column answers a tap, so a very short bar works too.
+// The value box is for a mouse only: on a phone it stayed on top of the bars after a tap.
 function profitBars(el, labels, names, values, onTap) {
   var size = { size: chartFontSize(11) };
   return new Chart(el, {
@@ -3696,7 +3697,7 @@ function profitBars(el, labels, names, values, onTap) {
       backgroundColor: values.map(function(v){ return _eqColor(v < 0 ? '--red' : '--green'); }), borderRadius: 4, maxBarThickness: 34, minBarLength: 3 }] },
     options: {
       responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: {
+      plugins: { legend: { display: false }, tooltip: { enabled: !!window.matchMedia && window.matchMedia('(hover: hover)').matches, displayColors: false, callbacks: {
         title: function(i){ return i.length ? names[i[0].dataIndex] : ''; }, label: function(i){ return fmtPnl(i.raw); } } } },
       scales: {
         x: { grid: { display: false }, border: { display: false }, ticks: { color: _eqColor('--text2'), maxRotation: 0, autoSkip: false, font: size } },
@@ -3758,9 +3759,10 @@ function buildMonthChart(allMonthPnl, allYears) {
   var sum = document.getElementById('monthYearSummary');
   if (lbl) lbl.textContent = String(yr);
   if (sum) sum.innerHTML = fmtPnl(yearTotal) + ' &middot; ' + winMonths + ' up &middot; ' + lossMonths + ' down';
-  // Prev/next button states
+  // Prev/next year: hidden when there is only one year to show
   var prevBtn = document.getElementById('monthYearPrev');
   var nextBtn = document.getElementById('monthYearNext');
+  [prevBtn, nextBtn].forEach(function(b){ if (b) b.style.visibility = allYears.length > 1 ? '' : 'hidden'; });
   if (prevBtn) prevBtn.style.opacity = allYears.indexOf(yr) <= 0 ? '0.4' : '1';
   if (nextBtn) nextBtn.style.opacity = allYears.indexOf(yr) >= allYears.length-1 ? '0.4' : '1';
   // Build chart
@@ -3846,7 +3848,13 @@ function showTradesList(label, monthTrades, o) {
       (o.open ? '' : '<div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value" style="color:var(--blue);font-size:calc(16px*var(--fz))">' + wr + '</div></div>') +
     '</div>' +
     '<div style="display:flex;flex-direction:column;gap:8px">';
-  monthTrades.sort(function(a,b){ return String((o.open ? b.entry_date : b.exit_date) || '').localeCompare(String((o.open ? a.entry_date : a.exit_date) || '')); });
+  var dayOf = o.open ? function(t){ return t.entry_date; } : o.soldOn || function(t){ return t.exit_date; };
+  monthTrades.sort(function(a,b){ return String(dayOf(b) || '').localeCompare(String(dayOf(a) || '')); });
+  // The day of the sale comes first, with its weekday: two bare dates left people guessing.
+  var datesOf = function(t){
+    var short = t.direction === 'Short', sold = o.open ? '' : dayOf(t), bought = (short ? 'Opened ' : 'Bought ') + (t.entry_date ? fmtDateLong(t.entry_date) : 'on an unknown day');
+    return sold ? '<span style="color:var(--text2)">' + (short ? 'Closed ' : 'Sold ') + WEEKDAYS[_weekdayOf(sold)].slice(0, 3) + ', ' + fmtDateLong(sold) + '</span><br>' + bought : bought;
+  };
   monthTrades.forEach(function(t){
     var pnl = o.open ? costOf(t) : pnlOf(t);
     var pnlCol = o.open ? 'var(--text)' : pnl >= 0 ? 'var(--green)' : 'var(--red)';
@@ -3854,7 +3862,7 @@ function showTradesList(label, monthTrades, o) {
       '<div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:8px;padding:10px 14px;cursor:pointer" onclick="openTradeDetailInPlace(&apos;' + eid(t.id) + '&apos;)">' +
         '<div>' +
           '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700">' + esc(t.ticker) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + fmtDate(t.entry_date) + ' &#8594; ' + (t.status === 'open' ? 'open' : fmtDate(t.exit_date)) + '</div>' +
+          '<div style="font-size:calc(12px*var(--fz));line-height:1.45;color:var(--text3);margin-top:2px">' + datesOf(t) + '</div>' +
         '</div>' +
         '<div style="text-align:right">' +
           '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700;color:' + pnlCol + '">' + (o.open ? fmtMoney(pnl) : fmtPnl(pnl)) + '</div>' +
@@ -4610,7 +4618,7 @@ function renderMore() {
     '<div class="grp">' +
       moreItem("setView('accounts')", icon('user',18), 'Accounts<span class="it-cap">Deposits and withdrawals</span>', state.accounts.length + ' ›', 'var(--blue)') +
       moreItem("setView('journal')", icon('book',18), 'Daily journal', 'Today ›', 'var(--blue)') +
-      moreItem("openReportModal()", icon('trending',18), 'Export report' + (isPro() ? '' : PRO_CHIP + '<span class="it-cap">' + triesText('report', 'report', 'reports') + '</span>'), 'PDF · Excel ›', 'var(--blue)') +
+      moreItem("openReportModal()", icon('trending',18), 'Export report' + (isPro() ? '' : triesChip('report') + '<span class="it-cap">' + triesText('report', 'report', 'reports') + '</span>'), 'PDF · Excel ›', 'var(--blue)') +
     '</div>' +
     '<div class="cap" style="padding:2px 4px 0">Your data</div>' +
     '<div class="grp">' +
@@ -4618,7 +4626,7 @@ function renderMore() {
       moreItem("backupData()", icon('save',18), 'Back up data' + (driveCfg() && driveCfg().last && isPro() ? '<span class="it-cap">Save a file yourself</span>' : lastBackup ? '<span class="it-cap">Last backup ' + esc(fmtDateLong(lastBackup)) + '</span>' : '<span class="it-cap warn">No backup yet. Save a copy of your trades</span>'), '›', 'var(--green)') +
       moreItem("restoreData()", icon('folder',18), 'Restore backup', '›', 'var(--green)') +
       // Screenshot import reads text with ML Kit on the phone: Android app only, hidden on the web.
-      (isNativeApp() ? moreItem("setView('import')", icon('camera',18), 'Import from screenshot' + (isPro() ? '' : PRO_CHIP + '<span class="it-cap">' + triesText('import', 'import', 'imports') + '</span>'), '4 brokers ›', 'var(--green)') : '') +
+      (isNativeApp() ? moreItem("setView('import')", icon('camera',18), 'Import from screenshot' + (isPro() ? '' : triesChip('import') + '<span class="it-cap">' + triesText('import', 'import', 'imports') + '</span>'), '4 brokers ›', 'var(--green)') : '') +
       moreItem("importCSV()", icon('doc',18), 'Import from Trading 212<span class="it-cap">Export with Orders only, up to 12 months a file</span>', 'CSV ›', 'var(--green)') +
     '</div>' +
     '<div class="cap" style="padding:2px 4px 0">Preferences</div>' +

@@ -78,4 +78,9 @@ a.store.tl_early = '1'; a.store.tl_pro_as_new = '1'; ok('and a leftover test mar
   ok('restoring never drops or locks accounts', !/canAddAccount|proAllowsAccount|FREE_ACCOUNTS/.test(app.slice(app.indexOf('function applyBackupText('), app.indexOf('function restoreFromFile('))));
 }
 ok('locked features check Pro', ['exportExcel', 'exportPDF', 'openReportModal', 'startScreenshotImport'].every((n) => new RegExp('function ' + n + '\\([^)]*\\) \\{[\\s\\S]{0,260}proAllows\\(').test(app)));
-await T(); done();
+await T(); {
+  const f = load({ store: { tl_early: '0' } }), c = f.ctx;
+  const first = c.triesChip('report'); f.store.tl_tries_report = '3';
+  ok('the PRO mark shows only after the free tries are used up', first === '' && /PRO/.test(c.triesChip('report')) && c.triesChip('import') === '');
+}
+done();

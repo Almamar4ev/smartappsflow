@@ -58,7 +58,7 @@ function driveToken(email, interactive) {
   driveUse(email);
   return driveAuth().token({ email: email, interactive: !!interactive }).then(function (r) {
     if (r && r.token) { _drive.token = r.token; return r.token; }
-    throw new DriveError(r && r.cancelled ? 'cancelled' : 'consent');
+    throw new DriveError(r && r.cancelled ? 'cancelled' : r && r.refused && interactive ? 'refused' : 'consent');
   }, function (e) { throw new DriveError('google', String((e && e.code) || '')); });
 }
 // One request with a current token; a token Google refuses is replaced once.
@@ -83,6 +83,7 @@ function driveErrorText(e) {
   var kind = e && e.kind;
   if (kind === 'offline') return 'No internet connection. Edgeory will try again.';
   if (kind === 'full') return 'Your Google Drive is full. Free some space to keep backing up.';
+  if (kind === 'refused') return 'Google did not give Edgeory permission for Google Drive. Try again and tick the Drive box.';
   if (kind === 'consent') return 'Google needs you to connect your account again.';
   return 'Could not reach Google Drive' + (e && e.detail ? ' (' + e.detail + ')' : '') + '. Edgeory will try again.';
 }
@@ -222,7 +223,10 @@ function driveReconnect() {
   var c = driveCfg();
   if (!c || _drive.busy) return Promise.resolve();
   driveBusy('Connecting…');
-  return driveToken(c.email, true).then(function () { driveSet({ error: '' }); driveBusy(''); driveBackupNow(); }).catch(driveFail);
+  return driveToken(c.email, true).then(function () { driveSet({ error: '' }); driveBusy(''); driveBackupNow(); }).catch(function (e) {
+    driveFail(e);
+    if (e && e.kind === 'cancelled') showToast('Google Drive was not connected', 'info');
+  });
 }
 function driveBackupNow() {
   if (!state.trades.length) { showToast('No trades to back up yet', 'info'); return; }
@@ -250,12 +254,12 @@ function driveOff() {
 }
 
 // ── Restoring ───────────────────────────────────────────────────────────────
-function driveRestore() {
+// Always ends with a list or a clear answer, never in silence. another: ask for the account again.
+function driveRestore(another) {
   if (!driveAuth() || _drive.busy) return Promise.resolve();
-  closeModal('saveSheet');
-  var cfg = driveCfg();
+  var cfg = another ? null : driveCfg();
   driveBusy('Looking for your backups…');
-  if (currentView !== 'drive') showToast('Looking for your backups…', 'info');
+  showSaveSheet('Restore from Google Drive', '<div class="drive-found"><div class="drive-ico">' + driveIcon(28) + '</div><p role="status">Looking for your backups…</p></div>');
   if (cfg) driveUse(cfg.email);
   return (cfg ? Promise.resolve() : driveSignIn('')).then(driveList).catch(function (e) {
     if (cfg && e && e.kind === 'consent') return driveToken(cfg.email, true).then(driveList);
@@ -264,12 +268,24 @@ function driveRestore() {
     driveKeepEarly(files);
     driveBusy('');
     _drive.files = files;
-    if (!files.length) { showToast('No backup in this Google Drive', 'info'); return; }
+    if (!files.length) {
+      driveNotice('No backup found', 'There is no Edgeory backup in the Google Drive of <b>' + esc(_drive.who) + '</b>. Only backups made by Automatic backup are kept there.', 'Try another account', 'driveRestore(true)');
+      return;
+    }
     var me = driveDevice();
     showSaveSheet('Restore from Google Drive', '<div class="grp">' + files.slice(0, 10).map(function (f, i) {
       return moreItem('drivePick(' + i + ')', icon('folder', 20), esc(driveWhen(f.when)) + '<span class="it-cap">' + driveCounts(f.trades, f.accounts) + (f.photos ? ', with photos' : '') + ' · ' + (f.device === me ? 'This phone' : 'Another phone') + '</span>', '›', 'var(--blue)');
     }).join('') + '</div>');
-  }).catch(driveFail);
+  }).catch(function (e) {
+    driveBusy('');
+    if (e && e.kind === 'cancelled') driveNotice('Google Drive is not connected', 'Edgeory needs your permission to look for a backup. Nothing on this phone was changed.', 'Try again', 'driveRestore()');
+    else driveNotice('Could not check Google Drive', esc(driveErrorText(e).replace(' Edgeory will try again.', '')) + ' Nothing on this phone was changed.', 'Try again', 'driveRestore()');
+  });
+}
+function driveNotice(title, html, label, onclick) {
+  showSaveSheet(title, '<div class="drive-found"><div class="drive-ico">' + driveIcon(28) + '</div><p role="status">' + html + '</p>' +
+    '<button class="btn btn-primary pro-buy" onclick="' + onclick + '">' + label + '</button>' +
+    '<button class="btn pro-restore" onclick="closeModal(\'saveSheet\');restoreFromFile()">Restore from a file</button></div>');
 }
 function driveDownload(id) {
   return driveFetch(DRIVE_API + '/' + encodeURIComponent(id) + '?alt=media').then(function (r) { return r.text(); });

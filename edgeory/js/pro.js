@@ -56,6 +56,8 @@ function triesText(kind, one, many) {
   var n = triesLeft(kind);
   return n > 0 ? plural(n, 'free ' + one, 'free ' + many) + ' left' : 'Included in Pro';
 }
+// The PRO mark shows only after the free tries are used up (owner, 1 Jan 2027).
+function triesChip(kind) { return triesLeft(kind) > 0 ? '' : PRO_CHIP; }
 // true = go ahead; otherwise the Pro page opens.
 function proAllows(kind) {
   if (triesLeft(kind) > 0) return true;
