@@ -54,12 +54,20 @@ function driveCounts(trades, accounts) { return plural(trades, 'trade', 'trades'
 function DriveError(kind, detail) { this.kind = kind; this.message = kind; this.detail = detail || ''; }
 // The account the next requests go to. A token never carries over to another account.
 function driveUse(email) { if (_drive.who !== email) { _drive.who = email; _drive.token = ''; } }
+// Without internet Google's answer is the same as "ask the user again", so look before believing it.
+function driveOnline() {
+  return fetch(DRIVE_API + '?pageSize=1', { mode: 'no-cors', cache: 'no-store' }).then(function () { return true; }, function () { return false; });
+}
 function driveToken(email, interactive) {
   driveUse(email);
   return driveAuth().token({ email: email, interactive: !!interactive }).then(function (r) {
     if (r && r.token) { _drive.token = r.token; return r.token; }
+    if (r && r.needsConsent) return driveOnline().then(function (on) { throw new DriveError(on ? 'consent' : 'offline'); });
     throw new DriveError(r && r.cancelled ? 'cancelled' : r && r.refused && interactive ? 'refused' : 'consent');
-  }, function (e) { throw new DriveError('google', String((e && e.code) || '')); });
+  }, function (e) {
+    var code = String((e && e.code) || '');
+    throw code === '7' ? new DriveError('offline') : new DriveError('google', code); // 7 = Google's NETWORK_ERROR
+  });
 }
 // One request with a current token; a token Google refuses is replaced once.
 function driveFetch(url, opts, retried) {
@@ -146,6 +154,8 @@ function driveTouch() {
   if (_drive.timer) clearTimeout(_drive.timer);
   _drive.timer = setTimeout(function () { driveBackup(false).catch(function () {}); }, DRIVE_WAIT);
 }
+// The internet is back: send what could not go.
+window.addEventListener('online', function () { var c = driveCfg(); if (c && c.error === 'offline') driveTouch(); });
 function driveFlush() {
   if (_drive.timer) { clearTimeout(_drive.timer); _drive.timer = null; }
   var c = driveCfg();
@@ -338,7 +348,7 @@ function renderDrive() {
   var sw = function (key, label, cap) {
     return '<button class="it" role="switch" aria-checked="' + !!c[key] + '" onclick="driveToggle(\'' + key + '\')"><span></span><span>' + label + '<span class="it-cap">' + cap + '</span></span><span class="sw' + (c[key] ? ' on' : '') + '"><i></i></span></button>';
   };
-  return '<div class="grp drive-head' + (bad ? ' bad' : '') + '"><div class="drive-ico">' + driveIcon(28) + '</div><b>' + (safe ? 'Your trades are backed up' : bad ? 'Backup did not finish' : 'Google Drive is connected') + '</b>' +
+  return '<div class="grp drive-head' + (bad ? ' bad' : '') + '"><div class="drive-ico">' + driveIcon(28) + '</div><b>' + (safe ? 'Your trades are backed up' : bad ? (c.error === 'offline' ? 'Waiting for internet' : 'Backup did not finish') : 'Google Drive is connected') + '</b>' +
       '<small class="n">' + esc(line) + '</small>' + (bad ? '<small class="drive-err" role="status">' + esc(driveErrorText({ kind: c.error, detail: c.detail })) + '</small>' : '') +
       (c.error === 'consent' ? '<button class="btn btn-primary pro-buy" onclick="driveReconnect()"' : '<button class="btn btn-primary pro-buy" onclick="driveBackupNow()"') + (busy ? ' disabled' : '') + '>' + (busy || (c.error === 'consent' ? 'Connect again' : 'Back up now')) + '</button></div>' +
     '<div class="grp drive-rows">' + sw('auto', 'Automatic backup', 'After you add or change a trade') + sw('photos', 'Include photos', c.photos ? 'Uses more space in your Drive' : 'Off: photos are not in the backup') +

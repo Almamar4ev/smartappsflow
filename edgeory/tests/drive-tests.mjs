@@ -9,6 +9,7 @@ function phone({ n = 3, files = [], cfg = { email: 'me@example.com', auto: true,
   const calls = [], fs = files.map((f) => ({ ...f })); let up = null, id = 0, tokens = 0;
   const res = (status, body, headers = {}) => Promise.resolve({ ok: status < 300, status, headers: { get: (k) => headers[k] ?? null }, json: () => Promise.resolve(body), text: () => Promise.resolve(typeof body === 'string' ? body : JSON.stringify(body ?? '')) });
   const fetch = (url, o = {}) => {
+    if (o.mode === 'no-cors') return http.down ? Promise.reject(new TypeError('net')) : res(0, '');
     const u = new URL(url), method = o.method || 'GET', key = u.pathname.split('/files/')[1];
     calls.push({ method, url, token: o.headers.Authorization, body: o.body });
     if (http.fail) { const r = http.fail(method, u, o); if (r === 'offline') return Promise.reject(new TypeError('net')); if (r) return res(r[0], r[1]); }
@@ -61,6 +62,12 @@ ok('no internet', (await kind({ http: { fail: () => 'offline' } }))[0] === 'offl
 ok('a full Drive', (await kind({ http: { fail: (m) => (m === 'POST' ? [403, '{"reason":"storageQuotaExceeded"}'] : null) } }))[0] === 'full');
 let [k, q] = await kind({ auth: { token: () => Promise.resolve({ needsConsent: true }) } });
 ok('Google asks again: shown, never opened by itself', k === 'consent' && (q.ctx.currentView = 'drive', /Connect again/.test(q.ctx.renderDrive())));
+[k, q] = await kind({ http: { down: true }, auth: { token: () => Promise.resolve({ needsConsent: true }) } });
+ok('no internet is never shown as a lost account', k === 'offline' && q.cfg().error === 'offline' && (q.ctx.currentView = 'drive', /Waiting for internet/.test(q.ctx.renderDrive()) && /No internet connection/.test(q.ctx.renderDrive()) && !/Connect again/.test(q.ctx.renderDrive())));
+ok("Google's own network error says the same", (await kind({ auth: { token: () => Promise.reject({ code: '7' }) } }))[0] === 'offline' && (await kind({ auth: { token: () => Promise.reject({ code: '8' }) } }))[0] === 'google');
+q.ctx.clearTimeout(q.ctx._drive.timer); q.ctx._drive.timer = null; q.on.online();
+ok('when the internet is back it tries again', q.ctx._drive.timer !== null); q.ctx.clearTimeout(q.ctx._drive.timer);
+p = phone(); p.on.online(); ok('and plans nothing when nothing was waiting', p.ctx._drive.timer === null);
 let first = true; p = phone({ http: { fail: () => { if (first) { first = false; return [401, '']; } } } });
 ok('an expired token is replaced once', (await p.ctx.driveBackup(false)) === 'done' && p.calls.some((c) => c.clear === 'k1') && p.web().at(-1).token === 'Bearer k2');
 [k, q] = await kind({ http: { fail: () => [401, ''] } });

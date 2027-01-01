@@ -7,8 +7,9 @@ const app = read('js/app.js');
 export const fn = (name) => { const a = app.indexOf('function ' + name + '('); if (a < 0) throw new Error('no ' + name); return app.slice(a, app.indexOf('\n}\n', a) + 3); };
 
 export function load({ store = {}, plugins = null, state = { accounts: [], trades: [] }, extra = {}, appFns = [] } = {}) {
-  const log = [];
+  const log = [], on = {};
   const ctx = {
+    addEventListener: (k, f) => { on[k] = f; },
     console, Promise, JSON, Math, Date, Object, Array, String, Number, Boolean, RegExp, Error, parseInt, parseFloat, isNaN, isFinite, Infinity,
     encodeURIComponent, decodeURIComponent, setTimeout, clearTimeout,
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } },
@@ -28,7 +29,7 @@ export function load({ store = {}, plugins = null, state = { accounts: [], trade
     applyBackupText: (t, quiet) => log.push(['restored', t, !!quiet]) }, extra);
   for (const f of ['equity', 'pro', 'insights', 'drive-backup']) vm.runInContext(read('js/' + f + '.js'), ctx);
   Object.assign(ctx.state, state);
-  return { ctx, store, log };
+  return { ctx, store, log, on };
 }
 
 export function checker(title) {

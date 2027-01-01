@@ -3850,10 +3850,10 @@ function showTradesList(label, monthTrades, o) {
     '<div style="display:flex;flex-direction:column;gap:8px">';
   var dayOf = o.open ? function(t){ return t.entry_date; } : o.soldOn || function(t){ return t.exit_date; };
   monthTrades.sort(function(a,b){ return String(dayOf(b) || '').localeCompare(String(dayOf(a) || '')); });
-  // The day of the sale comes first, with its weekday: two bare dates left people guessing.
+  // Bought, then sold, as it happened. The sale stands out, with its weekday: it is the day being counted.
   var datesOf = function(t){
     var short = t.direction === 'Short', sold = o.open ? '' : dayOf(t), bought = (short ? 'Opened ' : 'Bought ') + (t.entry_date ? fmtDateLong(t.entry_date) : 'on an unknown day');
-    return sold ? '<span style="color:var(--text2)">' + (short ? 'Closed ' : 'Sold ') + WEEKDAYS[_weekdayOf(sold)].slice(0, 3) + ', ' + fmtDateLong(sold) + '</span><br>' + bought : bought;
+    return bought + (sold ? '<br><span style="color:var(--text2)">' + (short ? 'Closed ' : 'Sold ') + WEEKDAYS[_weekdayOf(sold)].slice(0, 3) + ', ' + fmtDateLong(sold) + '</span>' : '');
   };
   monthTrades.forEach(function(t){
     var pnl = o.open ? costOf(t) : pnlOf(t);
