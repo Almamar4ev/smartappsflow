@@ -74,6 +74,43 @@ function calcMoneySpread(trades, accounts) {
   return { total: total, top: top, rows: rows, margin: margin, own: known ? total - margin : null };
 }
 
+// ── At a glance: the first answers on the page ──────────────────────────────
+var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function _weekdayOf(d) { return parseLocalDate(d).getDay(); }
+// The best of the holding groups, or null when none has enough trades and a profit.
+function bestHolding(groups) {
+  return groups.filter(function (x) { return x.n >= HOLD_MIN && x.avg > 0.005; }).sort(function (a, b) { return b.avg - a.avg; })[0] || null;
+}
+// The weekday that made the most, from the days with enough trades.
+function bestWeekday(trades) {
+  return WEEKDAYS.map(function (name, i) {
+    var on = realizedTrades(trades, function (d) { return _weekdayOf(d) === i; });
+    return { i: i, name: name, n: on.length, sum: on.reduce(function (s, x) { return s + x.pnl; }, 0) };
+  }).filter(function (d) { return d.n >= HOLD_MIN && d.sum > 0.005; }).sort(function (a, b) { return b.sum - a.sum; })[0] || null;
+}
+function glanceHeroHtml(closed) {
+  var won = 0, lost = 0;
+  closed.forEach(function (t) { var p = calcPnl(t); if (p > BE_EPS) won += p; else if (p < -BE_EPS) lost -= p; });
+  if (!lost) return won ? '<div class="ins-hero"><span class="n" style="color:var(--green)">' + fmtPnl(won) + '</span><small>and no losing trade yet</small></div>' : '';
+  return '<div class="ins-hero"><span class="n" style="color:var(' + (won >= lost ? '--green' : '--red') + ')">' + esc(currSym()) + _fmtAbs(won / lost, 2, 2) + '</span><small>made for every ' + esc(currSym()) + '1 lost</small></div>';
+}
+function glancePanelHtml(trades, closed, accounts) {
+  var title = 'At a glance', left = HOLD_MIN - closed.length;
+  if (left > 0) return _insEmpty(title, 'Your best holding time, best day and profit factor.', '<b>' + closed.length + ' of ' + HOLD_MIN + ' closed trades.</b> Close ' + left + ' more and your summary appears here.');
+  var row = function (label, sub, value, key) { return _insRow(label + '<small>' + sub + '</small>', value, '', key); };
+  var h = bestHolding(calcHoldingGroups(closed)), d = bestWeekday(trades), m = calcMoneySpread(trades, accounts);
+  return '<div class="panel">' + _insHead(title, 'From your ' + closed.length + ' closed trades.') + glanceHeroHtml(closed) + '<div class="ins-rows">' +
+    (h ? row('Best holding time', h.n + ' trades, ' + Math.round(h.wins) + '% wins', h.name, 'hold:' + h.i) : '') +
+    (d ? row('Best day', d.n + ' trades, ' + fmtPnl(d.sum), d.name, 'wd:' + d.i) : '') +
+    (m ? row('Most in one symbol', fmtMoney(m.top.value) + ' at cost', esc(m.top.name) + ' · ' + Math.round(m.top.value / m.total * 100) + '%', 'sym:0') : '') + '</div></div>';
+}
+function weekdayPanelHtml(trades) {
+  var d = bestWeekday(trades);
+  return '<div class="panel">' + _insHead('Profit by day of the week', 'Added up by the day you sold.') +
+    '<div class="chart-wrap"><canvas id="dayChart" role="img" aria-label="Profit by day of the week"></canvas></div><div class="ins-hint">Tap a day to see its trades</div>' +
+    (d ? '<div class="ins-note"><b>Your best day: ' + d.name + '.</b> ' + d.n + ' trades made ' + fmtMoney(d.sum) + ' in total.</div>' : '') + '</div>';
+}
+
 function _insHead(title, sub) { return '<div class="ins-head"><b>' + title + '</b><small>' + sub + '</small></div>'; }
 // key: what insightsList() opens when the row is tapped; '' = a plain row.
 function _insTap(key) { return key ? '<button type="button" class="ins-tap ' : '<div class="'; }
@@ -100,7 +137,7 @@ function tradesListOf(label, list) {
 function insightsList(key) {
   var p = key.split(':'), all = _insTrades(), closed = all.filter(function (t) { return t.status === 'closed'; });
   if (p[1] === 'hold') return { label: 'Held: ' + HOLD_GROUPS[p[2]][0].toLowerCase(), trades: closed.filter(function (t) { return _inHold(t, HOLD_GROUPS[p[2]]); }) };
-  if (p[1] === 'wd') return tradesListOf('Closed on a ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][p[2]], realizedTrades(all, function (d) { return parseLocalDate(d).getDay() === +p[2]; }));
+  if (p[1] === 'wd') return tradesListOf('Sold on a ' + WEEKDAYS[p[2]], realizedTrades(all, function (d) { return _weekdayOf(d) === +p[2]; }));
   if (p[1] === 'day') return tradesListOf(fmtDateLong(p[2]), tradesOnDay(all, p[2]));
   var names = _insSyms[p[2]] || [];
   return { label: names.length === 1 ? 'Open: ' + names[0] : 'Other open trades', open: true,
@@ -174,6 +211,15 @@ function dropChartSvg(pts, d) {
   return '<svg id="dropSvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Closed profit over time, with the largest drop marked">' + out + '<g id="dropCross"></g></svg>';
 }
 
+// Average, longest and shortest. Only trades with both dates; the symbol stays with its own days.
+function holdingRangeHtml(closed) {
+  var dated = closed.map(function (t) { return { t: t, d: t.exit_date ? calcTradeDuration(t) : null }; })
+    .filter(function (x) { return x.d !== null; }).sort(function (a, b) { return a.d - b.d; });
+  if (dated.length < 2) return '';
+  var days = function (n) { return n ? plural(n, 'day', 'days') : 'Same day'; }, one = function (x) { return esc(x.t.ticker) + ' · ' + days(x.d); };
+  return _insRow('Average', days(Math.round(dated.reduce(function (s, x) { return s + x.d; }, 0) / dated.length))) +
+    _insRow('Longest', one(dated[dated.length - 1])) + _insRow('Shortest', one(dated[0]));
+}
 function holdingPanelHtml(closed) {
   var title = 'Holding time', sub = 'Average result per closed trade, by days held.';
   var g = calcHoldingGroups(closed);
@@ -187,8 +233,8 @@ function holdingPanelHtml(closed) {
       '<div class="hold-bar"><i style="left:' + zero + '%"></i><u style="' + (minus ? 'left:' + Math.max(0, zero - w) + '%;border-radius:4px 0 0 4px;background:var(--red)' : 'left:' + zero + '%;border-radius:0 4px 4px 0;background:var(--green)') + ';width:' + w + '%"></u>' +
       '<span class="n" style="left:calc(' + (zero + (minus ? 0 : w)) + '% + 8px)">' + fmtPnl(x.avg) + '</span></div>' + (few ? '<small>Too few trades to judge yet</small>' : '') + '</button>';
   }).join('');
-  var best = g.filter(function (x) { return x.n >= HOLD_MIN && x.avg > 0.005; }).sort(function (a, b) { return b.avg - a.avg; })[0];
-  return '<div class="panel">' + _insHead(title, sub) + '<div class="ins-rows">' + rows + '</div><div class="ins-note">' +
+  var best = bestHolding(g);
+  return '<div class="panel">' + _insHead(title, sub) + '<div class="ins-rows">' + rows + holdingRangeHtml(closed) + '</div><div class="ins-note">' +
     (best ? '<b>Your best results: ' + best.name + '.</b> These ' + best.n + ' trades made ' + fmtMoney(best.avg) + ' on average, and ' + Math.round(best.wins) + '% of them were wins.'
           : 'A group needs at least ' + HOLD_MIN + ' closed trades, and a profit, before it can be called your best.') + '</div></div>';
 }
@@ -240,11 +286,9 @@ function insightsTeaserHtml(trades, closed, accounts) {
   return '<div class="panel ins-lock"><h3>Your answers are ready</h3><p>Worked out from the ' + plural(closed.length, 'trade', 'trades') + ' you closed.</p>' +
     '<button class="btn btn-primary pro-buy" onclick="openPro()">See them with Pro</button></div>' + cards;
 }
-// profitFactor: the existing stat card; built in renderAnalytics from the same numbers as before.
-function renderInsights(trades, closed, profitFactorCard) {
+function renderInsights(trades, closed) {
   var accounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function (a) { return a.id === filterAccountId; });
   if (!isPro()) return closed.length ? insightsTeaserHtml(trades, closed, accounts) : insightsLockedHtml(0);
-  return dropPanelHtml(equitySeries(trades, accounts), trades, accounts) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
-    (trades.some(function (t) { return tradeRealizedEvents(t).length; }) ? monthlyPanelHtml() + '<div class="panel"><div class="panel-header"><div class="panel-title">P&amp;L by Day of Week</div></div><div class="chart-wrap"><canvas id="dayChart"></canvas></div><div class="ins-hint">Tap a bar to see its trades</div></div>' +
-      (closed.length ? '<div class="stats-row ins-pf">' + profitFactorCard + '</div>' + renderDurationStats(closed) : '') : '');
+  return glancePanelHtml(trades, closed, accounts) + dropPanelHtml(equitySeries(trades, accounts), trades, accounts) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
+    (trades.some(function (t) { return tradeRealizedEvents(t).length; }) ? monthlyPanelHtml() + weekdayPanelHtml(trades) : '');
 }

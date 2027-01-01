@@ -44,7 +44,7 @@ function goBackFromMore() {
 function renderFilterBar() {
   var badge = document.getElementById('topbarAccountBadge');
   if (!badge) return;
-  if (currentView === 'dashboard' || currentView === 'trades' || currentView === 'calendar') {
+  if (currentView === 'dashboard' || currentView === 'trades' || currentView === 'calendar' || currentView === 'analytics') {
     if (!state.accounts.length) { badge.innerHTML = ''; return; }
     var allSel = filterAccountId === 'all' ? ' selected' : '';
     var opts = '<option value="all"' + allSel + '>All Accounts</option>';
@@ -333,6 +333,8 @@ function setAccountFilter(val) {
     // Fallback if IDs not found
     var mc0 = document.getElementById('mainContent');
     if (mc0) mc0.innerHTML = renderTradeLog();
+  } else if (currentView === 'analytics') {
+    renderMain();
   } else if (currentView === 'dashboard') {
     var dashEl = document.getElementById('dashContent');
     if (dashEl) {
@@ -3630,14 +3632,8 @@ function renderAnalytics() {
   if (curStreakVal > 0) curStreakColor = 'var(--green)';
   else if (curStreakVal < 0) curStreakColor = 'var(--red)';
 
-  // Profit factor
-  var grossWin  = wins.reduce(function(s,v){return s+v;},0);
-  var grossLoss = Math.abs(losses.reduce(function(s,v){return s+v;},0));
-  var pf = grossLoss > 0 ? (grossWin/grossLoss).toFixed(2) : '∞';
-
   if (_anTab === 'insights') {
-    return '<div style="display:flex;flex-direction:column;gap:14px">' + analyticsTabsHtml() + renderInsights(trades, closed,
-      statCard('Profit Factor', pf, pf === '\u221e' ? 'No losses · closed only' : (pf >= 1 ? 'Above 1.0 is good' : 'Below 1.0: losing'), pf === '\u221e' ? 'var(--green)' : (pf >= 1 ? 'var(--green)' : 'var(--red)'))) + '</div>';
+    return '<div style="display:flex;flex-direction:column;gap:14px">' + analyticsTabsHtml() + renderInsights(trades, closed) + '</div>';
   }
   return '<div style="display:flex;flex-direction:column;gap:14px">' + analyticsTabsHtml() +
     // Summary stats
@@ -3676,23 +3672,43 @@ function renderAnalytics() {
 
 // In Insights, next to the days of the week (owner, 31 Dec 2026).
 function monthlyPanelHtml() {
-  return '<div class="panel" id="monthlyPanel">' +
-      '<div class="panel-header"><div class="panel-title" style="display:inline-flex;align-items:center;gap:6px">' + cicon('calendar',15,'var(--blue)') + ' Monthly P&L</div></div>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px">' +
-        '<button class="icon-btn" onclick="changeMonthYear(-1)" id="monthYearPrev" style="width:34px;height:34px;font-size:calc(16px*var(--fz))">&#9664;</button>' +
-        '<div style="text-align:center">' +
-          '<div style="font-family:var(--mono);font-size:calc(18px*var(--fz));font-weight:700;color:var(--text)" id="monthYearLabel">&#8212;</div>' +
-          '<div style="font-family:var(--mono);font-size:calc(12px*var(--fz));color:var(--text3);margin-top:2px" id="monthYearSummary"></div>' +
-        '</div>' +
-        '<button class="icon-btn" onclick="changeMonthYear(1)" id="monthYearNext" style="width:34px;height:34px;font-size:calc(16px*var(--fz))">&#9654;</button>' +
+  return '<div class="panel" id="monthlyPanel">' + _insHead('Profit by month', 'Everything you sold, by the month you sold it.') +
+      '<div class="ins-year">' +
+        '<button type="button" onclick="changeMonthYear(-1)" id="monthYearPrev" aria-label="Previous year">&#8249;</button>' +
+        '<div><b id="monthYearLabel">&#8212;</b><small class="n" id="monthYearSummary"></small></div>' +
+        '<button type="button" onclick="changeMonthYear(1)" id="monthYearNext" aria-label="Next year">&#8250;</button>' +
       '</div>' +
-      '<div class="chart-wrap"><canvas id="monthChart"></canvas></div>' +
-      '<div style="font-size:calc(12px*var(--fz));color:var(--text3);text-align:center;padding:4px 0 10px;font-family:var(--mono)">Tap a bar to see its trades</div>' +
+      '<div class="chart-wrap"><canvas id="monthChart" role="img" aria-label="Profit by month"></canvas></div>' +
+      '<div class="ins-hint">Tap a month to see its trades</div>' +
     '</div>';
 }
 
 var dayChart, monthChart;
 var _monthChartYear = null;
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// Green and red bars for Insights. The whole column answers a tap, so a very short bar works too.
+function profitBars(el, labels, names, values, onTap) {
+  var size = { size: chartFontSize(11) };
+  return new Chart(el, {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ data: values.map(function(v){ return Math.abs(v) < 0.005 ? null : parseFloat(v.toFixed(2)); }),
+      backgroundColor: values.map(function(v){ return _eqColor(v < 0 ? '--red' : '--green'); }), borderRadius: 4, maxBarThickness: 34, minBarLength: 3 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { displayColors: false, callbacks: {
+        title: function(i){ return i.length ? names[i[0].dataIndex] : ''; }, label: function(i){ return fmtPnl(i.raw); } } } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: _eqColor('--text2'), maxRotation: 0, autoSkip: false, font: size } },
+        y: { grid: { color: _eqColor('--border') }, border: { display: false }, ticks: { color: _eqColor('--text3'), maxTicksLimit: 5, font: size } }
+      },
+      onClick: function(evt, els, chart){
+        var a = chart.chartArea, k = Math.floor((evt.x - a.left) / (a.right - a.left) * values.length);
+        if (k >= 0 && k < values.length) onTap(k);
+      }
+    }
+  });
+}
 
 function buildAnalyticsCharts() {
   if (typeof Chart === 'undefined') return;
@@ -3700,16 +3716,14 @@ function buildAnalyticsCharts() {
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
 
-  var cd = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}},y:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}}}};
-
-  // Day of week chart
-  var dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var byDay = realizedBy(trades, function(d){ return parseLocalDate(d).getDay(); });
-  var dayPnl = dayNames.map(function(n, i){ return byDay[i] || 0; });
+  // Day of week chart: Monday to Friday, and a weekend day only when something was sold on it
   var dc = document.getElementById('dayChart');
   if (dc) {
+    var byDay = realizedBy(trades, _weekdayOf);
+    var days = [0,1,2,3,4,5,6].filter(function(i){ return (i > 0 && i < 6) || byDay[i] !== undefined; });
     if (dayChart) dayChart.destroy();
-    dayChart = new Chart(dc, {type:'bar', data:{labels:dayNames, datasets:[{data:dayPnl.map(function(v){return parseFloat(v.toFixed(2));}), backgroundColor:dayPnl.map(function(v){return v>=0?'#00d68f40':'#ff4d6d40';}), borderColor:dayPnl.map(function(v){return v>=0?'#00d68f':'#ff4d6d';}), borderWidth:1}]}, options:Object.assign({}, cd, {onClick:function(evt, els){ if (els && els.length) openMonthTradesModal('ins:wd:' + els[0].index); }})});
+    dayChart = profitBars(dc, days.map(function(i){ return WEEKDAYS[i].slice(0, 3); }), days.map(function(i){ return WEEKDAYS[i]; }),
+      days.map(function(i){ return byDay[i] || 0; }), function(k){ openMonthTradesModal('ins:wd:' + days[k]); });
   }
 
   // Build full monthPnl map for all years
@@ -3729,11 +3743,10 @@ function buildAnalyticsCharts() {
 function buildMonthChart(allMonthPnl, allYears) {
   if (typeof Chart === 'undefined') return;
   var yr = _monthChartYear;
-  var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var mLabels = [], mVals = [], mKeys = [];
   for (var mo = 1; mo <= 12; mo++) {
     var key = yr + '-' + (mo < 10 ? '0'+mo : ''+mo);
-    mLabels.push(monthNames[mo-1]);
+    mLabels.push(MONTHS[mo-1].charAt(0));
     mVals.push(allMonthPnl[key] ? parseFloat(allMonthPnl[key].toFixed(2)) : 0);
     mKeys.push(key);
   }
@@ -3748,22 +3761,13 @@ function buildMonthChart(allMonthPnl, allYears) {
   // Prev/next button states
   var prevBtn = document.getElementById('monthYearPrev');
   var nextBtn = document.getElementById('monthYearNext');
-  if (prevBtn) prevBtn.style.opacity = allYears.indexOf(yr) <= 0 ? '0.3' : '1';
-  if (nextBtn) nextBtn.style.opacity = allYears.indexOf(yr) >= allYears.length-1 ? '0.3' : '1';
+  if (prevBtn) prevBtn.style.opacity = allYears.indexOf(yr) <= 0 ? '0.4' : '1';
+  if (nextBtn) nextBtn.style.opacity = allYears.indexOf(yr) >= allYears.length-1 ? '0.4' : '1';
   // Build chart
   var mc = document.getElementById('monthChart');
   if (!mc) return;
   if (monthChart) monthChart.destroy();
-  var cd = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}},y:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}}}};
-  monthChart = new Chart(mc, {
-    type:'bar',
-    data:{labels:mLabels, datasets:[{data:mVals, backgroundColor:mVals.map(function(v){return v>0?'#4d9fff40':v<0?'#ff4d6d40':'#5a638020';}), borderColor:mVals.map(function(v){return v>0?'#4d9fff':v<0?'#ff4d6d':'#5a6380';}), borderWidth:1}]},
-    options:Object.assign({},cd,{onClick:function(evt,els){
-      if (!els||!els.length) return;
-      var idx = els[0].index;
-      openMonthTradesModal(mKeys[idx]);
-    }})
-  });
+  monthChart = profitBars(mc, mLabels, MONTHS.map(function(m){ return m + ' ' + yr; }), mVals, function(k){ openMonthTradesModal(mKeys[k]); });
 }
 
 function changeMonthYear(dir) {
@@ -3819,13 +3823,8 @@ function openMonthTradesModal(monthKey) {
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
   var inMonth = realizedTrades(trades, function(d){ return _monthOf(d) === monthKey; });
-  if (!inMonth.length) { showToast('No closed trades in ' + monthKey, 'info'); return; }
-  var monthNames = {
-    '01':'January','02':'February','03':'March','04':'April','05':'May','06':'June',
-    '07':'July','08':'August','09':'September','10':'October','11':'November','12':'December'
-  };
-  var parts = monthKey.split('-');
-  var label = (monthNames[parts[1]] || parts[1]) + ' ' + parts[0];
+  var parts = monthKey.split('-'), label = MONTHS[parts[1] - 1] + ' ' + parts[0];
+  if (!inMonth.length) { showToast('Nothing sold in ' + label, 'info'); return; }
   var list = tradesListOf(label, inMonth);
   showTradesList(list.label, list.trades, list);
 }
@@ -3868,42 +3867,6 @@ function showTradesList(label, monthTrades, o) {
   var footer = document.getElementById('tradeDetailFooter');
   if (footer) { footer.className = 'modal-footer'; } if (footer) footer.innerHTML = '<button class="btn btn-secondary" onclick="closeModal(&apos;tradeDetailModal&apos;)">Close</button>';
   openModal('tradeDetailModal');
-}
-
-// ==========================================================================
-// DURATION STATS FOR ANALYTICS
-// ==========================================================================
-function renderDurationStats(closed) {
-  if (!closed.length) return '';
-  // Only trades with both dates; the symbol stays with its own number of days.
-  var dated = closed.filter(function(t){ return t.exit_date && calcTradeDuration(t) !== null; });
-  if (!dated.length) return '';
-  var durations = dated.map(calcTradeDuration);
-  var avgDays = Math.round(durations.reduce(function(s,d){ return s+d; },0) / durations.length);
-  var maxDays = Math.max.apply(null, durations);
-  var minDays = Math.min.apply(null, durations);
-  var longestTrade = dated[durations.indexOf(maxDays)];
-  var shortestTrade = dated[durations.indexOf(minDays)];
-  return '<div class="panel"><div class="panel-header"><div class="panel-title">&#9203; Trade Duration</div></div>' +
-    '<div class="panel-body">' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">' +
-        '<div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center">' +
-          '<div style="font-size:calc(12px*var(--fz));color:var(--text3);font-family:var(--mono);margin-bottom:6px;white-space:nowrap">AVG HOLD</div>' +
-          '<div style="font-family:var(--mono);font-size:calc(17px*var(--fz));font-weight:700;color:var(--blue)">' + fmtDuration(avgDays) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + plural(avgDays, 'day', 'days') + '</div>' +
-        '</div>' +
-        '<div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center">' +
-          '<div style="font-size:calc(12px*var(--fz));color:var(--text3);font-family:var(--mono);margin-bottom:6px;white-space:nowrap">LONGEST</div>' +
-          '<div style="font-family:var(--mono);font-size:calc(17px*var(--fz));font-weight:700;color:var(--gold)">' + fmtDuration(maxDays) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + (longestTrade ? esc(longestTrade.ticker) : '') + '</div>' +
-        '</div>' +
-        '<div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center">' +
-          '<div style="font-size:calc(12px*var(--fz));color:var(--text3);font-family:var(--mono);margin-bottom:6px;white-space:nowrap">SHORTEST</div>' +
-          '<div style="font-family:var(--mono);font-size:calc(17px*var(--fz));font-weight:700;color:var(--green)">' + fmtDuration(minDays) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + (shortestTrade ? esc(shortestTrade.ticker) : '') + '</div>' +
-        '</div>' +
-      '</div>' +
-    '</div></div>';
 }
 
 // Trading 212 CSV text -> { parsed: [trade drafts], unmatched } or { error }. Pure: no DOM.

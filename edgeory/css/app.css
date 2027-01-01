@@ -1020,7 +1020,13 @@ html.tour-on .content.view-enter > *{animation:none!important}
 .tease-bars i{flex:1;max-width:60px;border-radius:4px 4px 0 0}
 .ins-tease .ins-hero{filter:blur(9px)}
 .ins-tease .ins-head,.ins-tease .ins-read{display:none}
-.stats-row.ins-pf{grid-template-columns:1fr}
+.ins-head+.chart-wrap{margin-top:8px}
+.ins-row>span>small{display:block;font-size:calc(12px*var(--fz));color:var(--text3);margin-top:2px}
+.ins-year{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 4px}
+.ins-year button{width:44px;height:44px;border:0;border-radius:22px;background:var(--surface2);color:var(--text2);font-size:20px;cursor:pointer}
+.ins-year>div{text-align:center}
+.ins-year b{display:block;font-size:calc(18px*var(--fz));font-weight:700}
+.ins-year small{font-size:calc(13px*var(--fz));color:var(--text2)}
 .drive-head{padding:20px 16px;text-align:center;margin-bottom:14px}
 .drive-head b{display:block;font-size:calc(20px*var(--fz));font-weight:700}
 .drive-head small{display:block;font-size:calc(14px*var(--fz));color:var(--text2);margin-top:5px;line-height:1.45}

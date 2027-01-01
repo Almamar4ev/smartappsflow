@@ -215,15 +215,6 @@ function calcTradeDuration(t) {
   var diff = Math.floor((end - start) / (1000 * 60 * 60 * 24));
   return diff < 0 ? 0 : diff;
 }
-function fmtDuration(days) {
-  if (days === null || days === undefined) return '—';
-  if (days === 0) return 'Same day';
-  if (days === 1) return '1 day';
-  if (days < 7) return days + ' days';
-  if (days < 30) { var w = Math.floor(days/7); var d = days%7; return w+'w'+(d>0?' '+d+'d':''); }
-  if (days < 365) { var mo = Math.floor(days/30); var rd = days%30; return mo+'mo'+(rd>0?' '+rd+'d':''); }
-  var yr = Math.floor(days/365); var rm = Math.floor((days%365)/30); return yr+'yr'+(rm>0?' '+rm+'mo':'');
-}
 // ==========================================================================
 
 // Calculators: pure math shared by the UI and tests

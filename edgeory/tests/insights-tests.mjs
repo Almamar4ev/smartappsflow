@@ -88,7 +88,7 @@ ok('it reads the day, the profit and the trade, safely', /03 Jan 1970/.test(ctx.
 ok('and how far below the high it was', /280(\.00)? below your high/.test(ctx.dropReadHtml(2)) && /No trade closed/.test(ctx.dropReadHtml(2)));
 
 // Trades saved without a sell or buy date
-const an = load({ store: { tl_early: '1' }, appFns: ['renderAnalytics', 'renderDurationStats', 'renderTradesTable', 'monthlyPanelHtml'], extra: { renderTradesTable: () => '', statCard: () => '', cicon: () => '', filterAccountId: 'all' } }).ctx;
+const an = load({ store: { tl_early: '1' }, appFns: ['renderAnalytics', 'monthlyPanelHtml'], extra: { renderTradesTable: () => '', statCard: () => '', cicon: () => '', filterAccountId: 'all' } }).ctx;
 an.filterAccountId = 'all';
 const long = trade({ ticker: 'LONGEST', entry_date: '2025-10-01' });
 let crashed = '';
@@ -97,18 +97,31 @@ for (const list of [[trade({ exit_date: null }), trade({ exit_date: null }), lon
   try { an.renderAnalytics(); } catch (e) { crashed += tab + ': ' + e.message + '; '; }
 }
 ok('a closed trade without a sell date never breaks Analytics ' + crashed, !crashed);
-html = an.renderDurationStats([trade({ ticker: 'NODATE', entry_date: '' }), trade({ ticker: 'NOSELL', exit_date: null }), trade({ ticker: 'SHORT' }), long]);
-ok('the longest and shortest trade keep their own symbol', /93|3mo/.test(html) && html.indexOf('LONGEST</div>', html.indexOf('LONGEST</div>') + 1) > 0 && /SHORT<\/div>/.test(html) && !/NODATE|NOSELL/.test(html));
-ok('one day is not "1 days"', />1 day</.test(an.renderDurationStats([trade({})])) && !/1 days/.test(an.renderDurationStats([trade({})])));
+html = an.holdingRangeHtml([trade({ ticker: 'NODATE', entry_date: '' }), trade({ ticker: 'NOSELL', exit_date: null }), trade({ ticker: 'BRIEF' }), long]);
+ok('the longest and shortest trade keep their own symbol', /Longest<\/span><span class="n">LONGEST · 93 days/.test(html) && /Shortest<\/span><span class="n">BRIEF · 1 day</.test(html) && !/NODATE|NOSELL/.test(html));
+ok('one trade has no longest or shortest', an.holdingRangeHtml([trade({})]) === '' && /BRIEF|Same day/.test(an.holdingRangeHtml([trade({ exit_date: '2026-01-01' }), trade({})])));
+
+// At a glance
+const gl = (list, accs = [acc]) => ctx.glancePanelHtml(list, list.filter((t) => t.status === 'closed'), accs);
+ctx.state.trades = [...many, trade({ exit: 7.5, exit_date: '2026-01-05' }), open('BBB', 50)];
+html = gl(ctx.state.trades);
+ok('the summary: made for every 1 lost, best time, best day, biggest symbol', /\$2\.00<\/span><small>made for every \$1 lost/.test(html) && /ins:hold:1/.test(html) && /1 to 7 days/.test(html) && /ins:wd:5/.test(html) && /Friday/.test(html) && /ins:sym:0/.test(html) && /BBB/.test(html));
+ok('fewer than five closed trades: how many are left', /<b>3 of 5 closed trades\.<\/b> Close 2 more/.test(gl(many.slice(0, 3))) && !/ins-hero/.test(gl(many.slice(0, 3))));
+ok('no losing trade, or only break-even, never shows infinity', /no losing trade yet/.test(gl(many)) && !/ins-hero|Infinity|NaN|∞/.test(gl(many.map((t) => ({ ...t, exit: 10 })))));
+ok('losing more than winning is red, with no best time or day', /--red\)">\$0\.00/.test(gl(many.map((t) => ({ ...t, exit: 9 })))) && !/Best/.test(gl(many.map((t) => ({ ...t, exit: 9 })))));
+ok('four trades on a day are not called the best day', ctx.bestWeekday(many.slice(0, 4)) === null && ctx.bestWeekday(many).n === 5);
+ok('the account list is on Analytics too', /currentView === 'analytics'\) \{\n    if \(!state\.accounts\.length\)/.test(read('js/app.js')));
+
+ok('choosing an account there draws the page again', /currentView === 'analytics'\) \{\n    renderMain\(\);/.test(read('js/app.js').split('function setAccountFilter(')[1].split('\n}\n')[0]));
 
 const free = load({ store: { tl_early: '0' } }).ctx;
 free.filterAccountId = 'all';
-ok('no closed trades, no Pro: only the description', /See what makes you money/.test(free.renderInsights([], [], 'PF')) && !/PF|ins-chart|dayChart/.test(free.renderInsights([], [], 'PF')));
-const tease = free.renderInsights([...many, trade({ exit: 2, exit_date: '2026-02-02' }), open('BBB', 5)], [...many, trade({ exit: 2, exit_date: '2026-02-02' })], 'PF');
-ok('without Pro the results are blurred under their questions', (tease.match(/ins-tease/g) || []).length === 4 && /Your answers are ready/.test(tease) && !/PF|dayChart/.test(tease));
+ok('no closed trades, no Pro: only the description', /See what makes you money/.test(free.renderInsights([], [])) && !/At a glance|ins-chart|dayChart/.test(free.renderInsights([], [])));
+const tease = free.renderInsights([...many, trade({ exit: 2, exit_date: '2026-02-02' }), open('BBB', 5)], [...many, trade({ exit: 2, exit_date: '2026-02-02' })]);
+ok('without Pro the results are blurred under their questions', (tease.match(/ins-tease/g) || []).length === 4 && /Your answers are ready/.test(tease) && !/At a glance|dayChart/.test(tease));
 ok('and a tap anywhere on them only opens Pro', !/openMonthTradesModal|dropTouch|id="/.test(tease) && (tease.match(/onclick="openPro\(\)"/g) || []).length === 5 && (tease.match(/<button/g) || []).length === 5);
-ok('the months are in Insights, beside the days of the week', /monthlyPanelHtml\(\) \+ '<div class="panel">.*Day of Week/.test(read('js/insights.js')) && /id="monthChart"/.test(read('js/app.js').split('function monthlyPanelHtml()')[1].split('\n}\n')[0]));
-ok('a question without an answer is left out', !/worst stretch/.test(free.renderInsights(many, many, 'PF')) && /short or long/.test(free.renderInsights(many, many, 'PF')));
+ok('the months are in Insights, beside the days of the week', /monthlyPanelHtml\(\) \+ weekdayPanelHtml\(/.test(read('js/insights.js')) && /id="monthChart"/.test(read('js/app.js').split('function monthlyPanelHtml()')[1].split('\n}\n')[0]));
+ok('a question without an answer is left out', !/worst stretch/.test(free.renderInsights(many, many)) && /short or long/.test(free.renderInsights(many, many)));
 const over = read('js/app.js').split('function renderAnalytics()')[1].split('\n}\n')[0].split("_anTab === 'insights') {")[1].split('  }\n').slice(1).join('');
-ok('the free overview keeps its cards and has none of the Pro ones', /Win Rate/.test(over) && /ROI/.test(over) && /Top Performers/.test(over) && !/Profit Factor|dayChart|renderDurationStats|monthlyPanel|monthChart/.test(over));
+ok('the free overview keeps its cards and has none of the Pro ones', /Win Rate/.test(over) && /ROI/.test(over) && /Top Performers/.test(over) && !/Profit Factor|dayChart|holdingRange|monthlyPanel|monthChart/.test(over));
 done();
