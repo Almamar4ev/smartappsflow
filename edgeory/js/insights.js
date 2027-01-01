@@ -9,8 +9,9 @@ function analyticsTabsHtml() {
 
 // The biggest fall of closed profit from a high point. It is measured on trading profit, so a
 // deposit never hides a loss and a withdrawal never looks like one. pct = the fall against the
-// money at the high point, when Edgeory knows it. pts: equitySeries(), oldest first.
-function calcLargestDrop(pts) {
+// money at the high point, when Edgeory knows it: money was recorded by then, and no account
+// behind the curve is without a balance (known === false). pts: equitySeries(), oldest first.
+function calcLargestDrop(pts, known) {
   if (!pts || pts.length < 2) return null;
   var peak = pts[0], best = null;
   pts.forEach(function (p) {
@@ -19,7 +20,7 @@ function calcLargestDrop(pts) {
     if (fall > 0.005 && (!best || fall > best.drop + 0.005)) best = { drop: fall, high: peak, low: p };
   });
   if (!best) return null;
-  best.pct = best.high.bal > 0 && best.drop <= best.high.bal ? best.drop / best.high.bal * 100 : null;
+  best.pct = known !== false && Math.abs(best.high.bal - best.high.pnl) > 0.005 && best.high.bal > 0 && best.drop <= best.high.bal ? best.drop / best.high.bal * 100 : null;
   var back = pts.filter(function (p) { return p.t > best.low.t && p.pnl >= best.high.pnl - 0.005; })[0];
   best.recoverDays = back ? Math.round((back.t - best.low.t) / 86400000) : null;
   var top = pts.reduce(function (m, p) { return Math.max(m, p.pnl); }, -Infinity);
@@ -38,9 +39,14 @@ function calcHoldingGroups(closed) {
   }).filter(function (g) { return g.n; });
 }
 
-// Open trades at what they cost, plus cash in the accounts that track it.
+// Do all accounts behind these trades have a recorded balance?
+function balanceKnown(trades, accounts) {
+  return trades.every(function (t) { return accountTracksCash(accounts.filter(function (a) { return a.id === t.accountId; })[0]); });
+}
+// Open trades at what they cost, plus cash in the accounts that track it. own = the user's own
+// money in it: borrowed money (margin) is taken out. null when an account has no balance.
 function calcMoneySpread(trades, accounts) {
-  var by = {}, cash = 0;
+  var by = {}, cash = 0, margin = 0;
   trades.forEach(function (t) {
     if (t.status !== 'open') return;
     var cost = calcPositionState(t).cost;
@@ -50,7 +56,12 @@ function calcMoneySpread(trades, accounts) {
     by[k].value += cost;
     if (t.direction === 'Short') by[k].allLong = false;
   });
-  accounts.forEach(function (a) { if (accountTracksCash(a)) cash += Math.max(0, calcAccountCash(a, state.trades)); });
+  accounts.forEach(function (a) {
+    if (!accountTracksCash(a)) return;
+    var c = calcAccountCash(a, state.trades);
+    cash += Math.max(0, c);
+    if (a.type === 'margin' && c < -0.005) margin -= c;
+  });
   var list = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.value - a.value; });
   if (!list.length) return null;
   list.forEach(function (x) { x.names = [x.name]; });
@@ -59,7 +70,8 @@ function calcMoneySpread(trades, accounts) {
   else if (list.length === 6) rows.push(list[5]);
   if (cash > 0.005) rows.push({ name: 'Cash', value: cash, cash: true });
   rows.forEach(function (r) { r.pct = r.value / total * 100; });
-  return { total: total, top: top, rows: rows };
+  var known = balanceKnown(trades.filter(function (t) { return t.status === 'open'; }), accounts);
+  return { total: total, top: top, rows: rows, margin: margin, own: known ? total - margin : null };
 }
 
 function _insHead(title, sub) { return '<div class="ins-head"><b>' + title + '</b><small>' + sub + '</small></div>'; }
@@ -76,23 +88,20 @@ var _insSyms = []; // the names behind each row of "Where your money is"
 function _insTrades() { return filterAccountId === 'all' ? state.trades : state.trades.filter(function (t) { return t.accountId === filterAccountId; }); }
 // Trades that made or lost money on a day, with what they made that day (a part sale counts).
 function tradesOnDay(trades, day) {
-  var out = [];
-  trades.forEach(function (t) {
-    var ev = tradeRealizedEvents(t).filter(function (e) { return e.d === day; });
-    if (ev.length) out.push({ t: t, pnl: ev.reduce(function (s, e) { return s + e.pnl; }, 0) });
-  });
-  return out;
+  return realizedTrades(trades, function (d) { return d === day; });
+}
+// What showTradesList() needs to list realizedTrades() with the result of those days only.
+function tradesListOf(label, list) {
+  var by = {};
+  list.forEach(function (x) { by[x.t.id] = x; });
+  return { label: label, trades: list.map(function (x) { return x.t; }), pnl: function (t) { return by[t.id].pnl; }, cost: function (t) { return by[t.id].cost; } };
 }
 // 'ins:hold:2', 'ins:day:2026-05-05', 'ins:wd:1' (Monday), 'ins:sym:0' -> { label, trades, pnl?, open? }
 function insightsList(key) {
   var p = key.split(':'), all = _insTrades(), closed = all.filter(function (t) { return t.status === 'closed'; });
   if (p[1] === 'hold') return { label: 'Held: ' + HOLD_GROUPS[p[2]][0].toLowerCase(), trades: closed.filter(function (t) { return _inHold(t, HOLD_GROUPS[p[2]]); }) };
-  if (p[1] === 'wd') return { label: 'Closed on a ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][p[2]], trades: closed.filter(function (t) { return t.exit_date && parseLocalDate(t.exit_date).getDay() === +p[2]; }) };
-  if (p[1] === 'day') {
-    var on = tradesOnDay(all, p[2]), by = {};
-    on.forEach(function (x) { by[x.t.id] = x.pnl; });
-    return { label: fmtDateLong(p[2]), trades: on.map(function (x) { return x.t; }), pnl: function (t) { return by[t.id]; } };
-  }
+  if (p[1] === 'wd') return tradesListOf('Closed on a ' + ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][p[2]], realizedTrades(all, function (d) { return parseLocalDate(d).getDay() === +p[2]; }));
+  if (p[1] === 'day') return tradesListOf(fmtDateLong(p[2]), tradesOnDay(all, p[2]));
   var names = _insSyms[p[2]] || [];
   return { label: names.length === 1 ? 'Open: ' + names[0] : 'Other open trades', open: true,
     trades: all.filter(function (t) { return t.status === 'open' && names.indexOf(String(t.ticker || '').toUpperCase()) >= 0; }) };
@@ -126,9 +135,9 @@ function dropReadHtml(i) {
     (below > 0.005 ? fmtMoney(below) + ' below your high' : 'At your high') + '</small></span>' + (key ? INS_GO : '') + _insTapEnd(key);
 }
 
-function dropPanelHtml(pts, trades) {
+function dropPanelHtml(pts, trades, accounts) {
   var title = 'Largest drop', sub = 'The biggest fall of your closed profit from a high point. Also called max drawdown.';
-  var d = calcLargestDrop(pts);
+  var d = calcLargestDrop(pts, !accounts || balanceKnown((trades || []).filter(function (t) { return tradeRealizedEvents(t).length; }), accounts));
   if (!d) return _insEmpty(title, sub, 'No drop yet. Your closed profit has only gone up.');
   var top = -Infinity;
   _drop = { pts: pts, trades: trades || [], high: pts.map(function (p) { return (top = Math.max(top, p.pnl)); }) };
@@ -189,13 +198,16 @@ function moneyPanelHtml(trades, accounts) {
   var m = calcMoneySpread(trades, accounts);
   if (!m) return _insEmpty(title, sub, 'No open trades right now.');
   _insSyms = m.rows.map(function (r) { return r.names || null; });
+  if (!m.rows.some(function (r) { return r.cash; })) sub = 'Open trades at cost.';
   var topPct = m.top.value / m.total * 100, loss = m.top.value * 0.1;
+  // Without a recorded balance the share is of the open trades, never "your money".
+  var share = m.own === null ? ', or ' + (topPct / 10).toFixed(1) + '% of your open trades' : m.own > 0.005 ? ', or ' + (loss / m.own * 100).toFixed(1) + '% of your money' : '';
   return '<div class="panel">' + _insHead(title, sub) +
     '<div class="ins-hero"><span class="n">' + Math.round(topPct) + '%</span><small>in one symbol, ' + esc(m.top.name) + '</small></div><div class="ins-rows">' +
     m.rows.map(function (r, i) {
       var key = r.names ? 'sym:' + i : '';
       return _insTap(key) + 'spread"' + _insClick(key) + '><div><b>' + esc(r.name) + '</b><span class="n"><small>' + fmtMoney(r.value) + '</small> ' + (r.pct < 1 ? '<1' : Math.round(r.pct)) + '%' + (key ? INS_GO : '') + '</span></div><div class="spread-bar"><i style="width:' + Math.max(r.pct, 0.5) + '%;background:' + (r.cash ? 'var(--text3)' : i === 0 ? 'var(--gold)' : 'var(--blue)') + '"></i></div>' + _insTapEnd(key);
-    }).join('') + '</div><div class="ins-note"><b>If ' + esc(m.top.name) + (m.top.allLong ? ' falls 10%' : ' moves 10% against you') + ',</b> you lose about ' + fmtMoney(loss) + ', or ' + (topPct / 10).toFixed(1) + '% of your money.</div></div>';
+    }).join('') + (m.margin ? _insRow('Margin used', fmtMoney(m.margin), 'var(--gold)') : '') + '</div><div class="ins-note"><b>If ' + esc(m.top.name) + (m.top.allLong ? ' falls 10%' : ' moves 10% against you') + ',</b> you lose about ' + fmtMoney(loss) + share + '.</div></div>';
 }
 
 function insightsLockedHtml(n) {
@@ -205,10 +217,9 @@ function insightsLockedHtml(n) {
     row('Where your money is', 'How much depends on one symbol') + row('Best months and days', 'Profit by month and by day of the week') + row('Profit factor', 'What you make for each ' + esc(currSym()) + '1 you lose') +
     '<button class="btn btn-primary pro-buy" onclick="openPro()">See Edgeory Pro</button></div>';
 }
-// The last 12 months with closed trades as plain bars; the real chart needs a canvas.
-function teaseMonths(closed) {
-  var by = {};
-  closed.forEach(function (t) { if (t.exit_date) { var m = t.exit_date.slice(0, 7); by[m] = (by[m] || 0) + calcPnl(t); } });
+// The last 12 months with results as plain bars; the real chart needs a canvas.
+function teaseMonths(trades) {
+  var by = realizedBy(trades, _monthOf);
   var v = Object.keys(by).sort().slice(-12).map(function (m) { return by[m]; }), top = Math.max.apply(null, v.map(Math.abs)) || 1;
   return v.map(function (x) { return '<i style="height:' + Math.max(4, Math.abs(x) / top * 100).toFixed(0) + '%;background:var(' + (x < 0 ? '--red' : '--blue') + ')"></i>'; }).join('');
 }
@@ -221,10 +232,10 @@ function insightsTeaserHtml(trades, closed, accounts) {
     cards += '<button type="button" class="panel ins-tease" onclick="openPro()"><b>' + question + '</b><div inert aria-hidden="true">' +
       html.replace(/ (?:id|on[a-z]+)="[^"]*"/g, '').replace(/<(\/?)button/g, '<$1div') + '</div></button>';
   };
-  if (calcLargestDrop(pts)) one('How much did you lose in your worst stretch?', dropPanelHtml(pts, trades));
+  if (calcLargestDrop(pts)) one('How much did you lose in your worst stretch?', dropPanelHtml(pts, trades, accounts));
   if (calcHoldingGroups(closed).length) one('Which trades pay you more: short or long?', holdingPanelHtml(closed));
   if (calcMoneySpread(trades, accounts)) one('How much depends on one symbol?', moneyPanelHtml(trades, accounts));
-  if (closed.some(function (t) { return t.exit_date; })) one('Which months and days pay you best?', '<div class="tease-bars">' + teaseMonths(closed) + '</div>');
+  if (closed.some(function (t) { return t.exit_date; })) one('Which months and days pay you best?', '<div class="tease-bars">' + teaseMonths(trades) + '</div>');
   if (!cards) return insightsLockedHtml(closed.length);
   return '<div class="panel ins-lock"><h3>Your answers are ready</h3><p>Worked out from the ' + plural(closed.length, 'trade', 'trades') + ' you closed.</p>' +
     '<button class="btn btn-primary pro-buy" onclick="openPro()">See them with Pro</button></div>' + cards;
@@ -233,7 +244,7 @@ function insightsTeaserHtml(trades, closed, accounts) {
 function renderInsights(trades, closed, profitFactorCard) {
   var accounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function (a) { return a.id === filterAccountId; });
   if (!isPro()) return closed.length ? insightsTeaserHtml(trades, closed, accounts) : insightsLockedHtml(0);
-  return dropPanelHtml(equitySeries(trades, accounts), trades) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
-    (closed.length ? monthlyPanelHtml() + '<div class="panel"><div class="panel-header"><div class="panel-title">P&amp;L by Day of Week</div></div><div class="chart-wrap"><canvas id="dayChart"></canvas></div><div class="ins-hint">Tap a bar to see its trades</div></div>' +
-      '<div class="stats-row ins-pf">' + profitFactorCard + '</div>' + renderDurationStats(closed) : '');
+  return dropPanelHtml(equitySeries(trades, accounts), trades, accounts) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
+    (trades.some(function (t) { return tradeRealizedEvents(t).length; }) ? monthlyPanelHtml() + '<div class="panel"><div class="panel-header"><div class="panel-title">P&amp;L by Day of Week</div></div><div class="chart-wrap"><canvas id="dayChart"></canvas></div><div class="ins-hint">Tap a bar to see its trades</div></div>' +
+      (closed.length ? '<div class="stats-row ins-pf">' + profitFactorCard + '</div>' + renderDurationStats(closed) : '') : '');
 }

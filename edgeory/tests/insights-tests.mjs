@@ -36,7 +36,7 @@ const open = (ticker, qty, o) => trade({ ticker, qty, original_qty: qty, status:
 const acc = { id: 'a', name: 'A', type: 'cash', startingCapital: 1000, transactions: [{ id: 'x', type: 'deposit', amount: 1000, date: '2026-01-01' }] };
 let trades = [open('AAA', 40), open('aaa', 10), open('BBB', 20), trade({})];
 ctx.state.trades = trades; ctx.state.accounts = [acc];
-let m = ctx.calcMoneySpread(trades, [acc]);
+let m = ctx.calcMoneySpread(trades, [acc]), html0;
 ok('one symbol in several trades is counted together', m.top.name === 'AAA' && near(m.top.value, 500));
 ok('cash is what is left in the account', near(m.rows.find((r) => r.cash).value, 1000 - 700 + 10));
 ok('shares add up to 100%', near(m.rows.reduce((s, r) => s + r.pct, 0), 100));
@@ -45,6 +45,17 @@ ok('a short is worded as moving against you', /moves 10% against you/.test(ctx.m
 trades = 'ABCDEFGH'.split('').map((x, i) => open(x, 10 + i));
 m = ctx.calcMoneySpread(trades, []);
 ok('many symbols: five and the rest', m.rows.length === 6 && m.rows[5].name === 'Other (3)' && near(m.rows.reduce((s, r) => s + r.pct, 0), 100));
+const lev = { ...acc, type: 'margin', transactions: [] }, big = [open('NVDA', 360)];
+ctx.state.trades = big;
+m = ctx.calcMoneySpread(big, [lev]);
+html0 = ctx.moneyPanelHtml(big, [lev]);
+ok('on margin the loss is a share of your own money', near(m.own, 1000) && near(m.margin, 2600) && /lose about \$360, or 36\.0% of your money/.test(html0) && /Margin used<\/span><span class="n"[^>]*>\$2,600/.test(html0));
+const noCash = { id: 'a', name: 'A', type: 'cash', startingCapital: 0, transactions: [] };
+html0 = ctx.moneyPanelHtml(big, [noCash]);
+ok('without a recorded balance it never says "your money"', /10\.0% of your open trades/.test(html0) && !/of your money/.test(html0) && !/plus cash/.test(html0));
+const worst = [trade({ exit: 20, exit_date: '2026-02-01' }), trade({ exit: 5, exit_date: '2026-02-05' }), trade({ accountId: 'b' })];
+const dropOf = (list, accs) => ctx.dropPanelHtml(ctx.equitySeries(list, accs), list, accs);
+ok('the drop has a percent only when every balance is known', /% of your money/.test(dropOf(worst.slice(0, 2), [acc])) && !/of your money/.test(dropOf(worst.slice(0, 2), [noCash])) && !/of your money/.test(dropOf(worst, [acc, { ...noCash, id: 'b' }])));
 ok('nothing open says so', /No open trades/.test(ctx.moneyPanelHtml([trade({})], [acc])));
 ok('a symbol cannot inject markup', !/<img/.test(ctx.moneyPanelHtml([open('<IMG SRC=X>', 5)], []).toLowerCase().replace(/&lt;img/g, '')));
 
@@ -54,7 +65,12 @@ ctx.filterAccountId = 'all'; ctx.state.trades = [...closed, part, open('BBB', 5)
 ok('a holding group opens exactly its trades', g.every((x) => ctx.insightsList('ins:hold:' + x.i).trades.length === x.n));
 let list = ctx.insightsList('ins:day:2026-01-02');
 ok('a day opens the trades that paid that day, part sales too', list.trades.some((t) => t.id === 'part') && near(list.pnl(part), 20));
-ok('a weekday opens the trades closed on it', ctx.insightsList('ins:wd:5').trades.every((t) => new Date(t.exit_date + 'T12:00').getDay() === 5) && ctx.insightsList('ins:wd:5').trades.length > 0);
+const fri = ctx.insightsList('ins:wd:5');
+ok('a weekday opens the trades sold on it, part sales too', fri.trades.length > 1 && fri.trades.every((t) => t.id === 'part' || new Date(t.exit_date + 'T12:00').getDay() === 5) && near(fri.pnl(part), 20) && near(fri.cost(part), 40));
+const sum = (o) => Object.values(o).reduce((s, v) => s + v, 0), dated = [...closed.slice(0, 5), part, trade({ partial_closes: [{ id: 'q', qty: 4, price: 15, date: '2025-12-30', fees: 0, fees_mode: '$', basis: 10 }] })];
+const curve = ctx.equitySeries(dated, []), months = ctx.realizedBy(dated, ctx._monthOf);
+ok('months and weekdays add up to the profit curve, part sales included', near(sum(months), curve[curve.length - 1].pnl) && near(sum(ctx.realizedBy(dated, (d) => ctx.parseLocalDate(d).getDay())), sum(months)));
+ok('each part sale counts in its own month', near(months['2025-12'], 20) && near(ctx.realizedTrades(dated, (d) => d.startsWith('2025-12'))[0].pnl, 20));
 let html = ctx.moneyPanelHtml(ctx.state.trades, [acc]);
 const syms = [...html.matchAll(/ins:sym:(\d+)/g)].map((m) => ctx.insightsList('ins:sym:' + m[1]));
 ok('a symbol opens its open trades, cash opens nothing', syms.length === 3 && syms.every((s) => s.open && s.trades.length === 1 && s.trades[0].status === 'open'));
@@ -70,6 +86,20 @@ function vm(c, i) { return 44 + i / 3 * (326 - 44 - 8); }
 ok('a touch finds the nearest day', at(0) === 0 && at(1.1) === 1 && at(1.9) === 2 && ctx.dropNearest(-50) === 0 && ctx.dropNearest(999) === 3);
 ok('it reads the day, the profit and the trade, safely', /03 Jan 1970/.test(ctx.dropReadHtml(1)) && /At your high/.test(ctx.dropReadHtml(1)) && /&lt;b&gt;X/.test(ctx.dropReadHtml(1)) && !/<b>X/.test(ctx.dropReadHtml(1)));
 ok('and how far below the high it was', /280(\.00)? below your high/.test(ctx.dropReadHtml(2)) && /No trade closed/.test(ctx.dropReadHtml(2)));
+
+// Trades saved without a sell or buy date
+const an = load({ store: { tl_early: '1' }, appFns: ['renderAnalytics', 'renderDurationStats', 'renderTradesTable', 'monthlyPanelHtml'], extra: { renderTradesTable: () => '', statCard: () => '', cicon: () => '', filterAccountId: 'all' } }).ctx;
+an.filterAccountId = 'all';
+const long = trade({ ticker: 'LONGEST', entry_date: '2025-10-01' });
+let crashed = '';
+for (const list of [[trade({ exit_date: null }), trade({ exit_date: null }), long], [long, trade({ exit_date: null }), trade({})]]) for (const tab of ['overview', 'insights']) {
+  an.state.trades = list; an._anTab = tab;
+  try { an.renderAnalytics(); } catch (e) { crashed += tab + ': ' + e.message + '; '; }
+}
+ok('a closed trade without a sell date never breaks Analytics ' + crashed, !crashed);
+html = an.renderDurationStats([trade({ ticker: 'NODATE', entry_date: '' }), trade({ ticker: 'NOSELL', exit_date: null }), trade({ ticker: 'SHORT' }), long]);
+ok('the longest and shortest trade keep their own symbol', /93|3mo/.test(html) && html.indexOf('LONGEST</div>', html.indexOf('LONGEST</div>') + 1) > 0 && /SHORT<\/div>/.test(html) && !/NODATE|NOSELL/.test(html));
+ok('one day is not "1 days"', />1 day</.test(an.renderDurationStats([trade({})])) && !/1 days/.test(an.renderDurationStats([trade({})])));
 
 const free = load({ store: { tl_early: '0' } }).ctx;
 free.filterAccountId = 'all';

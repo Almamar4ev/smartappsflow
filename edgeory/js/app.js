@@ -3606,7 +3606,7 @@ function renderAnalytics() {
   var streak = 0, maxStreak = 0, curStreak = 0, streakType = '';
   // Streaks ignore break-even trades entirely: a break-even neither
   // counts toward a run nor breaks one.
-  var sortedClosed = closed.slice().sort(function(a,b){ return a.exit_date.localeCompare(b.exit_date); });
+  var sortedClosed = closed.slice().sort(function(a,b){ return String(a.exit_date || '').localeCompare(String(b.exit_date || '')); }); // the sell date is optional
   var streakSeq = sortedClosed.filter(function(t){ return !isBreakeven(t); });
   streakSeq.forEach(function(t){
     if (isWin(t)) {
@@ -3629,15 +3629,6 @@ function renderAnalytics() {
   }
   if (curStreakVal > 0) curStreakColor = 'var(--green)';
   else if (curStreakVal < 0) curStreakColor = 'var(--red)';
-
-  // Monthly P&L
-  var monthPnl = {};
-  closed.forEach(function(t){
-    if (!t.exit_date) return;
-    var m = t.exit_date.substring(0,7);
-    monthPnl[m] = (monthPnl[m]||0) + calcPnl(t);
-  });
-  var months = Object.keys(monthPnl).sort();
 
   // Profit factor
   var grossWin  = wins.reduce(function(s,v){return s+v;},0);
@@ -3708,14 +3699,13 @@ function buildAnalyticsCharts() {
   var trades;
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
-  var closed = trades.filter(function(t){ return t.status==='closed'; });
 
   var cd = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}},y:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}}}};
 
   // Day of week chart
   var dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var dayPnl = [0,0,0,0,0,0,0];
-  closed.forEach(function(t){ if (!t.exit_date) return; var d = parseLocalDate(t.exit_date).getDay(); dayPnl[d] += calcPnl(t); });
+  var byDay = realizedBy(trades, function(d){ return parseLocalDate(d).getDay(); });
+  var dayPnl = dayNames.map(function(n, i){ return byDay[i] || 0; });
   var dc = document.getElementById('dayChart');
   if (dc) {
     if (dayChart) dayChart.destroy();
@@ -3723,8 +3713,7 @@ function buildAnalyticsCharts() {
   }
 
   // Build full monthPnl map for all years
-  var allMonthPnl = {};
-  closed.forEach(function(t){ if (!t.exit_date) return; var m = t.exit_date.substring(0,7); allMonthPnl[m]=(allMonthPnl[m]||0)+calcPnl(t); });
+  var allMonthPnl = realizedBy(trades, _monthOf);
   var allYears = [];
   Object.keys(allMonthPnl).forEach(function(m){ var y = parseInt(m.substring(0,4)); if (allYears.indexOf(y)<0) allYears.push(y); });
   allYears.sort();
@@ -3734,10 +3723,10 @@ function buildAnalyticsCharts() {
   if (!_monthChartYear || allYears.indexOf(_monthChartYear) < 0) {
     _monthChartYear = allYears.indexOf(curYear) >= 0 ? curYear : allYears[allYears.length-1];
   }
-  buildMonthChart(allMonthPnl, allYears, closed);
+  buildMonthChart(allMonthPnl, allYears);
 }
 
-function buildMonthChart(allMonthPnl, allYears, closed) {
+function buildMonthChart(allMonthPnl, allYears) {
   if (typeof Chart === 'undefined') return;
   var yr = _monthChartYear;
   var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -3778,13 +3767,11 @@ function buildMonthChart(allMonthPnl, allYears, closed) {
 }
 
 function changeMonthYear(dir) {
-  // Get all years from closed trades
+  // Get all years with realized results
   var trades;
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
-  var closed = trades.filter(function(t){ return t.status==='closed'; });
-  var allMonthPnl = {};
-  closed.forEach(function(t){ if (!t.exit_date) return; var m = t.exit_date.substring(0,7); allMonthPnl[m]=(allMonthPnl[m]||0)+calcPnl(t); });
+  var allMonthPnl = realizedBy(trades, _monthOf);
   var allYears = [];
   Object.keys(allMonthPnl).forEach(function(m){ var y = parseInt(m.substring(0,4)); if (allYears.indexOf(y)<0) allYears.push(y); });
   allYears.sort();
@@ -3792,7 +3779,7 @@ function changeMonthYear(dir) {
   var newIdx = curIdx + dir;
   if (newIdx < 0 || newIdx >= allYears.length) return;
   _monthChartYear = allYears[newIdx];
-  buildMonthChart(allMonthPnl, allYears, closed);
+  buildMonthChart(allMonthPnl, allYears);
 }
 
 // Swap the open sheet to the trade detail without closing it: closing and reopening
@@ -3831,19 +3818,20 @@ function openMonthTradesModal(monthKey) {
   var trades;
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
-  var monthTrades = trades.filter(function(t){ return t.status==='closed' && t.exit_date && t.exit_date.substring(0,7)===monthKey; });
-  if (!monthTrades.length) { showToast('No closed trades in ' + monthKey, 'info'); return; }
+  var inMonth = realizedTrades(trades, function(d){ return _monthOf(d) === monthKey; });
+  if (!inMonth.length) { showToast('No closed trades in ' + monthKey, 'info'); return; }
   var monthNames = {
     '01':'January','02':'February','03':'March','04':'April','05':'May','06':'June',
     '07':'July','08':'August','09':'September','10':'October','11':'November','12':'December'
   };
   var parts = monthKey.split('-');
   var label = (monthNames[parts[1]] || parts[1]) + ' ' + parts[0];
-  showTradesList(label, monthTrades, {});
+  var list = tradesListOf(label, inMonth);
+  showTradesList(list.label, list.trades, list);
 }
-// o.pnl: P&L of a trade in this list (default: the whole trade). o.open: open trades, shown at cost.
+// o.pnl, o.cost: P&L and cost of a trade in this list (default: the whole trade). o.open: open trades, shown at cost.
 function showTradesList(label, monthTrades, o) {
-  var pnlOf = o.pnl || calcPnl, costOf = function(t){ return calcPositionState(t).cost; };
+  var pnlOf = o.pnl || calcPnl, costOf = function(t){ return calcPositionState(t).cost; }, soldCost = o.cost || calcInvestedValue;
   var totalPnl = monthTrades.reduce(function(s,t){ return s+(o.open ? costOf(t) : pnlOf(t)); },0);
   var wins = monthTrades.filter(o.pnl ? function(t){ return pnlOf(t) > 0.005; } : isWin).length;
   var wr = fmtWinRate(wins/monthTrades.length*100);
@@ -3871,7 +3859,7 @@ function showTradesList(label, monthTrades, o) {
         '</div>' +
         '<div style="text-align:right">' +
           '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700;color:' + pnlCol + '">' + (o.open ? fmtMoney(pnl) : fmtPnl(pnl)) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:' + pnlCol + ';font-family:var(--mono)">' + (!o.open && !o.pnl && calcInvestedValue(t)>0 ? fmtPct(pnl/calcInvestedValue(t)*100) : '') + '</div>' +
+          '<div style="font-size:calc(11px*var(--fz));color:' + pnlCol + ';font-family:var(--mono)">' + (!o.open && soldCost(t) > 0 ? fmtPct(pnl/soldCost(t)*100) : '') + '</div>' +
         '</div>' +
       '</div>';
   });
@@ -3887,20 +3875,22 @@ function showTradesList(label, monthTrades, o) {
 // ==========================================================================
 function renderDurationStats(closed) {
   if (!closed.length) return '';
-  var durations = closed.map(function(t){ return calcTradeDuration(t); }).filter(function(d){ return d !== null; });
-  if (!durations.length) return '';
+  // Only trades with both dates; the symbol stays with its own number of days.
+  var dated = closed.filter(function(t){ return t.exit_date && calcTradeDuration(t) !== null; });
+  if (!dated.length) return '';
+  var durations = dated.map(calcTradeDuration);
   var avgDays = Math.round(durations.reduce(function(s,d){ return s+d; },0) / durations.length);
   var maxDays = Math.max.apply(null, durations);
   var minDays = Math.min.apply(null, durations);
-  var longestTrade = closed[durations.indexOf(maxDays)];
-  var shortestTrade = closed[durations.indexOf(minDays)];
+  var longestTrade = dated[durations.indexOf(maxDays)];
+  var shortestTrade = dated[durations.indexOf(minDays)];
   return '<div class="panel"><div class="panel-header"><div class="panel-title">&#9203; Trade Duration</div></div>' +
     '<div class="panel-body">' +
       '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">' +
         '<div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center">' +
           '<div style="font-size:calc(12px*var(--fz));color:var(--text3);font-family:var(--mono);margin-bottom:6px;white-space:nowrap">AVG HOLD</div>' +
           '<div style="font-family:var(--mono);font-size:calc(17px*var(--fz));font-weight:700;color:var(--blue)">' + fmtDuration(avgDays) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + avgDays + ' days</div>' +
+          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + plural(avgDays, 'day', 'days') + '</div>' +
         '</div>' +
         '<div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center">' +
           '<div style="font-size:calc(12px*var(--fz));color:var(--text3);font-family:var(--mono);margin-bottom:6px;white-space:nowrap">LONGEST</div>' +

@@ -350,6 +350,26 @@ function tradeRealizedEvents(t) {
   return out;
 }
 
+// Trades that made or lost money on the days inDay() accepts, with what they made on those
+// days only. A part sale of a trade that is still open counts, as it does in the profit curve.
+function realizedTrades(trades, inDay) {
+  var out = [];
+  trades.forEach(function(t){
+    var ev = tradeRealizedEvents(t).filter(function(e){ return e.d && inDay(e.d); });
+    if (ev.length) out.push({ t: t, pnl: ev.reduce(function(s,e){ return s + e.pnl; }, 0), cost: ev.reduce(function(s,e){ return s + e.cost; }, 0) });
+  });
+  return out;
+}
+// Realized P&L added up by keyOf(day), e.g. by month or by day of the week.
+function realizedBy(trades, keyOf) {
+  var out = {};
+  trades.forEach(function(t){
+    tradeRealizedEvents(t).forEach(function(e){ if (e.d) { var k = keyOf(e.d); out[k] = (out[k] || 0) + e.pnl; } });
+  });
+  return out;
+}
+function _monthOf(d) { return d.slice(0, 7); }
+
 // The position as it stood at the end of a day: only buys and sells dated up to it.
 // null if the trade had not started yet. Used for a report ending in the past.
 function positionAsOf(t, date) {
