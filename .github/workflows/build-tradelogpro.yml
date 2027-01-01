@@ -73,6 +73,8 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ] && [ "$BILLING" != play ]; then
             sed -i "s/^var PRO_BILLING = 'play';/var PRO_BILLING = 'test';/" www/js/pro.js
             grep -q "^var PRO_BILLING = 'test';" www/js/pro.js
+            # Pro is free in this build and the repository is public: see the upload steps.
+            echo "TEST_BUILD=1" >> "$GITHUB_ENV"
           else
             grep -q "^var PRO_BILLING = 'play';" www/js/pro.js
           fi
@@ -86,6 +88,12 @@ jobs:
           curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js -o www/xlsx.full.min.js
           curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js -o www/jspdf.umd.min.js
           curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js -o www/chart.umd.min.js
+          # The app runs these three files: each must be exactly the file whose hash is in index.html.
+          for f in xlsx.full.min.js jspdf.umd.min.js chart.umd.min.js; do
+            want="$(grep -o "$f\" integrity=\"sha384-[^\"]*" index.html | sed 's/.*sha384-//')"
+            got="$(openssl dgst -sha384 -binary "www/$f" | openssl base64 -A)"
+            if [ -z "$want" ] || [ "$want" != "$got" ]; then echo "::error::$f is not the file pinned in index.html"; exit 1; fi
+          done
           mkdir -p www/fonts
           curl -fsSL https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.3.0/files/roboto-latin-400-normal.woff2 -o www/fonts/roboto-400.woff2
           curl -fsSL https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.3.0/files/roboto-latin-500-normal.woff2 -o www/fonts/roboto-500.woff2
@@ -416,8 +424,11 @@ jobs:
             "$ALIGNED"
           "$BT_DIR/apksigner" verify "$SIGNED"
 
+      # Anyone signed in to GitHub can download the artifacts of a public repository. A test
+      # build (Pro without paying) gives no bundle, so it cannot reach Play by mistake, and
+      # its APK is kept one day: long enough to put it on the owner's phone.
       - name: Upload AAB
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && env.TEST_BUILD != '1'
         uses: actions/upload-artifact@v4
         with:
           name: Edgeory-release
@@ -429,3 +440,4 @@ jobs:
         with:
           name: Edgeory-apk
           path: edgeory/android/app/build/outputs/apk/release/app-release-signed.apk
+          retention-days: ${{ env.TEST_BUILD == '1' && 1 || 0 }}

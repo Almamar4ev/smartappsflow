@@ -5,6 +5,13 @@ const T = () => new Promise((r) => setTimeout(r, 5));
 
 ok('the source sells through Google Play, never the pretend store', /^var PRO_BILLING = 'play';$/m.test(read('js/pro.js')));
 const yml = read('../.github/workflows/build-tradelogpro.yml');
+ok('a test build gives no bundle for Play, and its APK is kept one day', /grep -q "\^var PRO_BILLING = 'test';" www\/js\/pro\.js\n\s+#[^\n]*\n\s+echo "TEST_BUILD=1" >> "\$GITHUB_ENV"/.test(yml) && /name: Upload AAB\n\s+if: github\.event_name != 'pull_request' && env\.TEST_BUILD != '1'/.test(yml) && /retention-days: \$\{\{ env\.TEST_BUILD == '1' && 1 \|\| 0 \}\}/.test(yml));
+{
+  const html = read('index.html'), pins = ['xlsx.full.min.js', 'jspdf.umd.min.js', 'chart.umd.min.js'].map((f) => [f, (html.match(new RegExp(f.replace(/\./g, '\\.') + '" integrity="sha384-([^"]+)')) || [])[1]]);
+  const { createHash } = await import('node:crypto'), { readFileSync } = await import('node:fs');
+  ok('the three libraries in the repository are the ones pinned in index.html', pins.every(([f, want]) => want && createHash('sha384').update(readFileSync(new URL('../' + f, import.meta.url))).digest('base64') === want));
+  ok('and the build refuses any other file', /for f in xlsx\.full\.min\.js jspdf\.umd\.min\.js chart\.umd\.min\.js; do/.test(yml) && /is not the file pinned in index\.html"; exit 1/.test(yml));
+}
 ok('only a manual build of a branch switches to the pretend store', /workflow_dispatch \] && \[ "\$GITHUB_REF" != refs\/heads\/main \] && \[ "\$BILLING" != play \]; then/.test(yml) && /options: \[test, play\]\r?\n\s+default: test/.test(yml) && yml.split("PRO_BILLING = 'test'").length === 3);
 
 let a = load();
