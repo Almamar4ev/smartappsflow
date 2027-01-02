@@ -215,15 +215,6 @@ function calcTradeDuration(t) {
   var diff = Math.floor((end - start) / (1000 * 60 * 60 * 24));
   return diff < 0 ? 0 : diff;
 }
-function fmtDuration(days) {
-  if (days === null || days === undefined) return '—';
-  if (days === 0) return 'Same day';
-  if (days === 1) return '1 day';
-  if (days < 7) return days + ' days';
-  if (days < 30) { var w = Math.floor(days/7); var d = days%7; return w+'w'+(d>0?' '+d+'d':''); }
-  if (days < 365) { var mo = Math.floor(days/30); var rd = days%30; return mo+'mo'+(rd>0?' '+rd+'d':''); }
-  var yr = Math.floor(days/365); var rm = Math.floor((days%365)/30); return yr+'yr'+(rm>0?' '+rm+'mo':'');
-}
 // ==========================================================================
 
 // Calculators: pure math shared by the UI and tests
@@ -349,6 +340,27 @@ function tradeRealizedEvents(t) {
   }
   return out;
 }
+
+// Trades that made or lost money on the days inDay() accepts, with what they made on those
+// days only. A part sale of a trade that is still open counts, as it does in the profit curve.
+function realizedTrades(trades, inDay) {
+  var out = [];
+  trades.forEach(function(t){
+    var ev = tradeRealizedEvents(t).filter(function(e){ return e.d && inDay(e.d); });
+    if (ev.length) out.push({ t: t, pnl: ev.reduce(function(s,e){ return s + e.pnl; }, 0), cost: ev.reduce(function(s,e){ return s + e.cost; }, 0),
+      last: ev.map(function(e){ return e.d; }).sort().pop() });
+  });
+  return out;
+}
+// Realized P&L added up by keyOf(day), e.g. by month or by day of the week.
+function realizedBy(trades, keyOf) {
+  var out = {};
+  trades.forEach(function(t){
+    tradeRealizedEvents(t).forEach(function(e){ if (e.d) { var k = keyOf(e.d); out[k] = (out[k] || 0) + e.pnl; } });
+  });
+  return out;
+}
+function _monthOf(d) { return d.slice(0, 7); }
 
 // The position as it stood at the end of a day: only buys and sells dated up to it.
 // null if the trade had not started yet. Used for a report ending in the past.

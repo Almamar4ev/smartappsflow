@@ -18,7 +18,7 @@ var TOUR_STEPS = [
     body: 'Size every trade from your stop, average a position, and check P&L or compound growth before you buy.' },
   { view: 'analytics', targets: ['#bnav-analytics', '#nav-analytics'],
     title: 'Analytics',
-    body: 'Win rate, profit factor, streaks and monthly P&L. Tap a month to see the trades behind it.' },
+    body: 'Win rate, average win and loss, streaks and your best trades. Insights shows which months, days and holding times pay you more.' },
   { view: 'more', targets: ['#bnav-more', '#nav-more'],
     title: 'Your data',
     body: 'Your trades stay on this device. Back up here, import your trades, and keep a daily journal.' }

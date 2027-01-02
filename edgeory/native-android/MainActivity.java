@@ -10,6 +10,8 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(SystemBarsPlugin.class); // must run before super.onCreate
         registerPlugin(InstallInfoPlugin.class);
+        registerPlugin(SaveFilePlugin.class);
+        registerPlugin(DriveAuthPlugin.class);
         super.onCreate(savedInstanceState);
         SystemBarsPlugin.install(this, getBridge().getWebView());
     }

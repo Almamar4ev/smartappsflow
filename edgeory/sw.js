@@ -9,8 +9,8 @@
 //   - A new release installs and waits. The page shows "Update available" and
 //     sends SKIP_WAITING when the user taps Update.
 
-const CACHE = 'edgeory-v47';
-const UPDATE_NOTE = 'Edgeory 1.2.2: performance improvements and small enhancements.';
+const CACHE = 'edgeory-v48';
+const UPDATE_NOTE = 'Edgeory 1.3.0: new Insights, clearer reports and easier backup.';
 
 const ASSETS = [
   './',
@@ -26,6 +26,10 @@ const ASSETS = [
   './js/screenshot-import.js',
   './js/app.js',
   './js/equity.js',
+  './js/pro.js',
+  './js/insights.js',
+  './js/report-page.js',
+  './js/drive-backup.js',
   './js/tour.js',
   './icon-192.png',
   './icon-512.png',

@@ -6,7 +6,7 @@ function setView(view, accountId) {
   if (view !== 'trades') { window._tradeFilter = 'all'; window._tradeSearch = ''; }
   if (view === 'calendar') { tradeLayout = 'calendar'; view = 'trades'; }
   currentView = view;
-  var titles = {dashboard:'Dashboard',trades:'Trade Log',calendar:'Calendar',calculators:'Calculators',analytics:'Analytics',accounts:'Accounts',journal:'Daily Journal',more:'More',formulas:'Formulas & Definitions',import:'Import from screenshot','import-review':'Review import'};
+  var titles = {dashboard:'Dashboard',trades:'Trade Log',calendar:'Calendar',calculators:'Calculators',analytics:'Analytics',accounts:'Accounts',journal:'Daily Journal',more:'More',formulas:'Formulas & Definitions',import:'Import from screenshot','import-review':'Review import',pro:'Edgeory Pro',drive:'Automatic backup'};
   var titleEl = document.getElementById('topbarTitle');
   if (titleEl) titleEl.textContent = titles[view] || '';
   document.querySelectorAll('.nav-item').forEach(function(el){ el.classList.remove('active'); });
@@ -38,13 +38,13 @@ function markViewEnter(view) {
 }
 
 function goBackFromMore() {
-  setView('more');
+  setView(currentView === 'pro' && _pro.from === 'analytics' ? 'analytics' : 'more');
 }
 
 function renderFilterBar() {
   var badge = document.getElementById('topbarAccountBadge');
   if (!badge) return;
-  if (currentView === 'dashboard' || currentView === 'trades' || currentView === 'calendar') {
+  if (currentView === 'dashboard' || currentView === 'trades' || currentView === 'calendar' || currentView === 'analytics') {
     if (!state.accounts.length) { badge.innerHTML = ''; return; }
     var allSel = filterAccountId === 'all' ? ' selected' : '';
     var opts = '<option value="all"' + allSel + '>All Accounts</option>';
@@ -53,7 +53,7 @@ function renderFilterBar() {
     });
     badge.innerHTML = '<select class="filter-select" onchange="setAccountFilter(this.value)">' + opts + '</select>';
   } else if (currentView === 'accounts') {
-    badge.innerHTML = '<button class="btn btn-primary btn-sm keep-mobile" onclick="openNewAccountModal()">+ New</button>';
+    badge.innerHTML = '<button class="btn btn-primary btn-sm keep-mobile" onclick="openNewAccountModal()">+ New' + (canAddAccount() ? '' : PRO_CHIP) + '</button>';
   } else {
     badge.innerHTML = '';
   }
@@ -333,6 +333,8 @@ function setAccountFilter(val) {
     // Fallback if IDs not found
     var mc0 = document.getElementById('mainContent');
     if (mc0) mc0.innerHTML = renderTradeLog();
+  } else if (currentView === 'analytics') {
+    renderMain();
   } else if (currentView === 'dashboard') {
     var dashEl = document.getElementById('dashContent');
     if (dashEl) {
@@ -663,6 +665,8 @@ function renderMain() {
   else if (currentView === 'formulas')    mc.innerHTML = renderFormulasPage();
   else if (currentView === 'import')      mc.innerHTML = renderImportGuide();
   else if (currentView === 'import-review') mc.innerHTML = renderImportReview();
+  else if (currentView === 'pro')         mc.innerHTML = renderPro();
+  else if (currentView === 'drive')       mc.innerHTML = renderDrive();
   if (currentView === 'calculators') {
     setTimeout(function(){ switchCalc('pos'); renderPosSaved(); renderCompoundSaved(); renderAvgSaved(); }, 60);
   }
@@ -711,10 +715,6 @@ function renderDashboard() {
     equityPanelHtml(eqLast.length > 0) +
     winLossPanel(wins, losses, closed.length) +
   '</div>' +
-  '<div class="bottom-row dash-extra">' +
-    '<div class="panel"><div class="panel-header" style="flex-direction:column;align-items:flex-start;gap:2px"><div class="panel-title" style="display:inline-flex;align-items:center;gap:6px">' + cicon('barChart',15,'var(--blue)') + ' P&L by Symbol</div><div style="font-family:var(--mono);font-size:calc(12px*var(--fz));color:var(--text3)" id="symbolChartNote"></div></div><div class="chart-wrap"><canvas id="symbolChart"></canvas></div></div>' +
-    '<div class="panel"><div class="panel-header"><div class="panel-title">P&L by Type</div></div><div class="chart-wrap"><canvas id="typeChart"></canvas></div></div>' +
-  '</div>' +
   '<div class="panel dash-extra"><div class="panel-header"><div class="panel-title">Recent Trades</div><button class="btn btn-secondary btn-sm" onclick="setView(\'trades\')">View All</button></div>' +
   (recent.length ? '<div class="table-wrap">' + renderTradesTable(recent) + '</div>' : '<div class="empty-state"><p>No trades yet</p></div>') +
   '</div>';
@@ -726,11 +726,11 @@ function winLossPanel(wins, losses, closedCount) {
   var winLen = closedCount ? wins / closedCount * C : 0;
   var beLen = closedCount ? be / closedCount * C : 0;
   var center = closedCount ? Math.round(wins / closedCount * 100) + '%' : '—';
-  var ring = closedCount ? (losses ? '#ff4d6d' : '#8a94b0') : 'var(--surface3)';
+  var ring = closedCount ? (losses ? 'var(--red)' : '#8a94b0') : 'var(--surface3)';
   var svg = '<svg width="80" height="80" viewBox="0 0 100 100" role="img" aria-label="' + plural(wins,'win','wins') + ', ' + plural(losses,'loss','losses') + '">' +
     '<circle cx="50" cy="50" r="38" fill="none" stroke="' + ring + '" stroke-width="14"/>' +
     (beLen ? '<circle cx="50" cy="50" r="38" fill="none" stroke="#8a94b0" stroke-width="14" stroke-dasharray="' + (winLen + beLen).toFixed(1) + ' ' + C + '" transform="rotate(-90 50 50)"/>' : '') +
-    (winLen ? '<circle cx="50" cy="50" r="38" fill="none" stroke="#00d68f" stroke-width="14" stroke-dasharray="' + winLen.toFixed(1) + ' ' + (C - winLen).toFixed(1) + '" transform="rotate(-90 50 50)"/>' : '') +
+    (winLen ? '<circle cx="50" cy="50" r="38" fill="none" stroke="var(--green)" stroke-width="14" stroke-dasharray="' + winLen.toFixed(1) + ' ' + (C - winLen).toFixed(1) + '" transform="rotate(-90 50 50)"/>' : '') +
     '<text x="50" y="56" text-anchor="middle" fill="var(--text)" font-family="Roboto,sans-serif" font-size="17" font-weight="700">' + center + '</text></svg>';
   var dot = function(c){ return '<span style="width:9px;height:9px;border-radius:3px;background:' + c + '"></span>'; };
   return '<div class="panel"><div class="panel-header"><div class="panel-title">Win / Loss</div><span class="cap">' + closedCount + ' closed</span></div>' +
@@ -790,42 +790,14 @@ function buildCharts() {
     if (!acc) return;
     trades = getAccountTrades(acc.id);
   }
-  var closed = trades.filter(function(t){ return t.status==='closed'; }).sort(function(a,b){ return String(a.exit_date||'').localeCompare(String(b.exit_date||'')); });
   var eqEv = realizedEquityEvents(trades);
   var eqLabels = eqEv.map(function(e){ return e.d; });
   var eqData = eqEv.map(function(e){ return +e.pnlRun.toFixed(2); });
   var run = eqData.length ? eqData[eqData.length - 1] : 0;
   var radii = eqData.map(function(_, i){ return i === eqData.length - 1 ? 5 : 3; });
-  var cd = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e2438',borderColor:'#252b3d',borderWidth:1,titleColor:'#9aa3be',bodyColor:'#e8ecf5'}}};
-  var gc = 'rgba(90,99,128,0.15)', tc = '#5a6380';
-  function ax(){ return {ticks:{color:tc,font:{family:'Roboto',size:chartFontSize(11)}},grid:{color:gc}}; }
   var el = document.getElementById('equityChart');
   var eqAccounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function(a){ return a.id === (acc && acc.id); });
   if (el && eqData.length) drawEquity(trades, eqAccounts);
-  var bySymbol = {}, byType = {};
-  closed.forEach(function(t){ var p=calcPnl(t); bySymbol[t.ticker]=(bySymbol[t.ticker]||0)+p; byType[t.type||'Other']=(byType[t.type||'Other']||0)+p; });
-
-  // Symbol chart — Top 10 by absolute P&L value
-  var ss = document.getElementById('symbolChart');
-  if (ss) {
-    if (symbolChart) symbolChart.destroy();
-    var skAll = Object.keys(bySymbol);
-    skAll.sort(function(a,b){ return Math.abs(bySymbol[b]) - Math.abs(bySymbol[a]); });
-    var sk = skAll.slice(0, 10);
-    var symNote = document.getElementById('symbolChartNote');
-    if (symNote) symNote.textContent = skAll.length > 10 ? 'Top 10 of ' + skAll.length + ' symbols · sorted by P&L' : skAll.length + ' symbols · sorted by P&L';
-    symbolChart = new Chart(ss,{type:'bar',data:{labels:sk,datasets:[{data:sk.map(function(k){ return +bySymbol[k].toFixed(2); }),backgroundColor:sk.map(function(k){ return bySymbol[k]>=0?'#00d68f40':'#ff4d6d40'; }),borderColor:sk.map(function(k){ return bySymbol[k]>=0?'#00d68f':'#ff4d6d'; }),borderWidth:1}]},options:Object.assign({},cd,{scales:{x:ax(),y:ax()}})});
-  }
-
-  // Type chart — all types (rarely more than 7-8), still sorted by absolute P&L
-  var ts = document.getElementById('typeChart');
-  if (ts) {
-    if (typeChart) typeChart.destroy();
-    var tkAll = Object.keys(byType);
-    tkAll.sort(function(a,b){ return Math.abs(byType[b]) - Math.abs(byType[a]); });
-    var tk = tkAll.slice(0, 10);
-    typeChart = new Chart(ts,{type:'bar',data:{labels:tk,datasets:[{data:tk.map(function(k){ return +byType[k].toFixed(2); }),backgroundColor:tk.map(function(k){ return byType[k]>=0?'#4d9fff40':'#ff4d6d40'; }),borderColor:tk.map(function(k){ return byType[k]>=0?'#4d9fff':'#ff4d6d'; }),borderWidth:1}]},options:Object.assign({},cd,{scales:{x:ax(),y:ax()}})});
-  }
 }
 
 // ==========================================================================
@@ -1340,6 +1312,7 @@ function renderAccountsView() {
 // ACCOUNT MODAL
 // ==========================================================================
 function openNewAccountModal() {
+  if (!proAllowsAccount()) return;
   var titleEl = document.getElementById('accountModalTitle');
   if (titleEl) titleEl.textContent = 'New Account';
   var n = document.getElementById('f_acc_name'); if (n) n.value = '';
@@ -1548,6 +1521,7 @@ function saveAccount() {
       acc.broker = document.getElementById('acc_broker').value;
     }
   } else {
+    if (!proAllowsAccount()) return;
     var newAcc = {id: 'acc_' + Date.now(), name: name, startingCapital: capital,
       broker: document.getElementById('acc_broker').value, type: _accType,
       transactions: [], createdAt: new Date().toISOString()};
@@ -2279,7 +2253,8 @@ function openTradeDetail(id) {
   }
   html += '<div><div class="cap" style="margin-bottom:12px">History</div><div class="tl">' + rows.join('') + '</div></div>';
 
-  if (remainingQty > 0 && evs.length > 1) {
+  // A trade closed in the edit form keeps its last shares in qty, so the status decides.
+  if (isOpen && remainingQty > 0 && evs.length > 1) {
     var feeVal = parseFloat(t.fees) || 0;
     var hint;
     if (t.fees_mode === '$' && feeVal > 0) {
@@ -2520,6 +2495,12 @@ function saveAddBuy(deposit) {
 // EXPORT / REPORT
 // ==========================================================================
 function openReportModal() {
+  if (!proAllows('report')) return;
+  var tries = document.getElementById('repTries');
+  if (tries) {
+    tries.hidden = isPro();
+    tries.innerHTML = isPro() ? '' : '<span>' + triesText('report', 'report', 'reports') + '</span><button type="button" onclick="openPro()">Get Pro</button>';
+  }
   // Populate account select
   var sel = document.getElementById('rep_account');
   if (sel) {
@@ -2592,6 +2573,10 @@ function reportData(sel) {
     openCost: open.reduce(function(s, o){ return s + o.cost; }, 0)
   };
 }
+function reportAccountName(sel) {
+  var acc = sel.accId === 'all' ? null : state.accounts.find(function(a){ return a.id === sel.accId; });
+  return acc ? acc.name : 'All Accounts';
+}
 function reportPeriodLabel(sel) {
   if (sel.from && sel.to) return sel.from + ' to ' + sel.to;
   if (sel.from) return 'From ' + sel.from;
@@ -2649,48 +2634,76 @@ function saveFileSmart(filename, base64, mime) {
     } catch(e){ showToast('Download failed: ' + e.message, 'error'); return Promise.resolve(false); }
   }
 }
+// "Save to phone": Android's save window (native-android/SaveFilePlugin.java), where the
+// user picks the folder. The share sheet does not list the phone's file manager.
+function canSaveToPhone() {
+  var Cap = window.Capacitor;
+  return isNativeApp() && !!(Cap && Cap.Plugins && Cap.Plugins.SaveFile && Cap.Plugins.Filesystem);
+}
+// Resolves true once the file is saved; false if the user cancelled or it failed.
+function saveToPhone(filename, base64, mime) {
+  var P = window.Capacitor.Plugins, FS = P.Filesystem;
+  var clean = function() { FS.deleteFile({ path: filename, directory: 'CACHE' }).catch(function(){}); };
+  return FS.writeFile({ path: filename, data: base64, directory: 'CACHE' })
+    .then(function(){ return P.SaveFile.save({ name: filename, mime: mime }); })
+    .then(function(r){
+      clean();
+      if (!r || !r.saved) return false;
+      showToast('File saved', 'success');
+      return true;
+    })
+    .catch(function(){
+      clean();
+      showToast('Could not save the file. Try Share instead.', 'error');
+      return false;
+    });
+}
+function saveSheetRow(onclick, ico, color, label, cap) {
+  return moreItem(onclick, icon(ico, 20), label + '<span class="it-cap">' + cap + '</span>', '›', color);
+}
+function showSaveSheet(title, body) {
+  var modal = document.getElementById('saveSheet');
+  if (!modal) {
+    modal = document.createElement('div'); modal.id = 'saveSheet'; modal.className = 'modal-overlay';
+    modal.innerHTML = '<div class="modal narrow" role="dialog" aria-modal="true" aria-labelledby="saveSheetTitle"><div class="modal-header"><div class="modal-title" id="saveSheetTitle"></div><button class="icon-btn" aria-label="Close" onclick="closeModal(\'saveSheet\')"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body" id="saveSheetBody"></div></div>';
+    document.body.appendChild(modal);
+  }
+  document.getElementById('saveSheetTitle').textContent = title;
+  document.getElementById('saveSheetBody').innerHTML = body;
+  var toast = document.getElementById('toast');
+  if (toast && toast.classList) toast.classList.remove('show'); // it would cover the sheet's buttons
+  openModal('saveSheet');
+}
+// PDF and Excel reports: in the Android app, ask where the file goes.
+var _reportFile = null;
+function saveReport(filename, base64, mime) {
+  if (!canSaveToPhone()) { saveFileSmart(filename, base64, mime).then(reportSaved); return; }
+  _reportFile = { name: filename, data: base64, mime: mime };
+  showSaveSheet('Save report', '<div class="grp">' +
+    saveSheetRow('sendReport(true)', 'save', 'var(--green)', 'Save to phone', 'Choose a folder, such as Downloads') +
+    saveSheetRow('sendReport(false)', 'link', 'var(--blue)', 'Share', 'Google Drive, WhatsApp, email') + '</div>');
+}
+function sendReport(toPhone) {
+  var f = _reportFile; _reportFile = null;
+  closeModal('saveSheet');
+  if (f) (toPhone ? saveToPhone : saveFileSmart)(f.name, f.data, f.mime).then(reportSaved);
+}
+function reportSaved(ok) { if (ok) countTry('report'); }
 function reportFeeText(t) { return t.fees_mode === '%' ? (t.fees || 0) + '% of profit' : currSym() + (t.fees || 0); }
 function exportExcel() {
+  if (!proAllows('report')) return;
   if (typeof XLSX === 'undefined') { showToast('Excel library not loaded — connect to internet first', 'error'); return; }
   var R = reportData();
   if (!R.rows.length && !R.open.length) { showToast('No trades in this period', 'error'); return; }
-  var pnlHdr = 'Net P&L' + (currCode() === 'NONE' ? '' : ' (' + currCode() + ')');
-  var n2 = function(v){ return parseFloat((v || 0).toFixed(2)); }, n4 = function(v){ return parseFloat((v || 0).toFixed(4)); };
-  var rows = R.rows.map(function(r){
-    var o = { Symbol: r.t.ticker, Direction: r.t.direction, Type: r.t.type || '', Status: r.statusLabel,
-      'Entry Date': r.t.entry_date || '', 'Sell Date': r.last, 'Avg Entry': n4(calcAvgPrice(r.t)), 'Avg Exit': n4(r.avgExit),
-      'Shares Sold': r.qty, 'Cost of Shares Sold': n2(r.cost), Fees: reportFeeText(r.t) };
-    o[pnlHdr] = n2(r.pnl);
-    o['P&L (%)'] = r.cost > 0 ? n2(r.pnl / r.cost * 100) : 0;
-    o.Notes = r.t.notes || '';
-    return o;
-  });
-  var ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Symbol: 'No sells in this period' }]);
-  XLSX.utils.sheet_add_aoa(ws, [
-    ['SUMMARY · ' + reportPeriodLabel(R.sel)],
-    ['Realized P&L', n2(R.pnl)],
-    ['P&L % on shares sold', R.pct != null ? n2(R.pct) : 0],
-    ['Trades closed', R.closed],
-    ['Partly sold', R.partly],
-    ['Win rate (trades closed in the period, whole-trade result)', R.closed ? (R.wins / R.closed * 100).toFixed(1) + '%' : '—'],
-    ['Open positions at cost' + (R.sel.to ? ' on ' + R.sel.to : ' (today)'), n2(R.openCost)],
-    ['P&L counts the sells made in this period, on the day they happened.']
-  ], { origin: { r: rows.length + 3, c: 0 } });
-  ws['!cols'] = [{wch:10},{wch:10},{wch:12},{wch:11},{wch:12},{wch:12},{wch:11},{wch:11},{wch:11},{wch:16},{wch:14},{wch:13},{wch:10},{wch:20}];
   var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Realized');
-  var ows = XLSX.utils.json_to_sheet(R.open.length ? R.open.map(function(o){
-    return { Symbol: o.t.ticker, Direction: o.t.direction, 'Entry Date': o.t.entry_date || '', 'Shares Held': o.qty,
-      'Avg Cost': n4(o.avg), 'Cost': n2(o.cost), Notes: o.t.notes || '' };
-  }) : [{ Symbol: 'No open positions' }]);
-  ows['!cols'] = [{wch:10},{wch:10},{wch:12},{wch:12},{wch:11},{wch:12},{wch:20}];
-  XLSX.utils.book_append_sheet(wb, ows, 'Open positions');
+  reportSheets(R, reportAccountName(R.sel)).forEach(function(x){ XLSX.utils.book_append_sheet(wb, x[1], x[0]); }); // report-page.js
   var b64 = XLSX.write(wb, {type:'base64', bookType:'xlsx'});
-  saveFileSmart('edgeory-report-' + today() + '.xlsx', b64, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  saveReport('edgeory-report-' + today() + '.xlsx', b64, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   closeModal('reportModal');
 }
 
 function exportPDF() {
+  if (!proAllows('report')) return;
   var jsPDFLib = (window.jspdf || window.jsPDF);
   if (!jsPDFLib) { showToast('PDF library not loaded — connect to internet first', 'error'); return; }
   var jsPDF = jsPDFLib.jsPDF;
@@ -2700,12 +2713,13 @@ function exportPDF() {
   var pageW = 297, margin = 10, rowH = 7, cs = currSym();
   var money = function(v){ return cs + fmtReportNum(v); };
   var signed = function(v){ return (v >= 0 ? '+' : '-') + cs + fmtReportNum(Math.abs(v)); };
-  var accName = (function(){
-    if (R.sel.accId === 'all') return 'All Accounts';
-    var acc = state.accounts.find(function(a){ return a.id === R.sel.accId; });
-    return acc ? acc.name : 'All Accounts';
-  })();
+  var accName = reportAccountName(R.sel);
 
+  // With sells in the period a page of numbers and charts comes first (report-page.js);
+  // only open positions: the short header below is enough.
+  var y = 46;
+  if (R.rows.length) { drawReportSummary(doc, R, accName); doc.addPage(); y = 14; }
+  else {
   doc.setFontSize(16); doc.setFont(undefined, 'bold'); doc.setTextColor(30, 30, 30);
   doc.text(APP_NAME + ' — Trading Report', margin, 14);
   doc.setFontSize(8); doc.setFont(undefined, 'normal');
@@ -2720,8 +2734,8 @@ function exportPDF() {
   summary.forEach(function(t, k){ doc.text(t, margin + (k % 3) * 92, 28 + Math.floor(k / 3) * 6); });
   doc.setTextColor(120, 120, 120);
   doc.text('P&L counts the sells made in this period, on the day they happened. Win rate judges each trade closed in the period by its whole result.', margin, 40);
+  }
 
-  var y = 46;
   function header(cols, colW) {
     doc.setFontSize(7); doc.setFont(undefined, 'bold');
     var x = margin;
@@ -2772,7 +2786,7 @@ function exportPDF() {
     doc.text('Page ' + p + ' of ' + totalPages, pageW - margin, 203, {align: 'right'});
   }
   var b64 = doc.output('datauristring').split('base64,').pop();
-  saveFileSmart('edgeory-report-' + today() + '.pdf', b64, 'application/pdf');
+  saveReport('edgeory-report-' + today() + '.pdf', b64, 'application/pdf');
   closeModal('reportModal');
 }
 
@@ -2791,47 +2805,49 @@ function stripPhotos(stateObj) {
   copy.trades.forEach(function(t){ t.photos = []; });
   return copy;
 }
-function downloadBackup(includePhotos) {
+// Everything a backup holds: the file the user saves and the Google Drive copy are the same.
+function buildBackup(includePhotos) {
+  var lsGet = function(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return localStorage.getItem(k); } };
+  return {version:'tl_v3', schemaVersion:3, date:new Date().toISOString(), includesPhotos:includePhotos, state:includePhotos ? state : stripPhotos(state),
+    savedCalcs:{pos:JSON.parse(localStorage.getItem('tl_pos_calcs')||'[]'),comp:JSON.parse(localStorage.getItem('tl_comp_calcs')||'[]'),avg:JSON.parse(localStorage.getItem('tl_avg_calcs')||'[]')},
+    journals: lsGet('tl_journals'), templates: lsGet('tl_templates'), profile: lsGet('tl_profile'),
+    benchmark: lsGet('tl_benchmark'), prefs: {theme: localStorage.getItem('tl_theme'), font: normalizeFontSize(localStorage.getItem('tl_font')), showCurrency: localStorage.getItem('tl_show_currency'), currency: currCode()}};
+}
+function downloadBackup(includePhotos, toPhone) {
   try {
-    var stateToSave = includePhotos ? state : stripPhotos(state);
-    var lsGet = function(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return localStorage.getItem(k); } };
-    var backup = {version:'tl_v3', schemaVersion:3, date:new Date().toISOString(), includesPhotos:includePhotos, state:stateToSave,
-      savedCalcs:{pos:JSON.parse(localStorage.getItem('tl_pos_calcs')||'[]'),comp:JSON.parse(localStorage.getItem('tl_comp_calcs')||'[]'),avg:JSON.parse(localStorage.getItem('tl_avg_calcs')||'[]')},
-      journals: lsGet('tl_journals'), templates: lsGet('tl_templates'), profile: lsGet('tl_profile'),
-      benchmark: lsGet('tl_benchmark'), prefs: {theme: localStorage.getItem('tl_theme'), font: normalizeFontSize(localStorage.getItem('tl_font')), showCurrency: localStorage.getItem('tl_show_currency'), currency: currCode()}};
+    var backup = buildBackup(includePhotos);
     var json = JSON.stringify(backup, null, 2);
     var date = localDateStr(new Date());
     var b64 = btoa(unescape(encodeURIComponent(json)));
-    saveFileSmart('edgeory-backup-' + (includePhotos?'full':'trades') + '-' + date + '.json', b64, 'application/json').then(function(ok){
-      if (!ok) return; // cancelled share sheet: not a backup
+    (toPhone ? saveToPhone : saveFileSmart)('edgeory-backup-' + (includePhotos?'full':'trades') + '-' + date + '.json', b64, 'application/json').then(function(ok){
+      if (!ok) return; // cancelled or failed: not a backup
       try { localStorage.setItem('tl_last_backup', date); } catch(e2) {}
       if (currentView === 'more' || currentView === 'accounts') renderMain();
     });
   } catch(e) { showToast('Backup failed: ' + e.message, 'error'); }
 }
+var _backupPhotos = true;
 function backupData() {
-  var fullKB = getBackupSizeKB(true); var tradesKB = getBackupSizeKB(false);
-  var fullMB = fullKB > 1024 ? (fullKB/1024).toFixed(1)+' MB' : fullKB+' KB';
-  var tradesMB = tradesKB > 1024 ? (tradesKB/1024).toFixed(1)+' MB' : tradesKB+' KB';
-  var modal = document.getElementById('backupModal');
-  if (!modal) {
-    modal = document.createElement('div'); modal.id = 'backupModal'; modal.className = 'modal-overlay';
-    modal.innerHTML = '<div class="modal" style="max-width:340px"><div class="modal-header"><div class="modal-title">Backup Data</div><button class="icon-btn" onclick="closeModal(\'backupModal\')"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-body" id="backupModalBody"></div></div>';
-    document.body.appendChild(modal);
-  }
-  document.getElementById('backupModalBody').innerHTML =
-    '<p style="color:var(--text2);font-size:calc(13px*var(--fz));margin-bottom:16px">Choose what to include in your backup:</p>' +
-    '<div style="display:grid;gap:10px">' +
-      '<div style="background:var(--surface2);border-radius:12px;padding:16px;cursor:pointer;border:1px solid var(--border2)" onclick="downloadBackup(true);closeModal(\'backupModal\')">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="font-weight:700;font-size:calc(14px*var(--fz))">Full Backup</div><div style="font-family:var(--mono);font-size:calc(12px*var(--fz));color:var(--gold)">' + fullMB + '</div></div>' +
-        '<div style="font-size:calc(12px*var(--fz));color:var(--text3)">All trades + photos + calculator saves</div>' +
-      '</div>' +
-      '<div style="background:var(--surface2);border-radius:12px;padding:16px;cursor:pointer;border:1px solid var(--border2)" onclick="downloadBackup(false);closeModal(\'backupModal\')">' +
-        '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><div style="font-weight:700;font-size:calc(14px*var(--fz))">Trades Only</div><div style="font-family:var(--mono);font-size:calc(12px*var(--fz));color:var(--green)">' + tradesMB + '</div></div>' +
-        '<div style="font-size:calc(12px*var(--fz));color:var(--text3)">All trade data, no photos — small file</div>' +
-      '</div>' +
-    '</div><p style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:14px;text-align:center">Save to Google Drive or send via WhatsApp</p>';
-  openModal('backupModal');
+  _backupPhotos = true;
+  renderBackupSheet();
+}
+function renderBackupSheet() {
+  var photos = state.trades.reduce(function(n, t){ return n + (t.photos ? t.photos.length : 0); }, 0);
+  var size = function(withPhotos) { var kb = getBackupSizeKB(withPhotos); return kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.max(kb, 1) + ' KB'; };
+  var withPhotos = _backupPhotos && photos > 0;
+  showSaveSheet('Back up data',
+    '<div class="n" style="font-size:calc(14px*var(--fz));color:var(--text2);margin-bottom:12px">' + plural(state.trades.length, 'trade', 'trades') + ', ' + plural(state.accounts.length, 'account', 'accounts') + ' · ' + size(withPhotos) + '</div>' +
+    (photos ? '<button type="button" class="sw-row" role="switch" aria-checked="' + withPhotos + '" onclick="_backupPhotos=!_backupPhotos;renderBackupSheet()"><span>Include photos<span class="it-cap">' + plural(photos, 'photo', 'photos') + '. Makes a larger file</span></span><span class="sw' + (withPhotos ? ' on' : '') + '"><i></i></span></button>' : '') +
+    '<div class="grp">' + (isNativeApp()
+      ? (canSaveToPhone() ? saveSheetRow('startBackup(true)', 'save', 'var(--green)', 'Save to phone', 'Choose a folder, such as Downloads') : '') +
+        // Sharing a backup is Pro; free users save the file on the phone (owner, 31 Dec 2026).
+        (isPro() || !canSaveToPhone() ? saveSheetRow('startBackup(false)', 'link', 'var(--blue)', 'Share', 'Google Drive, WhatsApp, email') : '')
+      : saveSheetRow('startBackup(false)', 'save', 'var(--green)', 'Download', 'Saves a file on this device')) + '</div>');
+}
+function startBackup(toPhone) {
+  var photos = _backupPhotos && state.trades.some(function(t){ return t.photos && t.photos.length; });
+  closeModal('saveSheet');
+  downloadBackup(photos, toPhone);
 }
 function _readErrText(e) {
   if (!e) return 'unknown';
@@ -2885,24 +2901,14 @@ function readTextFromFile(file, onDone, onFail) {
   run();
 }
 
-function restoreData() {
-  // Android WebView/Capacitor: (1) do not detach <input> before click returns a file,
-  // (2) do not detach before the File bytes are copied — removing early makes FileReader fail.
-  var input = document.createElement('input');
-  input.type = 'file';
-  input.accept = '.json,application/json,text/json,text/plain,*/*';
-  input.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
-  var cleanup = function() {
-    if (input.parentNode) input.parentNode.removeChild(input);
-  };
-  var applyBackupText = function(text) {
-    try {
-      var backup = JSON.parse(text);
-      var raw = backup.state || backup;
-      if (!raw || !Array.isArray(raw.accounts) || !Array.isArray(raw.trades)) { showToast('Invalid backup file', 'error'); return; }
-      var loaded = sanitizeState(raw);
-      confirmSheet({ title: 'This will replace ALL current data. Continue?', ok: 'Replace', neutral: true,
-        extra: '<button class="btn btn-secondary" onclick="closeModal(\'confirmSheet\');backupData()">Back up first</button>' }, function() {
+// Replaces everything on this device with a backup. noQuestion: only when there is nothing here to lose.
+function applyBackupText(text, noQuestion) {
+  try {
+    var backup = JSON.parse(text);
+    var raw = backup.state || backup;
+    if (!raw || !Array.isArray(raw.accounts) || !Array.isArray(raw.trades)) { showToast('Invalid backup file', 'error'); return; }
+    var loaded = sanitizeState(raw);
+    var replaceAll = function() {
       if (!applyLoadedState(loaded)) { showToast('Invalid backup file', 'error'); return; }
       // "Replace ALL": data this device has but the backup does not (an older backup
       // without journals, templates or saved calculations) is cleared, not kept.
@@ -2924,15 +2930,36 @@ function restoreData() {
       }
       if (backup.prefs) {
         var cleanPrefs = sanitizePrefs(backup.prefs);
-        localStorage.setItem('tl_theme', cleanPrefs.theme);
+        applyTheme(cleanPrefs.theme); // saves it and paints it: the screen must match what More shows
         if (backup.prefs.font != null) applyFontSize(cleanPrefs.font);
         localStorage.setItem('tl_show_currency', cleanPrefs.showCurrency);
         localStorage.setItem('tl_currency', cleanPrefs.currency);
       }
       save(); renderSidebar(); renderMain();
       showToast('Backup restored successfully!', 'success');
-      });
-    } catch(err) { showToast('Restore failed: ' + err.message, 'error'); }
+    };
+    if (noQuestion) { replaceAll(); return; }
+    confirmSheet({ title: 'This will replace ALL current data. Continue?', ok: 'Replace', neutral: true,
+      extra: '<button class="btn btn-secondary" onclick="closeModal(\'confirmSheet\');backupData()">Back up first</button>' }, replaceAll);
+  } catch(err) { showToast('Restore failed: ' + err.message, 'error'); }
+}
+// With Google Drive on this phone, ask where the backup is.
+function restoreData() {
+  if (!driveAuth()) { restoreFromFile(); return; }
+  // Drive stays here without Pro too: someone who paid, on a new phone, may look new at first.
+  var drive = saveSheetRow('driveRestore()', 'link', 'var(--blue)', 'From Google Drive', 'Backups made by Automatic backup');
+  var file = saveSheetRow('closeModal(\'saveSheet\');restoreFromFile()', 'folder', 'var(--green)', 'From a file', 'A backup you saved yourself');
+  showSaveSheet('Restore backup', '<div class="grp">' + (isPro() ? drive + file : file + drive) + '</div>');
+}
+function restoreFromFile() {
+  // Android WebView/Capacitor: (1) do not detach <input> before click returns a file,
+  // (2) do not detach before the File bytes are copied — removing early makes FileReader fail.
+  var input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json,text/json,text/plain,*/*';
+  input.style.cssText = 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0';
+  var cleanup = function() {
+    if (input.parentNode) input.parentNode.removeChild(input);
   };
   input.onchange = function(e) {
     var file = e.target.files && e.target.files[0];
@@ -3526,8 +3553,8 @@ function renderAnalytics() {
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
   var closed = trades.filter(function(t){ return t.status === 'closed'; });
-  if (!closed.length) {
-    return '<div class="no-account-msg"><div style="font-size:calc(48px*var(--fzh))"></div><h3>No closed trades yet</h3><p>Close some trades to see your analytics.</p></div>';
+  if (_anTab !== 'insights' && !closed.length) {
+    return analyticsTabsHtml() + '<div class="no-account-msg" style="margin-top:14px"><div style="font-size:calc(48px*var(--fzh))"></div><h3>No closed trades yet</h3><p>Close some trades to see your analytics.</p></div>';
   }
   var pnls = closed.map(function(t){ return calcPnl(t); });
   var totalPnl = pnls.reduce(function(s,v){ return s+v; },0);
@@ -3550,7 +3577,7 @@ function renderAnalytics() {
   var streak = 0, maxStreak = 0, curStreak = 0, streakType = '';
   // Streaks ignore break-even trades entirely: a break-even neither
   // counts toward a run nor breaks one.
-  var sortedClosed = closed.slice().sort(function(a,b){ return a.exit_date.localeCompare(b.exit_date); });
+  var sortedClosed = closed.slice().sort(function(a,b){ return String(a.exit_date || '').localeCompare(String(b.exit_date || '')); }); // the sell date is optional
   var streakSeq = sortedClosed.filter(function(t){ return !isBreakeven(t); });
   streakSeq.forEach(function(t){
     if (isWin(t)) {
@@ -3574,36 +3601,15 @@ function renderAnalytics() {
   if (curStreakVal > 0) curStreakColor = 'var(--green)';
   else if (curStreakVal < 0) curStreakColor = 'var(--red)';
 
-  // P&L by day of week
-  var dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var dayPnl = [0,0,0,0,0,0,0], dayCnt = [0,0,0,0,0,0,0];
-  closed.forEach(function(t){
-    if (!t.exit_date) return;
-    var d = parseLocalDate(t.exit_date).getDay();
-    dayPnl[d] += calcPnl(t); dayCnt[d]++;
-  });
-
-  // Monthly P&L
-  var monthPnl = {};
-  closed.forEach(function(t){
-    if (!t.exit_date) return;
-    var m = t.exit_date.substring(0,7);
-    monthPnl[m] = (monthPnl[m]||0) + calcPnl(t);
-  });
-  var months = Object.keys(monthPnl).sort();
-
-  // Profit factor
-  var grossWin  = wins.reduce(function(s,v){return s+v;},0);
-  var grossLoss = Math.abs(losses.reduce(function(s,v){return s+v;},0));
-  var pf = grossLoss > 0 ? (grossWin/grossLoss).toFixed(2) : '∞';
-
-  return '<div style="display:flex;flex-direction:column;gap:14px">' +
+  if (_anTab === 'insights') {
+    return '<div style="display:flex;flex-direction:column;gap:14px">' + analyticsTabsHtml() + renderInsights(trades, closed) + '</div>';
+  }
+  return '<div style="display:flex;flex-direction:column;gap:14px">' + analyticsTabsHtml() +
     // Summary stats
     '<div class="stats-row">' +
       statCard('Win Rate', wr, plural(wins.length,'win','wins') + ' · ' + plural(losses.length,'loss','losses'), 'var(--blue)') +
       statCard('Avg Win/Loss', (rr !== '—' && String(rr).indexOf('×') < 0 ? rr + '×' : rr), 'Avg win ÷ avg loss', 'var(--gold)') +
       statCard('ROI', roi, 'On invested trade value', pnlColor(totalPnl)) +
-      statCard('Profit Factor', pf, pf === '\u221e' ? 'No losses · closed only' : (pf >= 1 ? 'Above 1.0 is good' : 'Below 1.0: losing'), pf === '\u221e' ? 'var(--green)' : (pf >= 1 ? 'var(--green)' : 'var(--red)')) +
       statCard('Avg Win', fmtPnl(avgWin), 'Per winning trade', 'var(--green)') +
       statCard('Avg Loss', (avgLoss > 0 ? '-' : '') + fmtMoney(avgLoss), 'Per losing trade', avgLoss > 0 ? 'var(--red)' : 'var(--text3)') +
       statCard('Fees paid', fmtMoney(calcTotalFees(closed)), 'Total fees paid', 'var(--red)') +
@@ -3627,54 +3633,74 @@ function renderAnalytics() {
         '</div>' +
       '</div>' +
     '</div>' +
-    // Charts
-    '<div class="panel"><div class="panel-header"><div class="panel-title">P&L by Day of Week</div></div>' +
-      '<div class="chart-wrap"><canvas id="dayChart"></canvas></div></div>' +
-    '<div class="panel" id="monthlyPanel">' +
-      '<div class="panel-header"><div class="panel-title" style="display:inline-flex;align-items:center;gap:6px">' + cicon('calendar',15,'var(--blue)') + ' Monthly P&L</div></div>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px 4px">' +
-        '<button class="icon-btn" onclick="changeMonthYear(-1)" id="monthYearPrev" style="width:34px;height:34px;font-size:calc(16px*var(--fz))">&#9664;</button>' +
-        '<div style="text-align:center">' +
-          '<div style="font-family:var(--mono);font-size:calc(18px*var(--fz));font-weight:700;color:var(--text)" id="monthYearLabel">&#8212;</div>' +
-          '<div style="font-family:var(--mono);font-size:calc(12px*var(--fz));color:var(--text3);margin-top:2px" id="monthYearSummary"></div>' +
-        '</div>' +
-        '<button class="icon-btn" onclick="changeMonthYear(1)" id="monthYearNext" style="width:34px;height:34px;font-size:calc(16px*var(--fz))">&#9654;</button>' +
-      '</div>' +
-      '<div class="chart-wrap"><canvas id="monthChart"></canvas></div>' +
-      '<div style="font-size:calc(12px*var(--fz));color:var(--text3);text-align:center;padding:4px 0 10px;font-family:var(--mono)">Tap a bar to see that month trades</div>' +
-    '</div>' +
     // Trade log summary table
     '<div class="panel"><div class="panel-header"><div class="panel-title">Top Performers</div></div>' +
       '<div class="table-wrap">' + renderTradesTable(closed.slice().sort(function(a,b){ return calcPnl(b)-calcPnl(a); }).slice(0,5)) + '</div></div>' +
-    renderDurationStats(closed) +
   '</div>';
+}
+
+// In Insights, next to the days of the week (owner, 31 Dec 2026).
+function monthlyPanelHtml() {
+  return '<div class="panel" id="monthlyPanel">' + _insHead('Profit by month', 'Everything you sold, by the month you sold it.') +
+      '<div class="ins-year">' +
+        '<button type="button" onclick="changeMonthYear(-1)" id="monthYearPrev" aria-label="Previous year">&#8249;</button>' +
+        '<div><b id="monthYearLabel">&#8212;</b><small class="n" id="monthYearSummary"></small></div>' +
+        '<button type="button" onclick="changeMonthYear(1)" id="monthYearNext" aria-label="Next year">&#8250;</button>' +
+      '</div>' +
+      '<div class="chart-wrap"><canvas id="monthChart" role="img" aria-label="Profit by month"></canvas></div>' +
+      '<div class="ins-hint">Tap a month to see its trades</div>' +
+    '</div>';
 }
 
 var dayChart, monthChart;
 var _monthChartYear = null;
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+// The one style for profit bars: solid, in the green and red of the theme.
+// onTap may be left out. turn: how far long labels may lean. The whole column answers a tap, so a very short bar works too.
+// The value box is for a mouse only: on a phone it stayed on top of the bars after a tap.
+function profitBars(el, labels, names, values, onTap, turn) {
+  var size = { size: chartFontSize(11) };
+  return new Chart(el, {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ data: values.map(function(v){ return Math.abs(v) < 0.005 ? null : parseFloat(v.toFixed(2)); }),
+      backgroundColor: values.map(function(v){ return _eqColor(v < 0 ? '--red' : '--green'); }), borderRadius: 4, maxBarThickness: 34, minBarLength: 3 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+      plugins: { legend: { display: false }, tooltip: { enabled: !!window.matchMedia && window.matchMedia('(hover: hover)').matches, displayColors: false, callbacks: {
+        title: function(i){ return i.length ? names[i[0].dataIndex] : ''; }, label: function(i){ return fmtPnl(i.raw); } } } },
+      scales: {
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: _eqColor('--text2'), maxRotation: turn || 0, autoSkip: false, font: size } },
+        y: { grid: { color: _eqColor('--border') }, border: { display: false }, ticks: { color: _eqColor('--text3'), maxTicksLimit: 5, font: size } }
+      },
+      onClick: function(evt, els, chart){
+        var a = chart.chartArea, k = Math.floor((evt.x - a.left) / (a.right - a.left) * values.length);
+        if (onTap && k >= 0 && k < values.length) onTap(k);
+      }
+    }
+  });
+}
 
 function buildAnalyticsCharts() {
   if (typeof Chart === 'undefined') return;
   var trades;
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
-  var closed = trades.filter(function(t){ return t.status==='closed'; });
 
-  var cd = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}},y:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}}}};
-
-  // Day of week chart
-  var dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var dayPnl = [0,0,0,0,0,0,0];
-  closed.forEach(function(t){ if (!t.exit_date) return; var d = parseLocalDate(t.exit_date).getDay(); dayPnl[d] += calcPnl(t); });
+  // Day of week chart: Monday to Friday, and a weekend day only when something was sold on it
   var dc = document.getElementById('dayChart');
   if (dc) {
+    var byDay = realizedBy(trades, _weekdayOf);
+    var days = [0,1,2,3,4,5,6].filter(function(i){ return (i > 0 && i < 6) || byDay[i] !== undefined; });
     if (dayChart) dayChart.destroy();
-    dayChart = new Chart(dc, {type:'bar', data:{labels:dayNames, datasets:[{data:dayPnl.map(function(v){return parseFloat(v.toFixed(2));}), backgroundColor:dayPnl.map(function(v){return v>=0?'#00d68f40':'#ff4d6d40';}), borderColor:dayPnl.map(function(v){return v>=0?'#00d68f':'#ff4d6d';}), borderWidth:1}]}, options:cd});
+    dayChart = profitBars(dc, days.map(function(i){ return WEEKDAYS[i].slice(0, 3); }), days.map(function(i){ return WEEKDAYS[i]; }),
+      days.map(function(i){ return byDay[i] || 0; }), function(k){ openMonthTradesModal('ins:wd:' + days[k]); });
   }
 
+  buildTypeChart();
+
   // Build full monthPnl map for all years
-  var allMonthPnl = {};
-  closed.forEach(function(t){ if (!t.exit_date) return; var m = t.exit_date.substring(0,7); allMonthPnl[m]=(allMonthPnl[m]||0)+calcPnl(t); });
+  var allMonthPnl = realizedBy(trades, _monthOf);
   var allYears = [];
   Object.keys(allMonthPnl).forEach(function(m){ var y = parseInt(m.substring(0,4)); if (allYears.indexOf(y)<0) allYears.push(y); });
   allYears.sort();
@@ -3684,17 +3710,16 @@ function buildAnalyticsCharts() {
   if (!_monthChartYear || allYears.indexOf(_monthChartYear) < 0) {
     _monthChartYear = allYears.indexOf(curYear) >= 0 ? curYear : allYears[allYears.length-1];
   }
-  buildMonthChart(allMonthPnl, allYears, closed);
+  buildMonthChart(allMonthPnl, allYears);
 }
 
-function buildMonthChart(allMonthPnl, allYears, closed) {
+function buildMonthChart(allMonthPnl, allYears) {
   if (typeof Chart === 'undefined') return;
   var yr = _monthChartYear;
-  var monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var mLabels = [], mVals = [], mKeys = [];
   for (var mo = 1; mo <= 12; mo++) {
     var key = yr + '-' + (mo < 10 ? '0'+mo : ''+mo);
-    mLabels.push(monthNames[mo-1]);
+    mLabels.push(MONTHS[mo-1].charAt(0));
     mVals.push(allMonthPnl[key] ? parseFloat(allMonthPnl[key].toFixed(2)) : 0);
     mKeys.push(key);
   }
@@ -3706,35 +3731,25 @@ function buildMonthChart(allMonthPnl, allYears, closed) {
   var sum = document.getElementById('monthYearSummary');
   if (lbl) lbl.textContent = String(yr);
   if (sum) sum.innerHTML = fmtPnl(yearTotal) + ' &middot; ' + winMonths + ' up &middot; ' + lossMonths + ' down';
-  // Prev/next button states
+  // Prev/next year: hidden when there is only one year to show
   var prevBtn = document.getElementById('monthYearPrev');
   var nextBtn = document.getElementById('monthYearNext');
-  if (prevBtn) prevBtn.style.opacity = allYears.indexOf(yr) <= 0 ? '0.3' : '1';
-  if (nextBtn) nextBtn.style.opacity = allYears.indexOf(yr) >= allYears.length-1 ? '0.3' : '1';
+  [prevBtn, nextBtn].forEach(function(b){ if (b) b.style.visibility = allYears.length > 1 ? '' : 'hidden'; });
+  if (prevBtn) prevBtn.style.opacity = allYears.indexOf(yr) <= 0 ? '0.4' : '1';
+  if (nextBtn) nextBtn.style.opacity = allYears.indexOf(yr) >= allYears.length-1 ? '0.4' : '1';
   // Build chart
   var mc = document.getElementById('monthChart');
   if (!mc) return;
   if (monthChart) monthChart.destroy();
-  var cd = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}},y:{ticks:{color:'#5a6380',font:{size:chartFontSize(11)}}}}};
-  monthChart = new Chart(mc, {
-    type:'bar',
-    data:{labels:mLabels, datasets:[{data:mVals, backgroundColor:mVals.map(function(v){return v>0?'#4d9fff40':v<0?'#ff4d6d40':'#5a638020';}), borderColor:mVals.map(function(v){return v>0?'#4d9fff':v<0?'#ff4d6d':'#5a6380';}), borderWidth:1}]},
-    options:Object.assign({},cd,{onClick:function(evt,els){
-      if (!els||!els.length) return;
-      var idx = els[0].index;
-      openMonthTradesModal(mKeys[idx]);
-    }})
-  });
+  monthChart = profitBars(mc, mLabels, MONTHS.map(function(m){ return m + ' ' + yr; }), mVals, function(k){ openMonthTradesModal(mKeys[k]); });
 }
 
 function changeMonthYear(dir) {
-  // Get all years from closed trades
+  // Get all years with realized results
   var trades;
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
-  var closed = trades.filter(function(t){ return t.status==='closed'; });
-  var allMonthPnl = {};
-  closed.forEach(function(t){ if (!t.exit_date) return; var m = t.exit_date.substring(0,7); allMonthPnl[m]=(allMonthPnl[m]||0)+calcPnl(t); });
+  var allMonthPnl = realizedBy(trades, _monthOf);
   var allYears = [];
   Object.keys(allMonthPnl).forEach(function(m){ var y = parseInt(m.substring(0,4)); if (allYears.indexOf(y)<0) allYears.push(y); });
   allYears.sort();
@@ -3742,7 +3757,7 @@ function changeMonthYear(dir) {
   var newIdx = curIdx + dir;
   if (newIdx < 0 || newIdx >= allYears.length) return;
   _monthChartYear = allYears[newIdx];
-  buildMonthChart(allMonthPnl, allYears, closed);
+  buildMonthChart(allMonthPnl, allYears);
 }
 
 // Swap the open sheet to the trade detail without closing it: closing and reopening
@@ -3772,46 +3787,58 @@ function closeTradeDetail() {
 function openMonthTradesModal(monthKey) {
   _detailFromMonth = null;
   _openMonthKey = monthKey;
-  // monthKey = 'YYYY-MM'
+  // monthKey = 'YYYY-MM', or 'ins:…' for the trades behind a number in Insights
+  if (monthKey.indexOf('ins:') === 0) {
+    var L = insightsList(monthKey);
+    if (L.trades.length) showTradesList(L.label, L.trades, L); else showToast('No trades to show', 'info');
+    return;
+  }
   var trades;
   if (filterAccountId === 'all') { trades = state.trades; }
   else { trades = state.trades.filter(function(t){ return t.accountId === filterAccountId; }); }
-  var monthTrades = trades.filter(function(t){ return t.status==='closed' && t.exit_date && t.exit_date.substring(0,7)===monthKey; });
-  if (!monthTrades.length) { showToast('No closed trades in ' + monthKey, 'info'); return; }
-  var monthNames = {
-    '01':'January','02':'February','03':'March','04':'April','05':'May','06':'June',
-    '07':'July','08':'August','09':'September','10':'October','11':'November','12':'December'
-  };
-  var parts = monthKey.split('-');
-  var label = (monthNames[parts[1]] || parts[1]) + ' ' + parts[0];
-  var totalPnl = monthTrades.reduce(function(s,t){ return s+calcPnl(t); },0);
-  var wins = monthTrades.filter(isWin).length;
+  var inMonth = realizedTrades(trades, function(d){ return _monthOf(d) === monthKey; });
+  var parts = monthKey.split('-'), label = MONTHS[parts[1] - 1] + ' ' + parts[0];
+  if (!inMonth.length) { showToast('Nothing sold in ' + label, 'info'); return; }
+  var list = tradesListOf(label, inMonth);
+  showTradesList(list.label, list.trades, list);
+}
+// o.pnl, o.cost: P&L and cost of a trade in this list (default: the whole trade). o.open: open trades, shown at cost.
+function showTradesList(label, monthTrades, o) {
+  var pnlOf = o.pnl || calcPnl, costOf = function(t){ return calcPositionState(t).cost; }, soldCost = o.cost || calcInvestedValue;
+  var totalPnl = monthTrades.reduce(function(s,t){ return s+(o.open ? costOf(t) : pnlOf(t)); },0);
+  var wins = monthTrades.filter(o.pnl ? function(t){ return pnlOf(t) > 0.005; } : isWin).length;
   var wr = fmtWinRate(wins/monthTrades.length*100);
   var titleEl = document.getElementById('detailModalTitle');
-  if (titleEl) { titleEl.textContent = ''; titleEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px">' + cicon('calendar',15,'var(--blue)') + ' ' + label + '</span>'; }
+  if (titleEl) { titleEl.textContent = ''; titleEl.innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px">' + cicon(o.open ? 'clipboard' : 'calendar',15,'var(--blue)') + ' ' + esc(label) + '</span>'; }
   var body = document.getElementById('tradeDetailBody');
   if (!body) return;
-  var sCol = totalPnl >= 0 ? 'var(--green)' : 'var(--red)';
+  var sCol = o.open ? 'var(--blue)' : totalPnl >= 0 ? 'var(--green)' : 'var(--red)';
   var html =
-    '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">' +
-      '<div class="stat-card" style="--accent:' + sCol + '"><div class="stat-label">Total P&L</div><div class="stat-value" style="color:' + sCol + ';font-size:calc(16px*var(--fz))">' + fmtPnl(totalPnl) + '</div></div>' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr' + (o.open ? '' : ' 1fr') + ';gap:8px;margin-bottom:16px">' +
+      '<div class="stat-card" style="--accent:' + sCol + '"><div class="stat-label">' + (o.open ? 'At cost' : 'Total P&L') + '</div><div class="stat-value" style="color:' + sCol + ';font-size:calc(16px*var(--fz))">' + (o.open ? fmtMoney(totalPnl) : fmtPnl(totalPnl)) + '</div></div>' +
       '<div class="stat-card"><div class="stat-label">Trades</div><div class="stat-value" style="color:var(--blue);font-size:calc(16px*var(--fz))">' + monthTrades.length + '</div></div>' +
-      '<div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value" style="color:var(--blue);font-size:calc(16px*var(--fz))">' + wr + '</div></div>' +
+      (o.open ? '' : '<div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-value" style="color:var(--blue);font-size:calc(16px*var(--fz))">' + wr + '</div></div>') +
     '</div>' +
     '<div style="display:flex;flex-direction:column;gap:8px">';
-  monthTrades.sort(function(a,b){ return b.exit_date.localeCompare(a.exit_date); });
+  var dayOf = o.open ? function(t){ return t.entry_date; } : o.soldOn || function(t){ return t.exit_date; };
+  monthTrades.sort(function(a,b){ return String(dayOf(b) || '').localeCompare(String(dayOf(a) || '')); });
+  // Bought, then sold, as it happened. The sale stands out, with its weekday: it is the day being counted.
+  var datesOf = function(t){
+    var short = t.direction === 'Short', sold = o.open ? '' : dayOf(t), bought = (short ? 'Opened ' : 'Bought ') + (t.entry_date ? fmtDateLong(t.entry_date) : 'on an unknown day');
+    return bought + (sold ? '<br><span style="color:var(--text2)">' + (short ? 'Closed ' : 'Sold ') + WEEKDAYS[_weekdayOf(sold)].slice(0, 3) + ', ' + fmtDateLong(sold) + '</span>' : '');
+  };
   monthTrades.forEach(function(t){
-    var pnl = calcPnl(t);
-    var pnlCol = pnl >= 0 ? 'var(--green)' : 'var(--red)';
+    var pnl = o.open ? costOf(t) : pnlOf(t);
+    var pnlCol = o.open ? 'var(--text)' : pnl >= 0 ? 'var(--green)' : 'var(--red)';
     html +=
       '<div style="display:flex;align-items:center;justify-content:space-between;background:var(--surface2);border-radius:8px;padding:10px 14px;cursor:pointer" onclick="openTradeDetailInPlace(&apos;' + eid(t.id) + '&apos;)">' +
         '<div>' +
           '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700">' + esc(t.ticker) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + fmtDate(t.entry_date) + ' &#8594; ' + fmtDate(t.exit_date) + '</div>' +
+          '<div style="font-size:calc(12px*var(--fz));line-height:1.45;color:var(--text3);margin-top:2px">' + datesOf(t) + '</div>' +
         '</div>' +
         '<div style="text-align:right">' +
-          '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700;color:' + pnlCol + '">' + fmtPnl(pnl) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:' + pnlCol + ';font-family:var(--mono)">' + (calcInvestedValue(t)>0 ? fmtPct(pnl/calcInvestedValue(t)*100) : '') + '</div>' +
+          '<div style="font-family:var(--mono);font-size:calc(14px*var(--fz));font-weight:700;color:' + pnlCol + '">' + (o.open ? fmtMoney(pnl) : fmtPnl(pnl)) + '</div>' +
+          '<div style="font-size:calc(11px*var(--fz));color:' + pnlCol + ';font-family:var(--mono)">' + (!o.open && soldCost(t) > 0 ? fmtPct(pnl/soldCost(t)*100) : '') + '</div>' +
         '</div>' +
       '</div>';
   });
@@ -3820,40 +3847,6 @@ function openMonthTradesModal(monthKey) {
   var footer = document.getElementById('tradeDetailFooter');
   if (footer) { footer.className = 'modal-footer'; } if (footer) footer.innerHTML = '<button class="btn btn-secondary" onclick="closeModal(&apos;tradeDetailModal&apos;)">Close</button>';
   openModal('tradeDetailModal');
-}
-
-// ==========================================================================
-// DURATION STATS FOR ANALYTICS
-// ==========================================================================
-function renderDurationStats(closed) {
-  if (!closed.length) return '';
-  var durations = closed.map(function(t){ return calcTradeDuration(t); }).filter(function(d){ return d !== null; });
-  if (!durations.length) return '';
-  var avgDays = Math.round(durations.reduce(function(s,d){ return s+d; },0) / durations.length);
-  var maxDays = Math.max.apply(null, durations);
-  var minDays = Math.min.apply(null, durations);
-  var longestTrade = closed[durations.indexOf(maxDays)];
-  var shortestTrade = closed[durations.indexOf(minDays)];
-  return '<div class="panel"><div class="panel-header"><div class="panel-title">&#9203; Trade Duration</div></div>' +
-    '<div class="panel-body">' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">' +
-        '<div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center">' +
-          '<div style="font-size:calc(12px*var(--fz));color:var(--text3);font-family:var(--mono);margin-bottom:6px;white-space:nowrap">AVG HOLD</div>' +
-          '<div style="font-family:var(--mono);font-size:calc(17px*var(--fz));font-weight:700;color:var(--blue)">' + fmtDuration(avgDays) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + avgDays + ' days</div>' +
-        '</div>' +
-        '<div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center">' +
-          '<div style="font-size:calc(12px*var(--fz));color:var(--text3);font-family:var(--mono);margin-bottom:6px;white-space:nowrap">LONGEST</div>' +
-          '<div style="font-family:var(--mono);font-size:calc(17px*var(--fz));font-weight:700;color:var(--gold)">' + fmtDuration(maxDays) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + (longestTrade ? esc(longestTrade.ticker) : '') + '</div>' +
-        '</div>' +
-        '<div style="background:var(--surface2);border-radius:8px;padding:12px;text-align:center;display:flex;flex-direction:column;align-items:center">' +
-          '<div style="font-size:calc(12px*var(--fz));color:var(--text3);font-family:var(--mono);margin-bottom:6px;white-space:nowrap">SHORTEST</div>' +
-          '<div style="font-family:var(--mono);font-size:calc(17px*var(--fz));font-weight:700;color:var(--green)">' + fmtDuration(minDays) + '</div>' +
-          '<div style="font-size:calc(11px*var(--fz));color:var(--text3);margin-top:2px">' + (shortestTrade ? esc(shortestTrade.ticker) : '') + '</div>' +
-        '</div>' +
-      '</div>' +
-    '</div></div>';
 }
 
 // Trading 212 CSV text -> { parsed: [trade drafts], unmatched } or { error }. Pure: no DOM.
@@ -4593,18 +4586,19 @@ function renderMore() {
     var label = c.code === 'NONE' ? 'No symbol' : c.code + (c.sym.trim() !== c.code ? ' (' + c.sym.trim() + ')' : '');
     return '<option value="' + c.code + '"' + (c.code === cur ? ' selected' : '') + '>' + label + '</option>';
   }).join('');
-  return '<div class="cap" style="padding:2px 4px 0">Tools</div>' +
+  return proCardHtml() + '<div class="cap" style="padding:2px 4px 0">Tools</div>' +
     '<div class="grp">' +
       moreItem("setView('accounts')", icon('user',18), 'Accounts<span class="it-cap">Deposits and withdrawals</span>', state.accounts.length + ' ›', 'var(--blue)') +
       moreItem("setView('journal')", icon('book',18), 'Daily journal', 'Today ›', 'var(--blue)') +
-      moreItem("openReportModal()", icon('trending',18), 'Export report', 'PDF · Excel ›', 'var(--blue)') +
+      moreItem("openReportModal()", icon('trending',18), 'Export report' + (isPro() ? '' : triesChip('report') + '<span class="it-cap">' + triesText('report', 'report', 'reports') + '</span>'), 'PDF · Excel ›', 'var(--blue)') +
     '</div>' +
     '<div class="cap" style="padding:2px 4px 0">Your data</div>' +
     '<div class="grp">' +
-      moreItem("backupData()", icon('save',18), 'Back up data' + (lastBackup ? '<span class="it-cap">Last backup ' + esc(fmtDateLong(lastBackup)) + '</span>' : '<span class="it-cap warn">No backup yet. Save a copy of your trades</span>'), '›', 'var(--green)') +
+      driveMoreRow() +
+      moreItem("backupData()", icon('save',18), 'Back up data' + (driveCfg() && driveCfg().last && isPro() ? '<span class="it-cap">Save a file yourself</span>' : lastBackup ? '<span class="it-cap">Last backup ' + esc(fmtDateLong(lastBackup)) + '</span>' : '<span class="it-cap warn">No backup yet. Save a copy of your trades</span>'), '›', 'var(--green)') +
       moreItem("restoreData()", icon('folder',18), 'Restore backup', '›', 'var(--green)') +
       // Screenshot import reads text with ML Kit on the phone: Android app only, hidden on the web.
-      (isNativeApp() ? moreItem("setView('import')", icon('camera',18), 'Import from screenshot', '4 brokers ›', 'var(--green)') : '') +
+      (isNativeApp() ? moreItem("setView('import')", icon('camera',18), 'Import from screenshot' + (isPro() ? '' : triesChip('import') + '<span class="it-cap">' + triesText('import', 'import', 'imports') + '</span>'), '4 brokers ›', 'var(--green)') : '') +
       moreItem("importCSV()", icon('doc',18), 'Import from Trading 212<span class="it-cap">Export with Orders only, up to 12 months a file</span>', 'CSV ›', 'var(--green)') +
     '</div>' +
     '<div class="cap" style="padding:2px 4px 0">Preferences</div>' +
@@ -4628,7 +4622,7 @@ function renderMore() {
       moreItem("shareApp()", icon('link',18), 'Share app') +
       moreItem("rateApp()", icon('trophy',18), 'Rate Edgeory', '›', 'var(--gold)') +
     '</div>' +
-    '<div style="text-align:center;font-size:calc(12px*var(--fz));color:var(--text3);padding:4px 0">Edgeory ' + esc(APP_VERSION) + ' · data stays on this device</div>';
+    '<div style="text-align:center;font-size:calc(12px*var(--fz));color:var(--text3);padding:4px 0" onclick="proVersionTap()">Edgeory ' + esc(APP_VERSION) + (driveCfg() ? ' · backed up to your Google Drive' : ' · data stays on this device') + '</div>';
 }
 function renderFormulasPage() {
   var cards = document.querySelectorAll('#formulasModal .formula-card');
@@ -4912,6 +4906,7 @@ function startScreenshotImport(merge) {
     showToast('Available in the Android app', 'info');
     return;
   }
+  if (!proAllows('import')) return;
   _importMerge = !!merge;
   var input = document.createElement('input');
   input.type = 'file';
@@ -5175,6 +5170,7 @@ function confirmScreenshotImport(deposit) {
   if (deposit > 0) addLinkedDeposit(state.accounts.find(function(a){ return a.id === accId; }), deposit, first.date, trade.id, null, ticker);
   _importDraft = null;
   save();
+  countTry('import');
   renderSidebar();
   haptic('success');
   setView('trades');
@@ -5272,7 +5268,7 @@ function backStep() {
   }
   var drawer = document.getElementById('sideDrawer');
   if (drawer && drawer.classList.contains('open')) { closeDrawer(); return 'handled'; }
-  if (MORE_VIEWS[currentView]) { setView('more'); return 'handled'; }
+  if (MORE_VIEWS[currentView]) { goBackFromMore(); return 'handled'; }
   if (currentView !== 'dashboard') { setView('dashboard'); return 'handled'; }
   if (Date.now() - _backExitAt > 2000) {
     _backExitAt = Date.now();
@@ -5341,6 +5337,7 @@ function initApp() {
   // Must run before anything saves state, so a first-time visitor is not mistaken for a returning one.
   var returningUser = false;
   try { returningUser = !!(localStorage.getItem('tl_v3') || localStorage.getItem('tl_state_v2') || localStorage.getItem('tl_state')); } catch(e) {}
+  var proFirstRun = decideEarlyUser(returningUser);
   try { localStorage.removeItem('tl_sp500_cache'); } catch(e) {}
   initSheetSwipe();
   var verEl = document.getElementById('appVersionLabel');
@@ -5352,7 +5349,12 @@ function initApp() {
   // apps can change them while Edgeory is in the background: paint them again.
   setTimeout(function(){ syncSystemBars(); }, 1800);
   setTimeout(function(){ syncSystemBars(); }, 3500);
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden) syncSystemBars(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) { driveFlush(); return; }
+    syncSystemBars();
+    onProVisible();
+    driveTouch();
+  });
   try { updateCurrencyLabels(); } catch(e) {}
 
   // Load state from localStorage synchronously (always sanitize — IDs flow into onclick).
@@ -5377,7 +5379,10 @@ function initApp() {
   try {
     if (window.indexedDB) {
       loadFromDB(function() {
+        // The browser lost the small copy but the full one is here: still an early user.
+        if (proFirstRun && state.accounts.length) _lsSet('tl_early', '1');
         try { renderSidebar(); renderMain(); } catch(e) {}
+        driveTouch(); // anything the last session could not send
       });
     }
   } catch(e) {}
@@ -5402,6 +5407,7 @@ function initApp() {
     try { initWebBack(); } catch(e) {}
   }
   try { recordFirstInstall(); } catch(e) {}
+  setTimeout(function(){ initProBilling(); }, 3000);
   try { maybeShowWhatsNew(returningUser); } catch(e) {}
   setTimeout(function(){ try { if (typeof maybeOfferTour === 'function') maybeOfferTour(); } catch(e) {} }, 1200);
   setTimeout(function(){ try { maybeShowIosStorageTip(); } catch(e) {} }, 2600);

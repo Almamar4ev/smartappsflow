@@ -68,6 +68,7 @@ function save() {
   state.rev = Math.max(parseInt(state.rev, 10) || 0, window._maxRev || 0) + 1;
   window._maxRev = state.rev;
   if (writeLocal(state)) window._storageWarned = false;
+  if (typeof driveTouch === 'function') driveTouch(); // automatic backup (drive-backup.js)
   // IndexedDB is never written before it was read this session.
   if (!window._dbReady) return;
   var rev = state.rev, full = JSON.stringify(state), sigs = photoSigs(state.trades);

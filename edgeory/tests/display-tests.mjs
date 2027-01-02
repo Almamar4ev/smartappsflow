@@ -87,6 +87,25 @@ assert('one wrong letter still gets a suggestion', hint('HINS') === 'Did you mea
 assert('two wrong letters get none', hint('HXXS') === '');
 assert('a symbol already in the journal gets none', hint('ARM') === '');
 
+// A trade closed in the edit form after a part sale keeps its last shares in qty.
+assert('a closed trade never says there are shares left to sell', /if \(isOpen && remainingQty > 0 && evs\.length > 1\) \{\s+var feeVal/.test(extractFunction(readFileSync(join(__dirname, '..', 'js', 'app.js'), 'utf8'), 'openTradeDetail')));
+
+// A restored backup brings its theme: the screen must change at once, not after a restart.
+{
+  const painted = [], kept = {};
+  const noop = () => {};
+  const box = { sanitizeState: (x) => x, applyLoadedState: () => true, sanitizePrefs: (x) => x, applyTheme: (t) => painted.push(t),
+    applyFontSize: noop, save: noop, renderSidebar: noop, renderMain: () => painted.push('drawn'), showToast: noop,
+    localStorage: { setItem: (k, v) => { kept[k] = v; }, removeItem: noop } };
+  vm.createContext(box);
+  vm.runInContext(extractFunction(readFileSync(join(__dirname, '..', 'js', 'app.js'), 'utf8'), 'applyBackupText'), box);
+  box.applyBackupText(JSON.stringify({ state: { accounts: [], trades: [] }, prefs: { theme: 'light', currency: 'EUR' } }), true);
+  assert('restoring a backup paints its theme before the page is drawn', painted.join() === 'light,drawn' && kept.tl_currency === 'EUR');
+  painted.length = 0;
+  box.applyBackupText(JSON.stringify({ state: { accounts: [], trades: [] } }), true);
+  assert('an old backup without a theme leaves the theme alone', painted.join() === 'drawn');
+}
+
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);
 if (failed) process.exit(1);
