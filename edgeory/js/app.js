@@ -2285,7 +2285,8 @@ function openTradeDetail(id) {
   }
   html += '<div><div class="cap" style="margin-bottom:12px">History</div><div class="tl">' + rows.join('') + '</div></div>';
 
-  if (remainingQty > 0 && evs.length > 1) {
+  // A trade closed in the edit form keeps its last shares in qty, so the status decides.
+  if (isOpen && remainingQty > 0 && evs.length > 1) {
     var feeVal = parseFloat(t.fees) || 0;
     var hint;
     if (t.fees_mode === '$' && feeVal > 0) {

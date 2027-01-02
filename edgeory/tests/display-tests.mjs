@@ -87,6 +87,9 @@ assert('one wrong letter still gets a suggestion', hint('HINS') === 'Did you mea
 assert('two wrong letters get none', hint('HXXS') === '');
 assert('a symbol already in the journal gets none', hint('ARM') === '');
 
+// A trade closed in the edit form after a part sale keeps its last shares in qty.
+assert('a closed trade never says there are shares left to sell', /if \(isOpen && remainingQty > 0 && evs\.length > 1\) \{\s+var feeVal/.test(extractFunction(readFileSync(join(__dirname, '..', 'js', 'app.js'), 'utf8'), 'openTradeDetail')));
+
 console.log(`\nPassed: ${passed}`);
 console.log(`Failed: ${failed}`);
 if (failed) process.exit(1);
