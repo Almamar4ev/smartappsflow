@@ -43,7 +43,9 @@ function store(over = {}) {
 const mine = (o) => ({ productIdentifier: 'edgeory_pro_lifetime', purchaseState: '1', ...o });
 let s = store(); await s.ctx.initProBilling(); s.ctx.openPro();
 ok('the price comes from Google Play', /Get Pro · €4\.99/.test(s.ctx.renderPro()) && !/\$4\.99/.test(s.ctx.renderPro()));
+ok('the card and the buy button say it is one payment for life', /One payment\. Yours for life\./.test(s.ctx.proCardHtml()) && /<\/button><p class="pro-note">One-time purchase\. Lifetime access\.<\/p><button class="btn pro-restore"/.test(s.ctx.renderPro()));
 await s.ctx.buyPro();
+ok('after buying, neither sales line is left', !/Lifetime access|Yours for life/.test(s.ctx.renderPro() + s.ctx.proCardHtml()));
 ok('buying opens Pro', s.ctx.isPro() && s.store.tl_pro === '1' && /You have Edgeory Pro/.test(s.ctx.renderPro()));
 s = store({ purchases: [mine({ isAcknowledged: false, purchaseToken: 'k' })] }); await s.ctx.initProBilling();
 ok('a purchase on this account is found at launch and acknowledged', s.ctx.isPro() && s.calls.includes('ack:k'));

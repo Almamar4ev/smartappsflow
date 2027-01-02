@@ -172,7 +172,7 @@ function proCardHtml() {
     return '<button class="grp pro-card" onclick="openPro()"><span class="pro-ico">' + icon('trophy', 24) + '</span><span><b>Edgeory Pro is yours</b><small>Free, because you were here early</small></span><i>›</i></button>';
   }
   if (isPro()) return '<button class="grp pro-card" onclick="openPro()"><span class="pro-ico">' + icon('trophy', 24) + '</span><span><b>Edgeory Pro</b><small>Active. Thank you</small></span><i>›</i></button>';
-  return '<button class="grp pro-card" onclick="openPro()"><span class="pro-ico">' + icon('trophy', 24) + '</span><span><b>Get Edgeory Pro</b><small>Pay once. No subscription.</small></span><i>›</i></button>';
+  return '<button class="grp pro-card" onclick="openPro()"><span class="pro-ico">' + icon('trophy', 24) + '</span><span><b>Get Edgeory Pro</b><small>One payment. Yours for life.</small></span><i>›</i></button>';
 }
 function renderPro() {
   var row = function (ico, title, text) {
@@ -189,6 +189,7 @@ function renderPro() {
       '<p class="pro-note">Pro is sold in the Android app.</p>';
   } else {
     foot = '<button class="btn btn-primary pro-buy" onclick="buyPro()"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Opening Google Play…' : 'Get Pro' + (price ? ' · ' + esc(price) : '')) + '</button>' +
+      '<p class="pro-note">One-time purchase. Lifetime access.</p>' +
       '<button class="btn pro-restore" onclick="restorePro()"' + (busy ? ' disabled' : '') + '>Restore purchase</button>' +
       (PRO_BILLING === 'test' ? '<p class="pro-note">Test build: nothing is charged.</p>' : '');
   }
