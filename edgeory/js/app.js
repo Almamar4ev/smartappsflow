@@ -2930,7 +2930,7 @@ function applyBackupText(text, noQuestion) {
       }
       if (backup.prefs) {
         var cleanPrefs = sanitizePrefs(backup.prefs);
-        localStorage.setItem('tl_theme', cleanPrefs.theme);
+        applyTheme(cleanPrefs.theme); // saves it and paints it: the screen must match what More shows
         if (backup.prefs.font != null) applyFontSize(cleanPrefs.font);
         localStorage.setItem('tl_show_currency', cleanPrefs.showCurrency);
         localStorage.setItem('tl_currency', cleanPrefs.currency);
