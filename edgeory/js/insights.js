@@ -307,10 +307,10 @@ function insightsTeaserHtml(trades, closed, accounts) {
     cards += '<button type="button" class="panel ins-tease" onclick="openPro()"><b>' + question + '</b><div inert aria-hidden="true">' +
       html.replace(/ (?:id|on[a-z]+)="[^"]*"/g, '').replace(/<(\/?)button/g, '<$1div') + '</div></button>';
   };
+  if (closed.some(function (t) { return t.exit_date; })) one('Which months and days pay you best?', '<div class="tease-bars">' + teaseMonths(trades) + '</div>');
   if (calcLargestDrop(pts)) one('How much did you lose in your worst stretch?', dropPanelHtml(pts, trades, accounts));
   if (calcHoldingGroups(closed).length) one('Which trades pay you more: short or long?', holdingPanelHtml(closed));
   if (calcMoneySpread(trades, accounts)) one('How much depends on one symbol?', moneyPanelHtml(trades, accounts));
-  if (closed.some(function (t) { return t.exit_date; })) one('Which months and days pay you best?', '<div class="tease-bars">' + teaseMonths(trades) + '</div>');
   if (!cards) return insightsLockedHtml(closed.length);
   return '<div class="panel ins-lock"><h3>Your answers are ready</h3><p>Worked out from the ' + plural(closed.length, 'trade', 'trades') + ' you closed.</p>' +
     '<button class="btn btn-primary pro-buy" onclick="openPro()">Get Pro</button></div>' + cards;
@@ -318,6 +318,8 @@ function insightsTeaserHtml(trades, closed, accounts) {
 function renderInsights(trades, closed) {
   var accounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function (a) { return a.id === filterAccountId; });
   if (!isPro()) return closed.length ? insightsTeaserHtml(trades, closed, accounts) : insightsLockedHtml(0);
-  return glancePanelHtml(trades, closed, accounts) + dropPanelHtml(equitySeries(trades, accounts), trades, accounts) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
-    (trades.some(function (t) { return tradeRealizedEvents(t).length; }) ? monthlyPanelHtml() + weekdayPanelHtml(trades) + typePanelHtml(trades) : '');
+  var sold = trades.some(function (t) { return tradeRealizedEvents(t).length; });
+  // Months and weekdays first: what the owner calls the most important (2 Jan 2027).
+  return glancePanelHtml(trades, closed, accounts) + (sold ? monthlyPanelHtml() + weekdayPanelHtml(trades) : '') +
+    dropPanelHtml(equitySeries(trades, accounts), trades, accounts) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) + (sold ? typePanelHtml(trades) : '');
 }

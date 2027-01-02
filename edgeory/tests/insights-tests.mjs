@@ -144,6 +144,9 @@ ok('the free overview keeps its cards and has none of the Pro ones', /Win Rate/.
   html = ctx.typePanelHtml(mix);
   ok('a bar opens its own trades', /typeChart/.test(html) && ctx.insightsList('ins:ty:0').label === 'Sold: Swing Trade' && ctx.insightsList('ins:ty:0').trades.length === 2 && near(ctx.insightsList('ins:ty:1').pnl(half2), 20));
   ok('one chosen type draws no chart', ctx.typePanelHtml([t2({}), t2({ type: '' })]) === '');
-  ok('months and days come before the types', /monthlyPanelHtml\(\) \+ weekdayPanelHtml\(trades\) \+ typePanelHtml\(trades\)/.test(read('js/insights.js')));
+  const page = load({ store: { tl_early: '1' }, appFns: ['monthlyPanelHtml'], extra: { filterAccountId: 'all' } }).ctx, order = (h) => [...h.matchAll(/<div class="ins-head"><b>([^<]*)/g)].map((m) => m[1]).join();
+  page.state.trades = mix;
+  ok('months and weekdays come right after the summary, types last', order(page.renderInsights(mix, mix.filter((x) => x.status === 'closed'))) === 'At a glance,Profit by month,Profit by day of the week,Largest drop,Holding time,Where your money is,Profit by trade type');
+  ok('without Pro the months are the first question', /Your answers are ready[\s\S]*?ins-tease[^>]*><b>Which months and days/.test(free.renderInsights(mix, mix.filter((x) => x.status === 'closed'))));
 }
 done();
