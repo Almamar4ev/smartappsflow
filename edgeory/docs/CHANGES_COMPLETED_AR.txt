@@ -343,3 +343,4 @@ Edgeory Pro — 31 ديسمبر 2026 (فرع feat/edgeory-save-to-phone، لم �
    - بطاقة Pro في More: «One payment. Yours for life.» بدل «Pay once. No subscription.».
    - تحت زر الشراء في أندرويد: «One-time purchase. Lifetime access.». والجملة في أعلى صفحة Pro لم تتغير.
 23. نافذة الصفقة (2 يناير 2027): صفقة مغلقة من نموذج التعديل بعد بيع جزئي كانت تعرض «Sell above it to profit on the 4 shares left». الجملة الآن للصفقات المفتوحة فقط.
+24. شكل واحد للأعمدة (موافقة المالك على المعاينة، 2 يناير 2027): رسما P&L by Symbol وP&L by Type في رئيسية الشاشات العريضة بالأعمدة الممتلئة نفسها في Insights (profitBars)، ودائرة Win / Loss بألوان الثيم.

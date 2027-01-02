@@ -130,4 +130,8 @@ ok('the months are in Insights, beside the days of the week', /monthlyPanelHtml\
 ok('a question without an answer is left out', !/worst stretch/.test(free.renderInsights(many, many)) && /short or long/.test(free.renderInsights(many, many)));
 const over = read('js/app.js').split('function renderAnalytics()')[1].split('\n}\n')[0].split("_anTab === 'insights') {")[1].split('  }\n').slice(1).join('');
 ok('the free overview keeps its cards and has none of the Pro ones', /Win Rate/.test(over) && /ROI/.test(over) && /Top Performers/.test(over) && !/Profit Factor|dayChart|holdingRange|monthlyPanel|monthChart/.test(over));
+{
+  const src = read('js/app.js');
+  ok('one style of profit bars in the whole app, in the colors of the theme', (src.match(/type: ?'bar'/g) || []).length === 1 && /symbolChart = profitBars\(/.test(src) && /typeChart = profitBars\(/.test(src) && !/#00d68f|#ff4d6d/.test(src));
+}
 done();

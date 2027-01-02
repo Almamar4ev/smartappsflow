@@ -730,11 +730,11 @@ function winLossPanel(wins, losses, closedCount) {
   var winLen = closedCount ? wins / closedCount * C : 0;
   var beLen = closedCount ? be / closedCount * C : 0;
   var center = closedCount ? Math.round(wins / closedCount * 100) + '%' : '—';
-  var ring = closedCount ? (losses ? '#ff4d6d' : '#8a94b0') : 'var(--surface3)';
+  var ring = closedCount ? (losses ? 'var(--red)' : '#8a94b0') : 'var(--surface3)';
   var svg = '<svg width="80" height="80" viewBox="0 0 100 100" role="img" aria-label="' + plural(wins,'win','wins') + ', ' + plural(losses,'loss','losses') + '">' +
     '<circle cx="50" cy="50" r="38" fill="none" stroke="' + ring + '" stroke-width="14"/>' +
     (beLen ? '<circle cx="50" cy="50" r="38" fill="none" stroke="#8a94b0" stroke-width="14" stroke-dasharray="' + (winLen + beLen).toFixed(1) + ' ' + C + '" transform="rotate(-90 50 50)"/>' : '') +
-    (winLen ? '<circle cx="50" cy="50" r="38" fill="none" stroke="#00d68f" stroke-width="14" stroke-dasharray="' + winLen.toFixed(1) + ' ' + (C - winLen).toFixed(1) + '" transform="rotate(-90 50 50)"/>' : '') +
+    (winLen ? '<circle cx="50" cy="50" r="38" fill="none" stroke="var(--green)" stroke-width="14" stroke-dasharray="' + winLen.toFixed(1) + ' ' + (C - winLen).toFixed(1) + '" transform="rotate(-90 50 50)"/>' : '') +
     '<text x="50" y="56" text-anchor="middle" fill="var(--text)" font-family="Roboto,sans-serif" font-size="17" font-weight="700">' + center + '</text></svg>';
   var dot = function(c){ return '<span style="width:9px;height:9px;border-radius:3px;background:' + c + '"></span>'; };
   return '<div class="panel"><div class="panel-header"><div class="panel-title">Win / Loss</div><span class="cap">' + closedCount + ' closed</span></div>' +
@@ -800,9 +800,6 @@ function buildCharts() {
   var eqData = eqEv.map(function(e){ return +e.pnlRun.toFixed(2); });
   var run = eqData.length ? eqData[eqData.length - 1] : 0;
   var radii = eqData.map(function(_, i){ return i === eqData.length - 1 ? 5 : 3; });
-  var cd = {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'#1e2438',borderColor:'#252b3d',borderWidth:1,titleColor:'#9aa3be',bodyColor:'#e8ecf5'}}};
-  var gc = 'rgba(90,99,128,0.15)', tc = '#5a6380';
-  function ax(){ return {ticks:{color:tc,font:{family:'Roboto',size:chartFontSize(11)}},grid:{color:gc}}; }
   var el = document.getElementById('equityChart');
   var eqAccounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function(a){ return a.id === (acc && acc.id); });
   if (el && eqData.length) drawEquity(trades, eqAccounts);
@@ -818,7 +815,7 @@ function buildCharts() {
     var sk = skAll.slice(0, 10);
     var symNote = document.getElementById('symbolChartNote');
     if (symNote) symNote.textContent = skAll.length > 10 ? 'Top 10 of ' + skAll.length + ' symbols · sorted by P&L' : skAll.length + ' symbols · sorted by P&L';
-    symbolChart = new Chart(ss,{type:'bar',data:{labels:sk,datasets:[{data:sk.map(function(k){ return +bySymbol[k].toFixed(2); }),backgroundColor:sk.map(function(k){ return bySymbol[k]>=0?'#00d68f40':'#ff4d6d40'; }),borderColor:sk.map(function(k){ return bySymbol[k]>=0?'#00d68f':'#ff4d6d'; }),borderWidth:1}]},options:Object.assign({},cd,{scales:{x:ax(),y:ax()}})});
+    symbolChart = profitBars(ss, sk, sk, sk.map(function(k){ return bySymbol[k]; }), null, 60);
   }
 
   // Type chart — all types (rarely more than 7-8), still sorted by absolute P&L
@@ -828,7 +825,7 @@ function buildCharts() {
     var tkAll = Object.keys(byType);
     tkAll.sort(function(a,b){ return Math.abs(byType[b]) - Math.abs(byType[a]); });
     var tk = tkAll.slice(0, 10);
-    typeChart = new Chart(ts,{type:'bar',data:{labels:tk,datasets:[{data:tk.map(function(k){ return +byType[k].toFixed(2); }),backgroundColor:tk.map(function(k){ return byType[k]>=0?'#4d9fff40':'#ff4d6d40'; }),borderColor:tk.map(function(k){ return byType[k]>=0?'#4d9fff':'#ff4d6d'; }),borderWidth:1}]},options:Object.assign({},cd,{scales:{x:ax(),y:ax()}})});
+    typeChart = profitBars(ts, tk, tk, tk.map(function(k){ return byType[k]; }));
   }
 }
 
@@ -3688,9 +3685,10 @@ var dayChart, monthChart;
 var _monthChartYear = null;
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-// Green and red bars for Insights. The whole column answers a tap, so a very short bar works too.
+// The one style for profit bars, on Home and in Insights: solid, in the green and red of the theme.
+// onTap may be left out. turn: how far long labels may lean. The whole column answers a tap, so a very short bar works too.
 // The value box is for a mouse only: on a phone it stayed on top of the bars after a tap.
-function profitBars(el, labels, names, values, onTap) {
+function profitBars(el, labels, names, values, onTap, turn) {
   var size = { size: chartFontSize(11) };
   return new Chart(el, {
     type: 'bar',
@@ -3701,12 +3699,12 @@ function profitBars(el, labels, names, values, onTap) {
       plugins: { legend: { display: false }, tooltip: { enabled: !!window.matchMedia && window.matchMedia('(hover: hover)').matches, displayColors: false, callbacks: {
         title: function(i){ return i.length ? names[i[0].dataIndex] : ''; }, label: function(i){ return fmtPnl(i.raw); } } } },
       scales: {
-        x: { grid: { display: false }, border: { display: false }, ticks: { color: _eqColor('--text2'), maxRotation: 0, autoSkip: false, font: size } },
+        x: { grid: { display: false }, border: { display: false }, ticks: { color: _eqColor('--text2'), maxRotation: turn || 0, autoSkip: false, font: size } },
         y: { grid: { color: _eqColor('--border') }, border: { display: false }, ticks: { color: _eqColor('--text3'), maxTicksLimit: 5, font: size } }
       },
       onClick: function(evt, els, chart){
         var a = chart.chartArea, k = Math.floor((evt.x - a.left) / (a.right - a.left) * values.length);
-        if (k >= 0 && k < values.length) onTap(k);
+        if (onTap && k >= 0 && k < values.length) onTap(k);
       }
     }
   });
