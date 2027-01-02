@@ -9,36 +9,47 @@ Edgeory: Trading Journal
 
 Short description (max 80)
 --------------------------
-Log trades, track P&L, and sharpen your edge with built-in trading calculators.
+Trading journal & trade tracker: log trades, see P&L, win rate and risk.
 
 Full description
 ----------------
-Edgeory is an offline-first trading journal for serious traders.
+Edgeory is an offline-first trading journal and trade tracker for stocks, ETFs, crypto and forex.
 
-Track every trade across multiple accounts. See net P&L, win rate, average win/loss, profit factor, ROI, and equity curve in one place — without creating an account or sending your journal to the cloud.
+Log every trade and see your net P&L, win rate, average win/loss and ROI in one place. No sign-up needed, and your journal is never uploaded to our servers.
 
-WHAT YOU GET
-• Trade log with wins, losses, and open positions
-• Dashboard KPIs: balance, net P&L, win rate, avg win/loss, fees
-• P&L calendar — green and red days at a glance
-• Analytics: streaks, best/worst trades, ROI, profit factor
-• Daily journal for emotions, notes, and discipline tags
-• Built-in trading calculators: P&L, position size, compound growth, stock average
-• Multi-account management with backup and restore
-• Export reports to Excel or PDF
-• Import trades from Trading 212 CSV
+FREE, WITH NO TIME LIMIT
+• Trade log with wins, losses and open positions, for as many trades as you like
+• Scale in and sell in parts: your average price and break-even update automatically
+• Dashboard: balance, net P&L, win rate, fees and an equity curve of your realized P&L
+• P&L calendar: your winning and losing days at a glance
+• Analytics overview: streaks, best and worst trades, ROI and top performers
+• Target and stop for each trade, with your risk at the stop
+• Trading calculators: position size, P&L, stock average and compound growth
+• Daily journal for emotions, lessons and discipline tags
+• 2 accounts with deposits and withdrawals
+• Import trades from Trading 212 (CSV)
+• Save a backup to your phone and restore it at any time
+• 3 reports and 3 broker screenshot imports to try
 
-BUILT FOR FOCUS
-Edgeory runs on your device. Your trades, notes, and photos stay local. Use it as a stock trade log for swing trading or day-to-day journaling — then review performance when the market is closed.
+EDGEORY PRO
+One payment. No subscription. Yours for life.
+• Automatic backup to your own Google Drive. New phone? Get it all back
+• Insights: profit factor, largest drop, holding time, best months and days, and where your money is
+• Unlimited PDF and Excel reports, for any period or account
+• Unlimited trade import from broker screenshots
+• Unlimited accounts, one for each broker or strategy
+
+YOUR DATA STAYS YOURS
+Edgeory runs on your device and works offline. Your trades, notes and photos are stored on your phone. A copy goes to your own Google Drive only if you turn on automatic backup, and we cannot see it.
+
+Use Edgeory for day trading, swing trading or long-term investing, then review your performance when the market is closed.
 
 IMPORTANT
-Edgeory is a personal journal and analytics tool only. It does not provide investment advice, trading signals, or brokerage services. Past performance metrics do not guarantee future results.
+Edgeory is a personal journal and analytics tool. It does not provide investment advice, trading signals or brokerage services. Past performance does not guarantee future results.
 
-Start logging. Know your edge. Trade with clearer memory of what worked.
+Start logging. Know your edge.
 
-Developer: SmartAppsFlow
-Support: smartappsflow@gmail.com
-Privacy: https://smartappsflow.net/tradelogpro/privacy-policy.html
+(This text goes live together with the Pro bundle, not before: version 195 has no Pro.)
 
 Website (Store settings)
 ------------------------
@@ -46,19 +57,10 @@ https://smartappsflow.net
 
 Privacy policy URL
 ------------------
-https://smartappsflow.net/tradelogpro/privacy-policy.html
+https://smartappsflow.net/edgeory/privacy-policy.html
 
 Related assets
 --------------
 Graphics (phone):  store-graphics/play-listing/01..08 + icon-512 + feature-graphic
 Graphics (10-in):  store-graphics/play-listing/tablet-10in/  (1080x1920 — required min 1080px/side)
 Copy mirror:       store-graphics/play-listing/PLAY_LISTING_COPY.txt
-
-Future listing note (Premium / accounts)
----------------------------------------
-Current copy correctly describes V1: offline-first, no cloud login.
-When optional cloud sync / user+password / paid tiers ship, update this file
-AND Play Console (and Privacy Policy) in the same release — especially lines
-about "without creating an account", "stay local", and "offline-first".
-Do not claim "always offline" after accounts exist; say local-first + optional
-signed-in sync if that is the product.
