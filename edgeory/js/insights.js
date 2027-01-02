@@ -111,6 +111,34 @@ function weekdayPanelHtml(trades) {
     (d ? '<div class="ins-note"><b>Your best day: ' + d.name + '.</b> ' + d.n + ' trades made ' + fmtMoney(d.sum) + ' in total.</div>' : '') + '</div>';
 }
 
+// ── Profit by trade type: on Home until 2 Jan 2027, now last in Insights (owner) ──
+var NO_TYPE = 'No type', typeChart;
+var _insTypes = []; // what each bar stands for, in order
+// Everything sold, added up by the type of the trade, from best to worst.
+function profitByType(trades) {
+  var by = {};
+  realizedTrades(trades, function () { return true; }).forEach(function (x) {
+    var k = '$' + (x.t.type || NO_TYPE); // '$' keeps a name apart from the object's own ones
+    by[k] = by[k] || { name: k.slice(1), sum: 0, list: [] };
+    by[k].sum += x.pnl; by[k].list.push(x);
+  });
+  return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.sum - a.sum; });
+}
+// One bar says nothing: shown only when the user has used two types or more.
+function typePanelHtml(trades) {
+  var types = profitByType(trades);
+  _insTypes = types.filter(function (g) { return g.name !== NO_TYPE; }).length > 1 ? types : [];
+  if (!_insTypes.length) return '';
+  return '<div class="panel">' + _insHead('Profit by trade type', 'From best to worst.') +
+    '<div class="chart-wrap"><canvas id="typeChart" role="img" aria-label="Profit by trade type"></canvas></div><div class="ins-hint">Tap a type to see its trades</div></div>';
+}
+function buildTypeChart() {
+  var el = document.getElementById('typeChart'), names = _insTypes.map(function (x) { return x.name; });
+  if (!el) return;
+  if (typeChart) typeChart.destroy();
+  typeChart = profitBars(el, names, names, _insTypes.map(function (x) { return x.sum; }), function (k) { openMonthTradesModal('ins:ty:' + k); }, 60);
+}
+
 function _insHead(title, sub) { return '<div class="ins-head"><b>' + title + '</b><small>' + sub + '</small></div>'; }
 // key: what insightsList() opens when the row is tapped; '' = a plain row.
 function _insTap(key) { return key ? '<button type="button" class="ins-tap ' : '<div class="'; }
@@ -133,12 +161,13 @@ function tradesListOf(label, list) {
   list.forEach(function (x) { by[x.t.id] = x; });
   return { label: label, trades: list.map(function (x) { return x.t; }), pnl: function (t) { return by[t.id].pnl; }, cost: function (t) { return by[t.id].cost; }, soldOn: function (t) { return by[t.id].last; } };
 }
-// 'ins:hold:2', 'ins:day:2026-05-05', 'ins:wd:1' (Monday), 'ins:sym:0' -> { label, trades, pnl?, open? }
+// 'ins:hold:2', 'ins:day:2026-05-05', 'ins:wd:1' (Monday), 'ins:ty:0' (a trade type), 'ins:sym:0' -> { label, trades, pnl?, open? }
 function insightsList(key) {
   var p = key.split(':'), all = _insTrades(), closed = all.filter(function (t) { return t.status === 'closed'; });
   if (p[1] === 'hold') return { label: 'Held: ' + HOLD_GROUPS[p[2]][0].toLowerCase(), trades: closed.filter(function (t) { return _inHold(t, HOLD_GROUPS[p[2]]); }) };
   if (p[1] === 'wd') return tradesListOf('Sold on ' + WEEKDAYS[p[2]] + 's', realizedTrades(all, function (d) { return _weekdayOf(d) === +p[2]; }));
   if (p[1] === 'day') return tradesListOf(fmtDateLong(p[2]), tradesOnDay(all, p[2]));
+  if (p[1] === 'ty') { var g = _insTypes[p[2]]; return g ? tradesListOf('Sold: ' + g.name, g.list) : { label: '', trades: [] }; }
   var names = _insSyms[p[2]] || [];
   return { label: names.length === 1 ? 'Open: ' + names[0] : 'Other open trades', open: true,
     trades: all.filter(function (t) { return t.status === 'open' && names.indexOf(String(t.ticker || '').toUpperCase()) >= 0; }) };
@@ -290,5 +319,5 @@ function renderInsights(trades, closed) {
   var accounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function (a) { return a.id === filterAccountId; });
   if (!isPro()) return closed.length ? insightsTeaserHtml(trades, closed, accounts) : insightsLockedHtml(0);
   return glancePanelHtml(trades, closed, accounts) + dropPanelHtml(equitySeries(trades, accounts), trades, accounts) + holdingPanelHtml(closed) + moneyPanelHtml(trades, accounts) +
-    (trades.some(function (t) { return tradeRealizedEvents(t).length; }) ? monthlyPanelHtml() + weekdayPanelHtml(trades) : '');
+    (trades.some(function (t) { return tradeRealizedEvents(t).length; }) ? monthlyPanelHtml() + weekdayPanelHtml(trades) + typePanelHtml(trades) : '');
 }

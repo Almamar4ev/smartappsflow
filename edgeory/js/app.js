@@ -715,10 +715,6 @@ function renderDashboard() {
     equityPanelHtml(eqLast.length > 0) +
     winLossPanel(wins, losses, closed.length) +
   '</div>' +
-  '<div class="bottom-row dash-extra">' +
-    '<div class="panel"><div class="panel-header" style="flex-direction:column;align-items:flex-start;gap:2px"><div class="panel-title" style="display:inline-flex;align-items:center;gap:6px">' + cicon('barChart',15,'var(--blue)') + ' P&L by Symbol</div><div style="font-family:var(--mono);font-size:calc(12px*var(--fz));color:var(--text3)" id="symbolChartNote"></div></div><div class="chart-wrap"><canvas id="symbolChart"></canvas></div></div>' +
-    '<div class="panel"><div class="panel-header"><div class="panel-title">P&L by Type</div></div><div class="chart-wrap"><canvas id="typeChart"></canvas></div></div>' +
-  '</div>' +
   '<div class="panel dash-extra"><div class="panel-header"><div class="panel-title">Recent Trades</div><button class="btn btn-secondary btn-sm" onclick="setView(\'trades\')">View All</button></div>' +
   (recent.length ? '<div class="table-wrap">' + renderTradesTable(recent) + '</div>' : '<div class="empty-state"><p>No trades yet</p></div>') +
   '</div>';
@@ -794,7 +790,6 @@ function buildCharts() {
     if (!acc) return;
     trades = getAccountTrades(acc.id);
   }
-  var closed = trades.filter(function(t){ return t.status==='closed'; }).sort(function(a,b){ return String(a.exit_date||'').localeCompare(String(b.exit_date||'')); });
   var eqEv = realizedEquityEvents(trades);
   var eqLabels = eqEv.map(function(e){ return e.d; });
   var eqData = eqEv.map(function(e){ return +e.pnlRun.toFixed(2); });
@@ -803,30 +798,6 @@ function buildCharts() {
   var el = document.getElementById('equityChart');
   var eqAccounts = filterAccountId === 'all' ? state.accounts : state.accounts.filter(function(a){ return a.id === (acc && acc.id); });
   if (el && eqData.length) drawEquity(trades, eqAccounts);
-  var bySymbol = {}, byType = {};
-  closed.forEach(function(t){ var p=calcPnl(t); bySymbol[t.ticker]=(bySymbol[t.ticker]||0)+p; byType[t.type||'Other']=(byType[t.type||'Other']||0)+p; });
-
-  // Symbol chart — Top 10 by absolute P&L value
-  var ss = document.getElementById('symbolChart');
-  if (ss) {
-    if (symbolChart) symbolChart.destroy();
-    var skAll = Object.keys(bySymbol);
-    skAll.sort(function(a,b){ return Math.abs(bySymbol[b]) - Math.abs(bySymbol[a]); });
-    var sk = skAll.slice(0, 10);
-    var symNote = document.getElementById('symbolChartNote');
-    if (symNote) symNote.textContent = skAll.length > 10 ? 'Top 10 of ' + skAll.length + ' symbols · sorted by P&L' : skAll.length + ' symbols · sorted by P&L';
-    symbolChart = profitBars(ss, sk, sk, sk.map(function(k){ return bySymbol[k]; }), null, 60);
-  }
-
-  // Type chart — all types (rarely more than 7-8), still sorted by absolute P&L
-  var ts = document.getElementById('typeChart');
-  if (ts) {
-    if (typeChart) typeChart.destroy();
-    var tkAll = Object.keys(byType);
-    tkAll.sort(function(a,b){ return Math.abs(byType[b]) - Math.abs(byType[a]); });
-    var tk = tkAll.slice(0, 10);
-    typeChart = profitBars(ts, tk, tk, tk.map(function(k){ return byType[k]; }));
-  }
 }
 
 // ==========================================================================
@@ -3685,7 +3656,7 @@ var dayChart, monthChart;
 var _monthChartYear = null;
 var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
-// The one style for profit bars, on Home and in Insights: solid, in the green and red of the theme.
+// The one style for profit bars: solid, in the green and red of the theme.
 // onTap may be left out. turn: how far long labels may lean. The whole column answers a tap, so a very short bar works too.
 // The value box is for a mouse only: on a phone it stayed on top of the bars after a tap.
 function profitBars(el, labels, names, values, onTap, turn) {
@@ -3725,6 +3696,8 @@ function buildAnalyticsCharts() {
     dayChart = profitBars(dc, days.map(function(i){ return WEEKDAYS[i].slice(0, 3); }), days.map(function(i){ return WEEKDAYS[i]; }),
       days.map(function(i){ return byDay[i] || 0; }), function(k){ openMonthTradesModal('ins:wd:' + days[k]); });
   }
+
+  buildTypeChart();
 
   // Build full monthPnl map for all years
   var allMonthPnl = realizedBy(trades, _monthOf);

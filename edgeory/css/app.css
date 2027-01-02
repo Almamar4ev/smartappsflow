@@ -136,7 +136,6 @@ img{-webkit-touch-callout:none;}
    CHARTS & PANELS
 ═══════════════════════════════════════════════════ */
 .charts-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:22px;}
-.bottom-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px;}
 .chart-container{padding:16px;position:relative;height:200px;}
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:16px;transition:background .25s;}
 .panel:last-child{margin-bottom:0;}
@@ -471,7 +470,7 @@ textarea{resize:vertical;min-height:70px;}
   .stat-card{padding:12px;border-radius:12px;}
   .stat-value{font-size:calc(17px*var(--fz));}
   .stat-label{font-size:calc(12px*var(--fz));font-weight:600;margin-bottom:8px;}
-  .charts-row,.bottom-row{grid-template-columns:1fr;gap:10px;margin-bottom:0;}
+  .charts-row{grid-template-columns:1fr;gap:10px;margin-bottom:0;}
   .dash-extra{display:none;}
   .chart-container{height:170px;padding:10px;}
   .panel{margin-bottom:0;}

@@ -132,6 +132,18 @@ const over = read('js/app.js').split('function renderAnalytics()')[1].split('\n}
 ok('the free overview keeps its cards and has none of the Pro ones', /Win Rate/.test(over) && /ROI/.test(over) && /Top Performers/.test(over) && !/Profit Factor|dayChart|holdingRange|monthlyPanel|monthChart/.test(over));
 {
   const src = read('js/app.js');
-  ok('one style of profit bars in the whole app, in the colors of the theme', (src.match(/type: ?'bar'/g) || []).length === 1 && /symbolChart = profitBars\(/.test(src) && /typeChart = profitBars\(/.test(src) && !/#00d68f|#ff4d6d/.test(src));
+  ok('one style of profit bars in the whole app, in the colors of the theme', (src.match(/type: ?'bar'/g) || []).length === 1 && /typeChart = profitBars\(/.test(read('js/insights.js')) && !/#00d68f|#ff4d6d/.test(src));
+  ok('Home has no breakdown charts, and the symbol chart is gone', !/symbolChart|typeChart|P&L by/.test(src + read('js/state.js')) && !/symbolChart/.test(read('js/insights.js')));
+}
+{
+  const t2 = (o) => trade({ type: 'Swing Trade', ...o }), half2 = { ...part, type: 'Position' };
+  const mix = [t2({ exit: 20 }), t2({ exit: 15 }), t2({ exit: 4, type: '' }), t2({ exit: 9, type: 'constructor' }), half2, open('OPN', 5, { type: 'Scalp' })];
+  const ty = ctx.profitByType(mix);
+  ok('profit by type: best first, part sales in, open trades out', ty.map((x) => x.name).join() === 'Swing Trade,Position,constructor,No type' && near(ty[1].sum, 20) && ty[0].list.length === 2);
+  ok('it adds up to Profit by month', near(ty.reduce((s, x) => s + x.sum, 0), sum(ctx.realizedBy(mix, ctx._monthOf))));
+  html = ctx.typePanelHtml(mix);
+  ok('a bar opens its own trades', /typeChart/.test(html) && ctx.insightsList('ins:ty:0').label === 'Sold: Swing Trade' && ctx.insightsList('ins:ty:0').trades.length === 2 && near(ctx.insightsList('ins:ty:1').pnl(half2), 20));
+  ok('one chosen type draws no chart', ctx.typePanelHtml([t2({}), t2({ type: '' })]) === '');
+  ok('months and days come before the types', /monthlyPanelHtml\(\) \+ weekdayPanelHtml\(trades\) \+ typePanelHtml\(trades\)/.test(read('js/insights.js')));
 }
 done();

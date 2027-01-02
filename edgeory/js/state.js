@@ -35,6 +35,6 @@ var calendarDate = new Date();
 var partialCloseTargetId = null;
 var addBuyTargetId = null;
 var accTransactionType = null;
-var equityChart, wlChart, symbolChart, typeChart;
+var equityChart, wlChart;
 var COLORS = ['#4d9fff','#00d68f','#a78bfa','#ffc247','#ff4d6d','#34d399'];
 var _db = null;
