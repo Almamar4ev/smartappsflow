@@ -348,3 +348,4 @@ Edgeory Pro — 31 ديسمبر 2026 (فرع feat/edgeory-save-to-phone، لم �
    - مكانه آخر الصفحة، ويظهر فقط مع نوعين مسجلين أو أكثر. يحسب البيع الجزئي، فمجموعه يساوي Profit by month، والضغط على العمود يفتح صفقاته.
    - الرئيسية المجانية: البطاقات ومنحنى الربح وWin / Loss.
 26. ترتيب Insights (موافقة المالك على المعاينة، 2 يناير 2027): At a glance، ثم Profit by month، ثم Profit by day of the week، ثم Largest drop وHolding time وWhere your money is وProfit by trade type. ولغير Pro سؤال الشهور أول الأسئلة.
+27. رقم الإصدار 1.3.0 (قرار المالك، 2 يناير 2027)، ونص «ما الجديد» داخل التطبيق: Edgeory 1.3.0: new Insights, clearer reports and easier backup.

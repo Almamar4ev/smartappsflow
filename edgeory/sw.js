@@ -10,7 +10,7 @@
 //     sends SKIP_WAITING when the user taps Update.
 
 const CACHE = 'edgeory-v48';
-const UPDATE_NOTE = 'Edgeory 1.2.2: performance improvements and small enhancements.';
+const UPDATE_NOTE = 'Edgeory 1.3.0: new Insights, clearer reports and easier backup.';
 
 const ASSETS = [
   './',

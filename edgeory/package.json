@@ -1,6 +1,6 @@
 {
   "name": "edgeory",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "description": "Edgeory - Trading Journal",
   "scripts": {
     "test": "node tests/financial-tests.mjs && node tests/security-tests.mjs && node tests/runtime-guard-tests.mjs && node tests/pwa-tests.mjs && node tests/display-tests.mjs && node tests/phase101-tests.mjs && node tests/format-tests.mjs && node tests/screenshot-import-tests.mjs && node tests/calculator-tests.mjs && node tests/back-nav-tests.mjs && node tests/saved-calc-tests.mjs && node tests/cash-tests.mjs && node tests/audit-tests.mjs && node tests/photo-storage-tests.mjs && node tests/native-shell-tests.mjs && node tests/save-tests.mjs && node tests/pro-tests.mjs && node tests/insights-tests.mjs && node tests/report-page-tests.mjs && node tests/drive-tests.mjs"
